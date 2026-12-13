@@ -1,0 +1,56 @@
+name: iPhone-App bauen
+
+# Baut die iPhone-App in der Cloud (macOS), ganz ohne eigenen Mac.
+# Ohne Apple-Zertifikate: Test-Build für den Simulator (prüft, dass alles kompiliert).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pakete installieren
+        run: |
+          npm install --no-audit --no-fund
+          npx cap --version
+          npm ls --depth=0 || true
+
+      - name: iOS-Projekt erzeugen
+        run: |
+          npx cap add ios
+          bash scripts/configure-ios.sh
+
+      - name: Plugins einbinden
+        run: npx cap sync ios
+
+      - name: Kompilieren (Simulator, ohne Signatur)
+        run: |
+          cd ios/App
+          if [ -d App.xcworkspace ]; then SRC=(-workspace App.xcworkspace); else SRC=(-project App.xcodeproj); fi
+          xcodebuild "${SRC[@]}" -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          test "${PIPESTATUS[0]}" = 0
+
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          {
+            echo "### Dr. Muskel Coach – iPhone-Build"
+            echo "- Capacitor: $(npx cap --version 2>/dev/null)"
+            echo "- Health-Plugin: $(node -p "require('@capgo/capacitor-health/package.json').version" 2>/dev/null)"
+            echo "- Xcode: $(xcodebuild -version | head -1)"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,14 @@
+{
+  "appId": "com.drmuskelcoach.app",
+  "appName": "Dr. Muskel Coach",
+  "webDir": "www",
+  "server": {
+    "url": "https://drmuskelcoach.com/?app=ios",
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b0f14",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
