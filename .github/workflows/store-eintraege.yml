@@ -1,0 +1,36 @@
+name: App-Store-Einträge hochladen
+
+# Lädt Beschreibung, Untertitel, Stichwörter, Links, Prüfhinweis und Screenshots
+# aus dem Ordner appstore/ zu App Store Connect hoch (DE + EN). Reicht NICHT zur Prüfung ein.
+# Voraussetzung: App in App Store Connect angelegt + Secrets wie bei „TestFlight hochladen“.
+on:
+  workflow_dispatch:
+
+jobs:
+  deliver:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: API-Schlüssel vorbereiten
+        run: |
+          [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY_P8" ] || { echo "::error::Secrets fehlen – siehe APPSTORE-ANLEITUNG.md"; exit 1; }
+          if printf '%s' "$KEY_P8" | grep -q 'BEGIN PRIVATE KEY'; then KEY="$KEY_P8"; else KEY=$(printf '%s' "$KEY_P8" | base64 --decode); fi
+          python3 -c 'import json,os,sys; json.dump({"key_id":os.environ["KEY_ID"],"issuer_id":os.environ["ISSUER"],"key":sys.stdin.read(),"in_house":False},open(os.environ["RUNNER_TEMP"]+"/asc.json","w"))' <<< "$KEY"
+      - name: fastlane installieren
+        run: gem install fastlane --no-document >/dev/null || brew install fastlane
+      - name: Einträge hochladen
+        run: |
+          fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" \
+            --app_identifier com.drmuskelcoach.app --platform ios \
+            --metadata_path appstore/metadata --screenshots_path appstore/screenshots \
+            --skip_binary_upload true --overwrite_screenshots true \
+            --submit_for_review false --automatic_release false \
+            --run_precheck_before_submit false --force true
+      - name: Aufräumen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.json"

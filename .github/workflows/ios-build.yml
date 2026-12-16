@@ -33,6 +33,9 @@ jobs:
           npx cap add ios
           bash scripts/configure-ios.sh
 
+      - name: App-Icon und Startbild erzeugen
+        run: npx capacitor-assets generate --ios --iconBackgroundColor '#0b0f14' --splashBackgroundColor '#0b0f14'
+
       - name: Plugins einbinden
         run: npx cap sync ios
 
