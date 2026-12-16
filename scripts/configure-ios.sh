@@ -31,4 +31,18 @@ if ! grep -q CODE_SIGN_ENTITLEMENTS "$PBX"; then
 				PRODUCT_BUNDLE_IDENTIFIER = /' "$PBX"
 fi
 grep -c CODE_SIGN_ENTITLEMENTS "$PBX"
+
+# Nur iPhone (kein iPad) – sonst verlangt Apple zusätzlich iPad-Screenshots
+sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' "$PBX"
+grep -q 'TARGETED_DEVICE_FAMILY = 1;' "$PBX" || echo "Hinweis: TARGETED_DEVICE_FAMILY nicht gefunden"
+pb "Delete :UISupportedInterfaceOrientations~ipad"
+
+# Sprachen der App (für App-Store-Anzeige)
+pb "Delete :CFBundleLocalizations"
+/usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" -c "Add :CFBundleLocalizations:0 string de" -c "Add :CFBundleLocalizations:1 string en" "$PL"
+
+# Datenschutz-Manifest (Apple-Pflicht seit 2024)
+cp scripts/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
+gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document >/dev/null || gem install --user-install xcodeproj --no-document >/dev/null
+ruby scripts/add-privacy.rb
 echo "iOS-Projekt eingerichtet"
