@@ -1,0 +1,19 @@
+name: App Store einrichten (Preis, Länder, Build, Prüfer-Hinweis)
+
+# Setzt per App-Store-Connect-API: Preis 0 €, Verfügbarkeit in allen Ländern,
+# neuesten fertigen Build an Version 1.0 und den Prüfer-Hinweis. Reicht NICHT zur Prüfung ein.
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - run: python3 scripts/asc_setup.py
