@@ -1,1 +1,5 @@
-Erste Version im App Store.
+Version 1.1
+• 7 Tage alle Funktionen kostenlos testen
+• Neue kostenlose Lite-Version
+• Vollversion für 12 Monate direkt in der App kaufen (keine automatische Verlängerung)
+• Käufe wiederherstellen unter Profil › Konto
