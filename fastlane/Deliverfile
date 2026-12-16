@@ -1,0 +1,3 @@
+# Einstellungen kommen aus .github/workflows/store-eintraege.yml
+app_identifier("com.drmuskelcoach.app")
+platform("ios")
