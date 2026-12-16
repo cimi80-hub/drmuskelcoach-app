@@ -55,7 +55,7 @@ Apple braucht ein Konto zum Testen, weil die App eine Registrierung verlangt.
 ## 9. Restliche Angaben in App Store Connect (einmalig, ca. 20 Min.)
 **App-Informationen**
 - Kategorie: **Gesundheit und Fitness**
-- Inhaltsrechte: „Enthält Inhalte Dritter?“ – **Nein** (Videos und Bilder sind deine eigenen)
+- Inhaltsrechte: „Enthält Inhalte Dritter?“ – **Ja**, „Ich habe die nötigen Rechte“ (z. B. Lebensmitteldaten, KI-Antworten von Google Gemini)
 - Altersfreigabe: Fragebogen ausfüllen. Gesundheits-/medizinische Infos: **selten/gering** (Tipps bei Zerrungen usw.), alles andere **Nein/Keine**.
 
 **Preise und Verfügbarkeit:** Preis **0 € (kostenlos)**, alle Länder oder nur DE/AT/CH.
@@ -86,3 +86,27 @@ Dann **Zur Prüfung hinzufügen** › **Zur Prüfung einreichen**. Die Prüfung 
 
 ## Falls Apple ablehnt
 Die Ablehnung kommt mit Begründung im „Resolution Center“. Schick sie an Claude – meist reicht eine kleine Änderung an der Webseite, ohne neuen Build.
+
+
+## Version 1.1 – Verkauf über Apple (In-App-Kauf)
+
+Voraussetzung: „Vertrag für gebührenpflichtige Apps“ ist **Aktiv** (Geschäftliches › Verträge).
+
+**1. Zwei In-App-Käufe anlegen** (App › Monetarisierung › In-App-Käufe bzw. Abonnements):
+
+| Referenzname | Produkt-ID | Typ | Preis |
+|---|---|---|---|
+| 7-Tage-Testversion | `com.drmuskelcoach.app.trial7` | Nicht-Verbrauchsartikel (Non-Consumable) | **0 €** (Gratis) |
+| Vollversion 12 Monate | `com.drmuskelcoach.app.full12` | Abonnement **ohne automatische Verlängerung** (Non-Renewing) | 19,99 € |
+
+Die Produkt-IDs müssen **genau so** geschrieben sein. Je Produkt: Anzeigename + Beschreibung auf Deutsch und Englisch, ein Prüfungs-Screenshot (Kaufseite der App) und Hinweis für die Prüfung.
+
+- 7-Tage-Testversion – DE: „7 Tage alle Funktionen kostenlos testen. Endet automatisch, keine Kosten.“ – EN: „Try every feature free for 7 days. Ends automatically, no cost.“
+- Vollversion 12 Monate – DE: „Alle Funktionen für 12 Monate. Keine automatische Verlängerung.“ – EN: „All features for 12 months. Does not renew automatically.“
+
+**2. Erstattungen automatisch übernehmen:** App-Informationen › **App Store-Servermitteilungen** › Produktions- und Sandbox-URL:
+`https://muskel-coach-server.cimi80.workers.dev/apple/notify` (Version 2)
+
+**3. Version 1.1 anlegen**, Build 1.1.0 auswählen, beide In-App-Käufe der Version hinzufügen, Prüfungshinweise aus `appstore/metadata/review_information/notes.txt` übernehmen.
+
+**4. Zum Verkaufsstart:** im Entwicklermodus der App den Verkaufsmodus einschalten, DSA-Status auf „Händler“ umstellen, Anschrift ins Impressum.

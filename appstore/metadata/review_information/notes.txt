@@ -2,7 +2,13 @@ Dr. Muskel Coach is a fitness app (workout plans, 129 exercise videos, nutrition
 
 Sign-in: a free account is required. Please use the demo account below (e-mail already confirmed).
 
-There are NO purchases in the iOS app: all features are free for all users. No ads, no tracking.
+In-app purchases (StoreKit 2, no external payment links in the iOS app):
+• com.drmuskelcoach.app.trial7 – "7-Day Trial", non-consumable, free (Guideline 3.1.1 free trial). Starts 7 days of full access once per account.
+• com.drmuskelcoach.app.full12 – "Full Version 12 Months", non-renewing subscription. 12 months full access, does not renew.
+After the trial the app continues as a free Lite version (own plan with 2 days and 3 exercises; nutrition and AI coach locked).
+Where to find: the purchase screen opens automatically after sign-in, or Profile > Account > "Get full version" / "Restore purchases". Purchases are verified on our server and linked to the user's account, so they also work on other devices; restoring is available via "Restore purchases".
+The demo account below is in the Lite state, so the trial and purchase can be tested in the sandbox.
+No ads, no tracking.
 
 Account deletion: Profile > Account > 'Delete account' (confirmed with password, deletes all server data immediately).
 

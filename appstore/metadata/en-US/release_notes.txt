@@ -1,1 +1,5 @@
-First release on the App Store.
+Version 1.1
+• Try every feature free for 7 days
+• New free Lite version
+• Buy the full version for 12 months right in the app (does not renew automatically)
+• Restore purchases under Profile › Account
