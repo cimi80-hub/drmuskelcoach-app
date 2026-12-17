@@ -3,11 +3,12 @@ Dr. Muskel Coach is a fitness app (workout plans, 129 exercise videos, nutrition
 Sign-in: a free account is required. Please use the demo account below (e-mail already confirmed).
 
 In-app purchases (StoreKit 2, no external payment links in the iOS app):
-• com.drmuskelcoach.app.trial7 – "7-Day Trial", non-consumable, free (Guideline 3.1.1 free trial). Starts 7 days of full access once per account.
-• com.drmuskelcoach.app.full12 – "Full Version 12 Months", non-renewing subscription. 12 months full access, does not renew.
-After the trial the app continues as a free Lite version (own plan with 2 days and 3 exercises; nutrition and AI coach locked).
-Where to find: the purchase screen opens automatically after sign-in, or Profile > Account > "Get full version" / "Restore purchases". Purchases are verified on our server and linked to the user's account, so they also work on other devices; restoring is available via "Restore purchases".
-The demo account below is in the Lite state, so the trial and purchase can be tested in the sandbox.
+• com.drmuskelcoach.app.sub.month – "Full Version Monthly", auto-renewable subscription, €4.99/month with a 7-day free trial (introductory offer).
+• com.drmuskelcoach.app.sub.year – "Full Version Yearly", auto-renewable subscription, €19.99/year. Same subscription group as the monthly plan.
+• Older products from version 1.1 (trial7, full12) are no longer offered and only restored for existing buyers.
+Without a subscription the app continues as a free Lite version (own plan with 2 days and 3 exercises; nutrition and AI coach locked).
+Where to find: the purchase screen opens automatically after sign-in, or Profile > Account > "Choose a plan" / "Restore purchases" / "Manage subscription". The purchase screen shows price, period, free-trial terms, auto-renewal and cancellation info and links to the EULA and privacy policy. Purchases are verified on our server (App Store Server Notifications V2 for renewals and refunds) and linked to the user's account.
+The demo account below is in the Lite state, so the trial and both subscriptions can be tested in the sandbox.
 No ads, no tracking.
 
 Account deletion: Profile > Account > 'Delete account' (confirmed with password, deletes all server data immediately).
