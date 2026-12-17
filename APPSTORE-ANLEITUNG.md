@@ -139,6 +139,7 @@ App Store Connect, Schritt für Schritt:
 4. Ränge in der Gruppe: Jahr oben (Rang 1), Monat darunter (Rang 2).
 5. Server-Benachrichtigungen sind schon eingerichtet (`/apple/notify`, Version 2) – Verlängerungen und Erstattungen kommen dort an.
 6. Nach Freigabe von 1.1: „+ Version“ → 1.2.0 → Build 1.2.0 wählen → Beschreibung und Neuerungen aus `appstore/metadata` → Anmerkungen aus `appstore/metadata/review_information/notes.txt`.
+   Die 7 neuen Screenshots (DE + EN, mit Überschrift und Handy-Rahmen) liegen in `appstore/screenshots` – hochladen per Actions › **App-Store-Einträge hochladen**, sobald Version 1.2.0 angelegt ist.
 7. Vorher in der App das Prüfkonto auf Lite zurücksetzen (Kundenverwaltung → appreview → „Auf Lite zurücksetzen“).
 8. Bei beiden Abos „Zur Prüfung hinzufügen“ → bestehenden Entwurf wählen → bei Version 1.2.0 ebenso → „Zur Prüfung übermitteln“.
 
