@@ -27,9 +27,14 @@ FORTSCHRITT
 • Freunde und Gruppen: gegenseitig Trainings und Erfolge sehen (freiwillig)
 
 KOSTENLOS STARTEN
-• 7 Tage alle Funktionen kostenlos testen – ohne Abo, ohne Kosten
-• Danach kostenlose Lite-Version: eigener Plan mit 2 Trainingstagen und 3 Übungen
-• Vollversion für 12 Monate per In-App-Kauf – keine automatische Verlängerung
+• Kostenlose Lite-Version: eigener Plan mit 2 Trainingstagen und 3 Übungen
+• Vollversion im Abo: 4,99 € im Monat (die ersten 7 Tage gratis) oder 19,99 € im Jahr
+
+ABO-BEDINGUNGEN
+Das Abo verlängert sich automatisch um denselben Zeitraum (Monat bzw. Jahr), wenn es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums gekündigt wird. Die Zahlung erfolgt über deine Apple-ID. Kündigen kannst du jederzeit in den Einstellungen deiner Apple-ID unter „Abonnements“. Endet die kostenlose Testphase ohne Kündigung, beginnt das bezahlte Monats-Abo.
+Nutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+AGB: https://drmuskelcoach.com/agb.html
+Datenschutz: https://drmuskelcoach.com/datenschutz.html
 
 Deine Trainings- und Körperdaten werden auf deinem iPhone gespeichert. Keine Werbung, kein Tracking.
 

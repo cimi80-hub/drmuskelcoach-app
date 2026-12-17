@@ -1,5 +1,5 @@
-Version 1.1
-• Try every feature free for 7 days
-• New free Lite version
-• Buy the full version for 12 months right in the app (does not renew automatically)
-• Restore purchases under Profile › Account
+Version 1.2
+• New: full version by subscription – €4.99 per month (first 7 days free) or €19.99 per year
+• Cancel anytime via your Apple ID, directly from Profile › Account › “Manage subscription”
+• Share exercises with friends via WhatsApp
+• Share & feedback now under Profile › Account

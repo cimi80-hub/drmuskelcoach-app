@@ -27,9 +27,14 @@ PROGRESS
 • Friends and groups: see each other's workouts and achievements (optional)
 
 START FOR FREE
-• Try every feature free for 7 days – no subscription, no cost
-• Then the free Lite version: your own plan with 2 training days and 3 exercises
-• Full version for 12 months via in-app purchase – does not renew automatically
+• Free Lite version: your own plan with 2 training days and 3 exercises
+• Full version by subscription: €4.99 per month (first 7 days free) or €19.99 per year
+
+SUBSCRIPTION TERMS
+The subscription renews automatically for the same period (month or year) unless cancelled at least 24 hours before the end of the current period. Payment is charged to your Apple ID. You can cancel anytime in your Apple ID settings under “Subscriptions”. If you do not cancel during the free trial, the paid monthly subscription starts afterwards.
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Terms: https://drmuskelcoach.com/agb.html
+Privacy: https://drmuskelcoach.com/datenschutz.html
 
 Your workout and body data is stored on your iPhone. No ads, no tracking.
 

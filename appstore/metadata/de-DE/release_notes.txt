@@ -1,5 +1,5 @@
-Version 1.1
-• 7 Tage alle Funktionen kostenlos testen
-• Neue kostenlose Lite-Version
-• Vollversion für 12 Monate direkt in der App kaufen (keine automatische Verlängerung)
-• Käufe wiederherstellen unter Profil › Konto
+Version 1.2
+• Neu: Vollversion im Abo – 4,99 € im Monat (die ersten 7 Tage gratis) oder 19,99 € im Jahr
+• Abo jederzeit kündbar über deine Apple-ID, direkt erreichbar unter Profil › Konto › „Abo verwalten“
+• Übungen per WhatsApp mit Freunden teilen
+• Teilen & Feedback jetzt unter Profil › Konto

@@ -110,3 +110,36 @@ Die Produkt-IDs müssen **genau so** geschrieben sein. Je Produkt: Anzeigename +
 **3. Version 1.1 anlegen**, Build 1.1.0 auswählen, beide In-App-Käufe der Version hinzufügen, Prüfungshinweise aus `appstore/metadata/review_information/notes.txt` übernehmen.
 
 **4. Zum Verkaufsstart:** im Entwicklermodus der App den Verkaufsmodus einschalten, DSA-Status auf „Händler“ umstellen, Anschrift ins Impressum.
+
+## Version 1.2 – Abos (Monat 4,99 € mit 7 Tagen gratis, Jahr 19,99 €)
+
+Erst einreichen, wenn Version 1.1 freigegeben ist. 1.1 bleibt im App Store, bis 1.2 freigegeben ist.
+Die Kaufseite zeigt die Abos automatisch, sobald Apple sie ausliefert – vorher bleibt alles wie in 1.1.
+
+| Produkt-ID | Art | Dauer | Preis | Einführungsangebot |
+|---|---|---|---|---|
+| com.drmuskelcoach.app.sub.month | Abo mit automatischer Verlängerung | 1 Monat | 4,99 € | kostenlos, 1 Woche |
+| com.drmuskelcoach.app.sub.year | Abo mit automatischer Verlängerung | 1 Jahr | 19,99 € | keins |
+
+Beide Abos in **einer** Abonnementgruppe „Vollversion“ (Rang 1 = Jahr, Rang 2 = Monat).
+Die alten Produkte trial7 und full12 bleiben bestehen (Wiederherstellen für bisherige Käufer), werden aber nicht mehr angeboten.
+
+App Store Connect, Schritt für Schritt:
+1. App → Monetarisierung → **Abos** → Abonnementgruppe **„+“** → Referenzname `Vollversion`.
+   Gruppen-Lokalisierung: Deutsch „Dr. Muskel Coach Vollversion“, Englisch „Dr. Muskel Coach Full Version“.
+2. In der Gruppe **„+“** → Referenzname `Monats-Abo`, Produkt-ID `com.drmuskelcoach.app.sub.month`.
+   - Abodauer: 1 Monat · Verfügbarkeit: alle Länder · Preis: Basisland Deutschland 4,99 €
+   - Lokalisierung DE: Name „Vollversion Monat“, Beschreibung „Alle Funktionen, monatlich kündbar“
+   - Lokalisierung EN: Name „Full Version Monthly“, Beschreibung „All features, cancel monthly“
+   - Prüfinformationen: Screenshot der Kaufseite + Notiz „Monthly plan, 7-day free trial, then €4.99/month.“
+   - Einführungsangebote → „+“ → alle Länder, Beginn sofort, kein Ende, **Kostenlos**, Dauer **1 Woche**
+3. In der Gruppe **„+“** → Referenzname `Jahres-Abo`, Produkt-ID `com.drmuskelcoach.app.sub.year`.
+   - Abodauer: 1 Jahr · Preis 19,99 € · Lokalisierung „Vollversion Jahr“ / „Full Version Yearly“, „Alle Funktionen, jährlich kündbar“ / „All features, cancel yearly“
+   - Prüfinformationen wie oben, Notiz „Yearly plan, €19.99/year.“ · kein Einführungsangebot
+4. Ränge in der Gruppe: Jahr oben (Rang 1), Monat darunter (Rang 2).
+5. Server-Benachrichtigungen sind schon eingerichtet (`/apple/notify`, Version 2) – Verlängerungen und Erstattungen kommen dort an.
+6. Nach Freigabe von 1.1: „+ Version“ → 1.2.0 → Build 1.2.0 wählen → Beschreibung und Neuerungen aus `appstore/metadata` → Anmerkungen aus `appstore/metadata/review_information/notes.txt`.
+7. Vorher in der App das Prüfkonto auf Lite zurücksetzen (Kundenverwaltung → appreview → „Auf Lite zurücksetzen“).
+8. Bei beiden Abos „Zur Prüfung hinzufügen“ → bestehenden Entwurf wählen → bei Version 1.2.0 ebenso → „Zur Prüfung übermitteln“.
+
+Testen in TestFlight: Im Testsystem dauert ein Monat 5 Minuten und ein Jahr 1 Stunde; Abos verlängern sich dort bis zu 12-mal.
