@@ -13,6 +13,11 @@ set_str NSHealthUpdateUsageDescription "Dr. Muskel Coach kann abgeschlossene Tra
 set_str NSCameraUsageDescription "Die Kamera wird für den Essens-Scan und Fortschrittsfotos genutzt."
 set_str NSPhotoLibraryUsageDescription "Für Fortschrittsfotos und dein Profilbild kannst du Bilder aus deiner Mediathek wählen."
 set_str NSMicrophoneUsageDescription "Das Mikrofon wird nur für die Spracheingabe beim Coach genutzt."
+set_str NSLocationWhenInUseUsageDescription "Beim Laufen, Gehen oder Radfahren zeichnet Dr. Muskel Coach deine Strecke per GPS auf. Die Strecke bleibt auf deinem iPhone."
+set_str NSLocationAlwaysAndWhenInUseUsageDescription "Damit deine Strecke auch bei gesperrtem Bildschirm weiter aufgezeichnet wird, solange du eine Aufzeichnung gestartet hast. Die Strecke bleibt auf deinem iPhone."
+# Hintergrund-Standort: nur während einer gestarteten Lauf-Aufzeichnung (blaue Anzeige in der Statusleiste)
+pb "Delete :UIBackgroundModes"
+/usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" -c "Add :UIBackgroundModes:0 string location" "$PL"
 pb "Delete :ITSAppUsesNonExemptEncryption"
 /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PL"
 
