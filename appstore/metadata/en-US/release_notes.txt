@@ -1,5 +1,7 @@
 Version 1.2
 • New: full version by subscription – €4.99 per month (first 7 days free) or €19.99 per year
 • Cancel anytime via your Apple ID, directly from Profile › Account › “Manage subscription”
+• New: training at home – 27 exercises without equipment (each with video) and the ready-made plan “At home – no equipment”
+• During setup, choose gym, home or both – your plan adapts
 • Share exercises with friends via WhatsApp
 • Share & feedback now under Profile › Account

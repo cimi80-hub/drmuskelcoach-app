@@ -1,1 +1,1 @@
-Fitness,Gym,Muskelaufbau,Trainingsplan,Krafttraining,Bodybuilding,Workout,Kalorien,Eiweiß,Coach
+Fitness,Gym,Muskelaufbau,Trainingsplan,Krafttraining,Bodybuilding,Kalorien,Eiweiß,Home,Eigengewicht
