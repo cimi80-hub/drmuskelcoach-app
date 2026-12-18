@@ -1,0 +1,8 @@
+"CFBundleDisplayName" = "Dr. Muskel Coach";
+"NSHealthShareUsageDescription" = "Dr. Muskel Coach reads your steps from Apple Health to show them in your daily progress.";
+"NSHealthUpdateUsageDescription" = "Dr. Muskel Coach can save completed workouts to Apple Health.";
+"NSCameraUsageDescription" = "The camera is used for the food scan and progress photos.";
+"NSPhotoLibraryUsageDescription" = "You can choose pictures from your library for progress photos and your profile picture.";
+"NSMicrophoneUsageDescription" = "The microphone is only used for voice input with the coach.";
+"NSLocationWhenInUseUsageDescription" = "When running, walking or cycling, Dr. Muskel Coach records your route via GPS. The route stays on your iPhone.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "So your route keeps recording while the screen is locked, as long as you have started a recording. The route stays on your iPhone.";
