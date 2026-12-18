@@ -1,0 +1,8 @@
+"CFBundleDisplayName" = "Dr. Muskel Coach";
+"NSHealthShareUsageDescription" = "Dr. Muskel Coach liest deine Schritte aus Apple Health, um sie in deinem Tagesfortschritt anzuzeigen.";
+"NSHealthUpdateUsageDescription" = "Dr. Muskel Coach kann abgeschlossene Trainings in Apple Health speichern.";
+"NSCameraUsageDescription" = "Die Kamera wird für den Essens-Scan und Fortschrittsfotos genutzt.";
+"NSPhotoLibraryUsageDescription" = "Für Fortschrittsfotos und dein Profilbild kannst du Bilder aus deiner Mediathek wählen.";
+"NSMicrophoneUsageDescription" = "Das Mikrofon wird nur für die Spracheingabe beim Coach genutzt.";
+"NSLocationWhenInUseUsageDescription" = "Beim Laufen, Gehen oder Radfahren zeichnet Dr. Muskel Coach deine Strecke per GPS auf. Die Strecke bleibt auf deinem iPhone.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Damit deine Strecke auch bei gesperrtem Bildschirm weiter aufgezeichnet wird, solange du eine Aufzeichnung gestartet hast. Die Strecke bleibt auf deinem iPhone.";
