@@ -1,1 +1,1 @@
-fitness,gym,muscle,workout plan,strength,bodybuilding,home workout,calories,protein,bodyweight
+fitness,gym,muscle,workout plan,strength,calisthenics,home workout,calories,bodyweight,running
