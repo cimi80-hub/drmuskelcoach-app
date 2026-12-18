@@ -1,5 +1,6 @@
 Version 1.3
 • New: running, walking and cycling with GPS – live route on the map, time, distance, pace and calories, even with the screen locked
+• New: calisthenics – 45 bodyweight exercises, each with video, from push-ups to muscle-ups, plus a ready-made 3-day plan
 • New: training at home – 27 exercises without equipment (each with video) and the ready-made plan “At home – no equipment”
 • New: full version by subscription – €4.99 per month (first 7 days free) or €19.99 per year, cancel anytime
 • During setup, choose gym, home or both – your plan adapts
