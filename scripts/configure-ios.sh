@@ -53,4 +53,5 @@ cp scripts/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
 gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document >/dev/null || gem install --user-install xcodeproj --no-document >/dev/null
 ruby scripts/add-privacy.rb
 ruby scripts/add-lproj.rb
+python3 scripts/patch-speech.py
 echo "iOS-Projekt eingerichtet"
