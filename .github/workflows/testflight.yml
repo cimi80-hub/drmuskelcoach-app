@@ -62,6 +62,11 @@ jobs:
           grep -q 'BEGIN PRIVATE KEY' "$K" || { echo "::error::ASC_KEY_P8 ist kein gültiger Schlüssel"; exit 1; }
           echo "KEYFILE=$K" >> "$GITHUB_ENV"
 
+      - name: Alte Entwickler-Zertifikate aufräumen
+        run: |
+          pip3 install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || pip3 install --quiet pyjwt cryptography requests
+          python3 scripts/cleanup-certs.py
+
       - name: Archiv bauen (signiert)
         run: |
           cd ios/App
