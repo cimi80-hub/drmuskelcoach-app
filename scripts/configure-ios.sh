@@ -29,6 +29,7 @@ cat > "$APP/App.entitlements" <<'EOF'
 <plist version="1.0"><dict>
   <key>com.apple.developer.healthkit</key><true/>
   <key>com.apple.developer.healthkit.access</key><array/>
+  <key>com.apple.developer.associated-domains</key><array><string>webcredentials:drmuskelcoach.com</string></array>
 </dict></plist>
 EOF
 PBX=ios/App/App.xcodeproj/project.pbxproj
