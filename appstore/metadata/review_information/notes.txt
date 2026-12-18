@@ -1,4 +1,4 @@
-Dr. Muskel Coach is a fitness app (workout plans, 129 exercise videos, nutrition tracker, AI coach). The app content is served from our own website drmuskelcoach.com inside the app, so it updates without new builds; the iOS app adds native features: Apple Health step import (Profile > Daily needs > 'Import from Apple Health') and local workout reminder notifications (Profile > More > Workout reminder).
+Dr. Muskel Coach is a fitness app (workout plans, 160+ exercise videos, nutrition tracker, AI coach). The app content is served from our own website drmuskelcoach.com inside the app, so it updates without new builds; the iOS app adds native features: Apple Health step import (Profile > Daily needs > 'Import from Apple Health') and local workout reminder notifications (Profile > More > Workout reminder).
 
 Sign-in: a free account is required. Please use the demo account below (e-mail already confirmed).
 
@@ -15,3 +15,6 @@ No ads, no tracking.
 Account deletion: Profile > Account > 'Delete account' (confirmed with password, deletes all server data immediately).
 
 AI coach: questions are answered by Google Gemini; answers are marked as AI and the coach refuses medical dosing questions. User reviews shown in the app are moderated by the developer; the friends feature only shows data to people a user has connected with and can be paused or deleted in Settings.
+
+
+Supplement reminders (new): Home > Supplements. Users enter their own supplements, amounts and times; the app schedules local notifications only (no push, no server). The app gives no dosing advice.
