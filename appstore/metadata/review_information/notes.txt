@@ -9,6 +9,7 @@ In-app purchases (StoreKit 2, no external payment links in the iOS app):
 Without a subscription the app continues as a free Lite version (own plan with 2 days and 3 exercises; nutrition and AI coach locked).
 Where to find: the purchase screen opens automatically after sign-in, or Profile > Account > "Choose a plan" / "Restore purchases" / "Manage subscription". The purchase screen shows price, period, free-trial terms, auto-renewal and cancellation info and links to the EULA and privacy policy. Purchases are verified on our server (App Store Server Notifications V2 for renewals and refunds) and linked to the user's account.
 The demo account below is in the Lite state, so the trial and both subscriptions can be tested in the sandbox.
+Location: used only on the "Running & route" screen (Home > tile "Running & route") after the user taps Start. Background location (UIBackgroundModes: location) is used only while a recording is active, so the route continues while the screen is locked; the blue location indicator is shown and location updates stop when the user taps Finish. Routes are stored only on the device and are never sent to our server.
 No ads, no tracking.
 
 Account deletion: Profile > Account > 'Delete account' (confirmed with password, deletes all server data immediately).
