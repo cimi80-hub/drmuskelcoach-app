@@ -1,6 +1,6 @@
-Version 1.3.2
-• KI-Coach per Sprache: Apples Spracherkennung mit Rausch- und Echounterdrückung – der Coach versteht dich jetzt auch, wenn nebenbei der Fernseher läuft
-• Der Coach antwortet deutlich schneller und beginnt schon nach dem ersten Satz zu sprechen
-• Neu: Antworten des Coachs antippen, um sie vorlesen zu lassen
-• Face ID für den Zugang in der App
+Version 1.3.3
+• Ernährungs-Coach per Sprache: Frage stellen, Antwort wird vorgelesen
+• Coach-Antworten antippen zum Vorlesen – mit Stopp-Knopf zum Abbrechen
+• Noch schnellere Antworten des KI-Coachs
+• Bessere Auffindbarkeit im App Store
 • Kleinere Verbesserungen und Fehlerbehebungen

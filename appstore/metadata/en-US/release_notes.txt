@@ -1,6 +1,5 @@
-Version 1.3.2
-• Voice AI coach: Apple speech recognition with noise and echo suppression – the coach understands you even with the TV on in the background
-• The coach answers much faster and starts speaking after the first sentence
-• New: tap the coach’s answers to have them read aloud
-• Face ID access inside the app
-• Smaller improvements and bug fixes
+Version 1.3.3
+• Nutrition coach by voice: ask a question, hear the answer
+• Tap coach replies to have them read aloud – with a stop button
+• Even faster AI coach replies
+• Minor improvements and bug fixes
