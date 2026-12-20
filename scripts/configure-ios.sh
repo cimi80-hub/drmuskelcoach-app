@@ -9,7 +9,7 @@ set_str() { pb "Delete :$1"; /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$PL
 
 set_str CFBundleDisplayName "Dr. Muskel Coach"
 set_str NSHealthShareUsageDescription "Dr. Muskel Coach liest deine Schritte aus Apple Health, um sie in deinem Tagesfortschritt anzuzeigen."
-set_str NSHealthUpdateUsageDescription "Dr. Muskel Coach kann abgeschlossene Trainings in Apple Health speichern."
+set_str NSHealthUpdateUsageDescription "Dr. Muskel Coach speichert deine abgeschlossenen Trainings, Läufe und Radtouren in Apple Health – so zählen sie auch für deine Aktivitätsringe auf der Apple Watch."
 set_str NSCameraUsageDescription "Die Kamera wird für den Essens-Scan und Fortschrittsfotos genutzt."
 set_str NSPhotoLibraryUsageDescription "Für Fortschrittsfotos und dein Profilbild kannst du Bilder aus deiner Mediathek wählen."
 set_str NSMicrophoneUsageDescription "Das Mikrofon wird nur für die Spracheingabe beim Coach genutzt."
@@ -54,4 +54,5 @@ gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document >/d
 ruby scripts/add-privacy.rb
 ruby scripts/add-lproj.rb
 python3 scripts/patch-speech.py
+python3 scripts/patch-health.py
 echo "iOS-Projekt eingerichtet"

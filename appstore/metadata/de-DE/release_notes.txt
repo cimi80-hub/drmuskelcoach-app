@@ -1,6 +1,4 @@
-Version 1.3.3
-• Ernährungs-Coach per Sprache: Frage stellen, Antwort wird vorgelesen
-• Coach-Antworten antippen zum Vorlesen – mit Stopp-Knopf zum Abbrechen
-• Noch schnellere Antworten des KI-Coachs
-• Bessere Auffindbarkeit im App Store
+Version 1.3.4
+• Neu: Apple Health & Apple Watch – Trainings, Läufe und Radtouren werden in Apple Health gespeichert und füllen deine Aktivitätsringe
+• Lite-Version überarbeitet: 3 feste Übungen zum Kennenlernen
 • Kleinere Verbesserungen und Fehlerbehebungen

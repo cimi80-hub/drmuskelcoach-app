@@ -1,5 +1,4 @@
-Version 1.3.3
-• Nutrition coach by voice: ask a question, hear the answer
-• Tap coach replies to have them read aloud – with a stop button
-• Even faster AI coach replies
+Version 1.3.4
+• New: Apple Health & Apple Watch – workouts, runs and rides are saved to Apple Health and fill your Activity rings
+• Reworked Lite version: 3 fixed exercises to get started
 • Minor improvements and bug fixes
