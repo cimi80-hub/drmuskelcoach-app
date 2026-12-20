@@ -1,0 +1,9 @@
+{
+  "name": "watch-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Startet das Training auf der Apple Watch und empfängt Live-Puls (Dr. Muskel Coach)",
+  "main": "dist/esm/index.js",
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": ">=8.0.0" }
+}
