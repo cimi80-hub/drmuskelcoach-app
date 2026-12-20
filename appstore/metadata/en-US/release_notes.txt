@@ -1,4 +1,9 @@
-Version 1.3.4
-• New: Apple Health & Apple Watch – workouts, runs and rides are saved to Apple Health and fill your Activity rings
-• Reworked Lite version: 3 fixed exercises to get started
-• Minor improvements and bug fixes
+Version 1.4 – Now with Apple Watch ⌚
+• Start your workout on the iPhone – your Apple Watch starts automatically
+• Live heart rate every second on the Watch and the iPhone
+• Exercise, set and weight on the Watch – tick off sets on your wrist
+• Rest timer with vibration
+• Running & cycling with distance, pace and heart rate on the Watch
+• Workouts saved to Apple Health – they fill your Activity rings
+• New: “Live today” with steps, active calories, heart rate and your remaining calories
+• No account needed anymore – trial and subscription run through your Apple ID

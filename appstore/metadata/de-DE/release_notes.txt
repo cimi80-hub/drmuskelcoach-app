@@ -1,4 +1,9 @@
-Version 1.3.4
-• Neu: Apple Health & Apple Watch – Trainings, Läufe und Radtouren werden in Apple Health gespeichert und füllen deine Aktivitätsringe
-• Lite-Version überarbeitet: 3 feste Übungen zum Kennenlernen
-• Kleinere Verbesserungen und Fehlerbehebungen
+Version 1.4 – Jetzt mit Apple Watch ⌚
+• Training am iPhone starten – die Apple Watch startet automatisch mit
+• Puls live im Sekundentakt auf der Uhr und auf dem iPhone
+• Übung, Satz und Gewicht auf der Uhr – Satz direkt am Handgelenk abhaken
+• Pausen-Timer mit Vibration
+• Laufen & Radfahren mit Strecke, Tempo und Puls auf der Uhr
+• Trainings in Apple Health – füllen deine Aktivitätsringe
+• Neu: „Live heute“ mit Schritten, aktiven Kalorien, Puls und deinen übrigen Kalorien
+• Kein Konto mehr nötig – Test und Abo laufen direkt über deine Apple-ID

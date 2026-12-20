@@ -17,6 +17,15 @@ CALISTHENICS
 • Jede Übung mit Video und Anleitung, sortiert nach Muskelgruppe
 • Fertiger Plan „Calisthenics“ mit 3 Tagen: Drücken, Ziehen, Beine und erste Skills
 
+APPLE WATCH & APPLE HEALTH
+• Training am iPhone starten – die Uhr startet automatisch mit
+• Puls live im Sekundentakt am Handgelenk und auf dem iPhone
+• Aktuelle Übung, Satz und Gewicht auf der Uhr, Satz direkt auf der Uhr abhaken
+• Pausen-Timer mit Vibration, wenn es weitergeht
+• Laufen und Radfahren mit Strecke, Tempo und Puls auf der Uhr
+• Trainings landen in Apple Health und füllen deine Aktivitätsringe
+• „Live heute“: Schritte, aktive Kalorien und Puls – und wie viele Kalorien du heute wirklich übrig hast
+
 SUPPLEMENT-ERINNERUNGEN
 • Vitamin D3, Kreatin, Omega-3 & Co. mit Uhrzeit eintragen
 • Dein iPhone und deine Apple Watch erinnern dich an die Einnahme
@@ -35,7 +44,6 @@ ERNÄHRUNG
 • Tagesbedarf an Kalorien, Eiweiß und Kreatin aus deinem Profil
 • Ernährungstracker mit großer Lebensmitteldatenbank und Barcode-Scanner
 • AI-Scan: Foto von deinem Gericht machen, die App schätzt Lebensmittel und Kalorien
-• Schritte aus Apple Health übernehmen (optional)
 
 KI-COACH
 • Stell Fragen zu Training, Ausführung, Ernährung und Regeneration
@@ -46,7 +54,7 @@ FORTSCHRITT
 • Freunde und Gruppen: gegenseitig Trainings und Erfolge sehen (freiwillig)
 
 KOSTENLOS STARTEN
-• Kostenlose Lite-Version: eigener Plan mit 2 Trainingstagen und 3 Übungen
+• Kostenlose Lite-Version zum Kennenlernen mit 3 festen Übungen – ohne Konto, ohne E-Mail
 • Vollversion im Abo: 4,99 € im Monat (die ersten 7 Tage gratis) oder 19,99 € im Jahr
 
 ABO-BEDINGUNGEN
