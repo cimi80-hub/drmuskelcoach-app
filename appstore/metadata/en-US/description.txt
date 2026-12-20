@@ -17,6 +17,15 @@ CALISTHENICS
 • Every exercise with video and instructions, sorted by muscle group
 • Ready-made 3-day “Calisthenics” plan: push, pull, legs and first skills
 
+APPLE WATCH & APPLE HEALTH
+• Start your workout on the iPhone – your Watch starts automatically
+• Live heart rate every second on your wrist and on the iPhone
+• Current exercise, set and weight on the Watch – tick off sets right there
+• Rest timer that vibrates when it’s time to go again
+• Running and cycling with distance, pace and heart rate on the Watch
+• Workouts are saved to Apple Health and fill your Activity rings
+• “Live today”: steps, active calories and heart rate – and how many calories you really have left today
+
 SUPPLEMENT REMINDERS
 • Add vitamin D3, creatine, omega-3 & more with a time
 • Your iPhone and Apple Watch remind you to take them
@@ -35,7 +44,6 @@ NUTRITION
 • Daily calories, protein and creatine based on your profile
 • Nutrition tracker with a large food database and barcode scanner
 • AI scan: take a photo of your meal and the app estimates foods and calories
-• Import steps from Apple Health (optional)
 
 AI COACH
 • Ask about training, exercise form, nutrition and recovery
@@ -46,7 +54,7 @@ PROGRESS
 • Friends and groups: see each other's workouts and achievements (optional)
 
 START FOR FREE
-• Free Lite version: your own plan with 2 training days and 3 exercises
+• Free Lite version to get started with 3 fixed exercises – no account, no e-mail
 • Full version by subscription: €4.99 per month (first 7 days free) or €19.99 per year
 
 SUBSCRIPTION TERMS
