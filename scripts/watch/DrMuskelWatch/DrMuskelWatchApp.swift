@@ -12,6 +12,14 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     @Published var kcal: Double = 0
     @Published var start: Date?
     @Published var title = "Training"
+    // Trainingsstand vom iPhone
+    @Published var exTitle = ""
+    @Published var exSub = ""
+    @Published var exNext = ""
+    @Published var canDone = false
+    @Published var restEnd: Date?
+    private var tick: Timer?
+    private var lastBuzz = -1
     var session: HKWorkoutSession?
     var builder: HKLiveWorkoutBuilder?
 
@@ -48,6 +56,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
             b.beginCollection(withStart: now) { _, _ in }
             s.startMirroringToCompanionDevice { _, _ in }
             DispatchQueue.main.async {
+                self.startTicker()
                 self.title = name
                 self.start = now
                 self.hr = 0
@@ -71,14 +80,55 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
                     self.running = false
                     self.session = nil
                     self.builder = nil
+                    self.tick?.invalidate()
+                    self.restEnd = nil
+                    self.exTitle = ""
+                    self.exSub = ""
                 }
             }
         }
     }
     func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {}
     func workoutSession(_ workoutSession: HKWorkoutSession, didReceiveDataFromRemoteWorkoutSession data: [Data]) {
-        for d in data where String(data: d, encoding: .utf8) == "end" {
-            DispatchQueue.main.async { self.finish() }
+        for d in data {
+            if String(data: d, encoding: .utf8) == "end" { DispatchQueue.main.async { self.finish() }; continue }
+            guard let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { continue }
+            DispatchQueue.main.async {
+                self.exTitle = o["t"] as? String ?? ""
+                self.exSub = o["s"] as? String ?? ""
+                self.exNext = o["n"] as? String ?? ""
+                self.canDone = (o["d"] as? Bool) ?? false
+                if let r = o["r"] as? Double, r > Date().timeIntervalSince1970 * 1000 {
+                    let nd = Date(timeIntervalSince1970: r / 1000)
+                    if self.restEnd == nil || abs(self.restEnd!.timeIntervalSince(nd)) > 1 { self.lastBuzz = -1 }
+                    self.restEnd = nd
+                } else { self.restEnd = nil }
+            }
+        }
+    }
+
+    /// Satz auf der Uhr abhaken → iPhone hakt mit
+    func setDone() {
+        WKInterfaceDevice.current().play(.click)
+        canDone = false
+        if let d = try? JSONSerialization.data(withJSONObject: ["cmd": "done"]) {
+            session?.sendToRemoteWorkoutSession(data: d) { _, _ in }
+        }
+    }
+
+    /// Pausen-Countdown: Vibration bei 3-2-1 und am Ende
+    private func startTicker() {
+        tick?.invalidate()
+        tick = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            guard let self = self, let end = self.restEnd else { return }
+            let left = Int(ceil(end.timeIntervalSinceNow))
+            if left <= 0 {
+                if self.lastBuzz != 0 { self.lastBuzz = 0; WKInterfaceDevice.current().play(.success)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { WKInterfaceDevice.current().play(.start) } }
+                self.restEnd = nil
+            } else if left <= 3 && left != self.lastBuzz {
+                self.lastBuzz = left; WKInterfaceDevice.current().play(.click)
+            }
         }
     }
 
@@ -122,16 +172,34 @@ struct ContentView: View {
     var body: some View {
         if wm.running {
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                VStack(spacing: 4) {
-                    Text(wm.title).font(.headline).foregroundColor(lime)
-                    Text(elapsed(ctx.date)).font(.system(size: 30, weight: .semibold, design: .rounded)).monospacedDigit()
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Image(systemName: "heart.fill").foregroundColor(.red)
-                        Text(wm.hr > 0 ? "\(Int(wm.hr))" : "--").font(.system(size: 36, weight: .bold, design: .rounded)).monospacedDigit()
-                        Text("bpm").font(.caption2).foregroundColor(.gray)
+                ScrollView {
+                    VStack(spacing: 4) {
+                        if let end = wm.restEnd, end > ctx.date {
+                            Text("PAUSE").font(.caption).foregroundColor(.gray)
+                            Text(mmss(Int(ceil(end.timeIntervalSince(ctx.date))))).font(.system(size: 44, weight: .bold, design: .rounded)).monospacedDigit().foregroundColor(lime)
+                            if !wm.exTitle.isEmpty { Text("Gleich: \(wm.exTitle)").font(.footnote).lineLimit(2).multilineTextAlignment(.center) }
+                            if !wm.exSub.isEmpty { Text(wm.exSub).font(.caption2).foregroundColor(.gray) }
+                        } else if !wm.exTitle.isEmpty {
+                            Text(wm.exTitle).font(.headline).foregroundColor(lime).lineLimit(2).multilineTextAlignment(.center)
+                            if !wm.exSub.isEmpty { Text(wm.exSub).font(.system(size: 17, weight: .semibold, design: .rounded)) }
+                        } else {
+                            Text(wm.title).font(.headline).foregroundColor(lime)
+                        }
+                        HStack(spacing: 10) {
+                            HStack(spacing: 2) {
+                                Image(systemName: "heart.fill").foregroundColor(.red).font(.caption)
+                                Text(wm.hr > 0 ? "\(Int(wm.hr))" : "--").font(.system(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
+                            }
+                            Text(elapsed(ctx.date)).font(.system(size: 18, weight: .medium, design: .rounded)).monospacedDigit().foregroundColor(.gray)
+                        }
+                        Text("\(Int(wm.kcal)) kcal").font(.footnote).foregroundColor(.orange)
+                        if wm.canDone && (wm.restEnd == nil || wm.restEnd! <= ctx.date) {
+                            Button { wm.setDone() } label: { Label("Satz fertig", systemImage: "checkmark") }
+                                .tint(lime)
+                        }
+                        if !wm.exNext.isEmpty && wm.restEnd == nil { Text("Danach: \(wm.exNext)").font(.caption2).foregroundColor(.gray).lineLimit(1) }
+                        Button(role: .destructive) { wm.finish() } label: { Text("Beenden") }.padding(.top, 6)
                     }
-                    Text("\(Int(wm.kcal)) kcal").font(.title3).foregroundColor(.orange)
-                    Button(role: .destructive) { wm.finish() } label: { Text("Beenden") }
                 }
             }
         } else {
@@ -150,6 +218,7 @@ struct ContentView: View {
             }
         }
     }
+    func mmss(_ x: Int) -> String { String(format: "%d:%02d", max(0, x) / 60, max(0, x) % 60) }
     func elapsed(_ d: Date) -> String {
         guard let s = wm.start else { return "0:00" }
         let x = max(0, Int(d.timeIntervalSince(s)))
