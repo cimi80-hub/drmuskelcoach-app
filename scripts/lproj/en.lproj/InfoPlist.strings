@@ -1,6 +1,6 @@
 "CFBundleDisplayName" = "Dr. Muskel Coach";
 "NSHealthShareUsageDescription" = "Dr. Muskel Coach reads your steps from Apple Health to show them in your daily progress.";
-"NSHealthUpdateUsageDescription" = "Dr. Muskel Coach can save completed workouts to Apple Health.";
+"NSHealthUpdateUsageDescription" = "Dr. Muskel Coach saves your completed workouts, runs and rides to Apple Health so they also count toward your Apple Watch Activity rings.";
 "NSCameraUsageDescription" = "The camera is used for the food scan and progress photos.";
 "NSPhotoLibraryUsageDescription" = "You can choose pictures from your library for progress photos and your profile picture.";
 "NSMicrophoneUsageDescription" = "The microphone is only used for voice input with the coach.";

@@ -1,6 +1,6 @@
 "CFBundleDisplayName" = "Dr. Muskel Coach";
 "NSHealthShareUsageDescription" = "Dr. Muskel Coach liest deine Schritte aus Apple Health, um sie in deinem Tagesfortschritt anzuzeigen.";
-"NSHealthUpdateUsageDescription" = "Dr. Muskel Coach kann abgeschlossene Trainings in Apple Health speichern.";
+"NSHealthUpdateUsageDescription" = "Dr. Muskel Coach speichert deine abgeschlossenen Trainings, Läufe und Radtouren in Apple Health – so zählen sie auch für deine Aktivitätsringe auf der Apple Watch.";
 "NSCameraUsageDescription" = "Die Kamera wird für den Essens-Scan und Fortschrittsfotos genutzt.";
 "NSPhotoLibraryUsageDescription" = "Für Fortschrittsfotos und dein Profilbild kannst du Bilder aus deiner Mediathek wählen.";
 "NSMicrophoneUsageDescription" = "Das Mikrofon wird nur für die Spracheingabe beim Coach genutzt.";
