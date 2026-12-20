@@ -55,4 +55,5 @@ ruby scripts/add-privacy.rb
 ruby scripts/add-lproj.rb
 python3 scripts/patch-speech.py
 python3 scripts/patch-health.py
+ruby scripts/add-watch.rb
 echo "iOS-Projekt eingerichtet"
