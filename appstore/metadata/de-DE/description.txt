@@ -55,10 +55,10 @@ FORTSCHRITT
 
 KOSTENLOS STARTEN
 • Kostenlose Lite-Version zum Kennenlernen mit 3 festen Übungen – ohne Konto, ohne E-Mail
-• Vollversion im Abo: 4,99 € im Monat (die ersten 7 Tage gratis) oder 19,99 € im Jahr
+• Vollversion im Abo: 12,99 € im Monat oder 29,99 € im Jahr – jeweils die ersten 7 Tage gratis
 
 ABO-BEDINGUNGEN
-Das Abo verlängert sich automatisch um denselben Zeitraum (Monat bzw. Jahr), wenn es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums gekündigt wird. Die Zahlung erfolgt über deine Apple-ID. Kündigen kannst du jederzeit in den Einstellungen deiner Apple-ID unter „Abonnements“. Endet die kostenlose Testphase ohne Kündigung, beginnt das bezahlte Monats-Abo.
+Das Abo verlängert sich automatisch um denselben Zeitraum (Monat bzw. Jahr), wenn es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums gekündigt wird. Die Zahlung erfolgt über deine Apple-ID. Kündigen kannst du jederzeit in den Einstellungen deiner Apple-ID unter „Abonnements“. Endet die kostenlose Testphase ohne Kündigung, beginnt das gewählte bezahlte Abo.
 Nutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 AGB: https://drmuskelcoach.com/agb.html
 Datenschutz: https://drmuskelcoach.com/datenschutz.html

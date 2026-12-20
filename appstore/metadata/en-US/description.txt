@@ -55,10 +55,10 @@ PROGRESS
 
 START FOR FREE
 • Free Lite version to get started with 3 fixed exercises – no account, no e-mail
-• Full version by subscription: €4.99 per month (first 7 days free) or €19.99 per year
+• Full version by subscription: €12.99 per month or €29.99 per year – first 7 days free on both
 
 SUBSCRIPTION TERMS
-The subscription renews automatically for the same period (month or year) unless cancelled at least 24 hours before the end of the current period. Payment is charged to your Apple ID. You can cancel anytime in your Apple ID settings under “Subscriptions”. If you do not cancel during the free trial, the paid monthly subscription starts afterwards.
+The subscription renews automatically for the same period (month or year) unless cancelled at least 24 hours before the end of the current period. Payment is charged to your Apple ID. You can cancel anytime in your Apple ID settings under “Subscriptions”. If you do not cancel during the free trial, the selected paid subscription starts afterwards.
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Terms: https://drmuskelcoach.com/agb.html
 Privacy: https://drmuskelcoach.com/datenschutz.html
