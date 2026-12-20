@@ -13,7 +13,8 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "isAvailable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "send", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var mirror: AnyObject?      // MirrorHandler (iOS 17+)
@@ -73,6 +74,13 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         call.resolve()
     }
 
+    /// Schickt den aktuellen Trainingsstand (Übung, Satz, Pause) an die Uhr.
+    @objc func send(_ call: CAPPluginCall) {
+        guard let json = call.getString("json"), let d = json.data(using: .utf8) else { call.reject("json"); return }
+        if #available(iOS 17.0, *), let h = mirror as? MirrorHandler, h.session != nil { h.send(d); call.resolve(["sent": true]); return }
+        call.resolve(["sent": false])
+    }
+
     @objc func status(_ call: CAPPluginCall) {
         var o = last; o["running"] = running
         call.resolve(o)
@@ -96,6 +104,7 @@ final class MirrorHandler: NSObject, HKWorkoutSessionDelegate {
         plugin?.running = true
         plugin?.emit(["state": "running"])
     }
+    func send(_ d: Data) { session?.sendToRemoteWorkoutSession(data: d) { _, _ in } }
     func sendEnd() {
         guard let s = session, let d = "end".data(using: .utf8) else { return }
         s.sendToRemoteWorkoutSession(data: d) { _, _ in }
