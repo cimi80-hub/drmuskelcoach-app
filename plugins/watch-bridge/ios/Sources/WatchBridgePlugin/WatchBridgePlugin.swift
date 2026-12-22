@@ -18,7 +18,9 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "appInfo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "foodConfig", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "foodInbox", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "foodAck", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "foodAck", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "workoutInbox", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "workoutAck", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var mirror: AnyObject?      // MirrorHandler (iOS 17+)
@@ -97,15 +99,16 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
                       "notesDe": i["MCReleaseNotesDE"] as? String ?? "", "notesEn": i["MCReleaseNotesEN"] as? String ?? ""])
     }
 
-    // MARK: Ernährung von der Uhr
+    // MARK: Einträge von der Uhr (Ernährung und Trainings ohne iPhone)
     // Einträge bleiben im Posteingang, bis die Web-App sie gespeichert und bestätigt hat.
-    private static let inboxKey = "watchFoodInbox"
+    private static let foodKey = "watchFoodInbox", workoutKey = "watchWorkoutInbox"
     private let inboxQueue = DispatchQueue(label: "watch.food.inbox")
     private var foodContext: [String: Any]?
 
-    /// Sagt der Uhr, ob Ernährung freigeschaltet ist, und die Sprache
+    /// Gibt der Uhr mit, was sie ohne iPhone braucht: Freischaltung, Sprache, Maximalpuls und Trainingsplan
     @objc func foodConfig(_ call: CAPPluginCall) {
-        let c: [String: Any] = ["foodAllowed": call.getBool("allowed") ?? false, "lang": call.getString("lang") ?? "de"]
+        var c: [String: Any] = ["foodAllowed": call.getBool("allowed") ?? false, "lang": call.getString("lang") ?? "de", "plan": call.getString("plan") ?? ""]
+        if let m = call.getDouble("mx") { c["mx"] = m }
         DispatchQueue.main.async { self.foodContext = c; self.pushFoodContext(); call.resolve() }
     }
     private func pushFoodContext() {
@@ -113,22 +116,28 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
               WCSession.default.isWatchAppInstalled else { return }
         try? WCSession.default.updateApplicationContext(c)
     }
-    @objc func foodInbox(_ call: CAPPluginCall) {
-        inboxQueue.async { call.resolve(["entries": UserDefaults.standard.stringArray(forKey: Self.inboxKey) ?? []]) }
+    @objc func foodInbox(_ call: CAPPluginCall) { inbox(call, Self.foodKey) }
+    @objc func foodAck(_ call: CAPPluginCall) { ack(call, Self.foodKey) }
+    @objc func workoutInbox(_ call: CAPPluginCall) { inbox(call, Self.workoutKey) }
+    @objc func workoutAck(_ call: CAPPluginCall) { ack(call, Self.workoutKey) }
+    private func inbox(_ call: CAPPluginCall, _ key: String) {
+        inboxQueue.async { call.resolve(["entries": UserDefaults.standard.stringArray(forKey: key) ?? []]) }
     }
-    @objc func foodAck(_ call: CAPPluginCall) {
+    private func ack(_ call: CAPPluginCall, _ key: String) {
         let done = Set((call.getArray("entries") ?? []).compactMap { $0 as? String })
         inboxQueue.async {
-            let rest = (UserDefaults.standard.stringArray(forKey: Self.inboxKey) ?? []).filter { !done.contains($0) }
-            UserDefaults.standard.set(rest, forKey: Self.inboxKey)
+            let rest = (UserDefaults.standard.stringArray(forKey: key) ?? []).filter { !done.contains($0) }
+            UserDefaults.standard.set(rest, forKey: key)
             call.resolve()
         }
     }
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
-        guard let s = userInfo["food"] as? String else { return }
-        inboxQueue.async {
-            UserDefaults.standard.set((UserDefaults.standard.stringArray(forKey: Self.inboxKey) ?? []) + [s], forKey: Self.inboxKey)
-            DispatchQueue.main.async { self.notifyListeners("watchFood", data: [:]) }
+        for (name, key, event) in [("food", Self.foodKey, "watchFood"), ("workout", Self.workoutKey, "watchWorkout")] {
+            guard let s = userInfo[name] as? String else { continue }
+            inboxQueue.async {
+                UserDefaults.standard.set((UserDefaults.standard.stringArray(forKey: key) ?? []) + [s], forKey: key)
+                DispatchQueue.main.async { self.notifyListeners(event, data: [:]) }
+            }
         }
     }
     public func sessionWatchStateDidChange(_ session: WCSession) { DispatchQueue.main.async { self.pushFoodContext() } }

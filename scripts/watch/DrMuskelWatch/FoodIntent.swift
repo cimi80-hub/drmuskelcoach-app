@@ -16,7 +16,7 @@ struct LogFoodIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let store = FoodStore.shared
-        store.connect()
+        PhoneLink.shared.connect()
         guard store.allowed == true else { return .result(dialog: IntentDialog(stringLiteral: store.blockedText)) }
         guard let d = await store.load() else {
             return .result(dialog: IntentDialog(stringLiteral: store.tx("Die Lebensmittel konnten nicht geladen werden.", "The foods could not be loaded.")))
