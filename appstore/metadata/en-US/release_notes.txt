@@ -1,9 +1,8 @@
-Version 1.4 – Now with Apple Watch ⌚
-• Start your workout on the iPhone – your Apple Watch starts automatically
-• Live heart rate every second on the Watch and the iPhone
-• Exercise, set and weight on the Watch – tick off sets on your wrist
-• Rest timer with vibration
-• Running & cycling with distance, pace and heart rate on the Watch
-• Workouts saved to Apple Health – they fill your Activity rings
-• New: “Live today” with steps, active calories, heart rate and your remaining calories
-• No account needed anymore – trial and subscription run through your Apple ID
+Version 1.5 – More Apple Watch ⌚
+• Log food by voice: say what you ate, the Watch asks for the amount and saves it – with Siri too
+• Change weight and reps on your Watch with the Digital Crown
+• Extend your rest by 15 seconds or skip it on the Watch
+• Pause and resume your workout from the Watch
+• Heart rate zones in colour
+• Workout summary with duration, calories and average heart rate
+• The Watch app is now available in English too

@@ -15,6 +15,7 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "send", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "appInfo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "foodConfig", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "foodInbox", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "foodAck", returnType: CAPPluginReturnPromise)
@@ -87,6 +88,13 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     @objc func status(_ call: CAPPluginCall) {
         var o = last; o["running"] = running
         call.resolve(o)
+    }
+
+    /// Echte App-Version und „Neuerungen“ (aus appstore/metadata, beim Bauen eingetragen) für das Neuigkeiten-Fenster
+    @objc func appInfo(_ call: CAPPluginCall) {
+        let i = Bundle.main.infoDictionary ?? [:]
+        call.resolve(["version": i["CFBundleShortVersionString"] as? String ?? "", "build": i["CFBundleVersion"] as? String ?? "",
+                      "notesDe": i["MCReleaseNotesDE"] as? String ?? "", "notesEn": i["MCReleaseNotesEN"] as? String ?? ""])
     }
 
     // MARK: Ernährung von der Uhr

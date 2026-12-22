@@ -22,6 +22,10 @@ pb "Delete :UIBackgroundModes"
 pb "Delete :ITSAppUsesNonExemptEncryption"
 /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PL"
 
+# „Neuerungen“ in die App legen – das Neuigkeiten-Fenster zeigt sie bei neuen Versionen automatisch
+plutil -replace MCReleaseNotesDE -string "$(cat appstore/metadata/de-DE/release_notes.txt)" "$PL"
+plutil -replace MCReleaseNotesEN -string "$(cat appstore/metadata/en-US/release_notes.txt)" "$PL"
+
 # HealthKit-Berechtigung (wird beim signierten Build wirksam)
 cat > "$APP/App.entitlements" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
