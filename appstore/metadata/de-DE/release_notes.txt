@@ -1,9 +1,2 @@
-Version 1.5 – Apple Watch komplett eingebunden ⌚
-• Lass dein Handy im Spind: Training an der Uhr starten, Gewicht und Wiederholungen eingeben und beenden – danach steht alles im iPhone
-• Essen an der Uhr eintragen: Lebensmittel antippen, Menge mit der Krone einstellen, speichern
-• Oder sprechen: Die Uhr fragt, hört zu und trägt es ein – dein iPhone muss dafür in der Nähe sein
-• Satzpause auf der Uhr um 15 Sekunden verlängern oder überspringen
-• Training auf der Uhr pausieren und fortsetzen
-• Pulszonen in Farbe
-• Zusammenfassung nach dem Training mit Dauer, Kalorien und Durchschnittspuls
-• Die Watch-App gibt es jetzt auch auf Englisch
+Version 1.5.1 – Neues Icon 💚
+• Dr. Muskel Coach hat ein neues App-Icon auf iPhone und Apple Watch
