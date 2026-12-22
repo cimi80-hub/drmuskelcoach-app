@@ -8,10 +8,10 @@ const F=path.join(DIR,'f_'+LG),V=path.join(DIR,'uebung');fs.mkdirSync(F,{recursi
 const VID={a:'hammer-curls',b:'bankdruecken'};
 for(const k in VID)if(!fs.existsSync(`${V}/${k}_001.jpg`))execFileSync('ffmpeg',['-v','error','-y','-i',`${W}videos/${VID[k]}.mp4`,'-vf','fps=15,scale=540:-2','-q:v','3',`${V}/${k}_%03d.jpg`]);
 const vids=Object.fromEntries(Object.keys(VID).map(k=>[k,fs.readdirSync(V).filter(f=>f.startsWith(k+'_')).sort().map(f=>uri(`${V}/${f}`,'image/jpeg'))]));
-const names=['start','satz','satz2','pause','fertig','essen','gespeichert',...['62.5','63','63.5','64','64.5','65'].map(k=>'gewicht_'+k),...[250,255,260,265,270,275,280,285,290,295,300].map(g=>'menge_'+g)];
+const names=['start','satz','satz-unten','satz2','pause','fertig','essen','gespeichert',...['62.5','63','63.5','64','64.5','65'].map(k=>'gewicht_'+k),...[250,255,260,265,270,275,280,285,290,295,300].map(g=>'menge_'+g)];
 const shots=Object.fromEntries(names.map(n=>[n,uri(`${U}${LG}_${n}.png`,'image/png')]));
 // [ab Sekunde, Ansicht der Uhr]
-const seq=[[0,'start'],[3,'satz'],[5.4,'pause'],[7.6,'gewicht_62.5'],...['63','63.5','64','64.5','65'].map((k,i)=>[8.4+i*.2,'gewicht_'+k]),[10.4,'essen'],
+const seq=[[0,'start'],[3,'satz'],[4,'satz-unten'],[5.4,'pause'],[7.6,'gewicht_62.5'],...['63','63.5','64','64.5','65'].map((k,i)=>[8.4+i*.2,'gewicht_'+k]),[10.4,'essen'],
  ...[250,255,260,265,270,275,280,285,290,295,300].map((g,i)=>[12.4+(i?.6+i*.11:0),'menge_'+g]),[15,'gespeichert'],[17.2,'fertig']];
 // Fingertipps: [Sekunde, x, y] in Anteilen des Uhr-Bildes; Kronendrehung: [von, bis]
 const taps=JSON.parse(fs.readFileSync(path.join(__dirname,'social-tipper.json'))),crown=[[8.3,9.5],[12.9,14.2]];
@@ -21,7 +21,7 @@ const caps=[[0,x('Training?','Workout?'),x('Nur mit der Uhr','Just your watch')]
 const html=`<meta charset=utf-8><style>@font-face{font-family:Osw;src:url(${uri(W+'fonts/oswald.woff','font/woff')});font-weight:200 700}*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#0a0d0a;color:#fff;font-family:Inter;position:relative}
 #bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}#sh{position:absolute;inset:0;background:linear-gradient(#0a0d0ae6 0,#0a0d0a55 30%,#0a0d0a33 60%,#0a0d0af2)}
 #cap{position:absolute;top:150px;left:0;right:0;text-align:center;z-index:9}#cap b,#cap i{display:block;font:700 118px/1.14 Osw;text-transform:uppercase;font-style:normal;white-space:nowrap;text-shadow:0 6px 30px #000}#cap i{color:#c8ff3d;font-size:96px}
-#w{position:absolute;left:230px;top:660px;width:620px;--u:6.2px}.g{position:relative;border-radius:calc(var(--u)*27);background:linear-gradient(145deg,#6a6e6c,#1b1d1c 45%,#0d0e0e);padding:calc(var(--u)*4.5);box-shadow:0 50px 120px #000}.g img{display:block;width:100%;border-radius:calc(var(--u)*22.5)}
+#w{position:absolute;left:165px;top:660px;width:750px;--u:7.5px}.g{position:relative;border-radius:calc(var(--u)*27);background:linear-gradient(145deg,#6a6e6c,#1b1d1c 45%,#0d0e0e);padding:calc(var(--u)*4.5);box-shadow:0 50px 120px #000}.g img{display:block;width:100%;border-radius:calc(var(--u)*22.5)}
 .band{position:absolute;left:13%;width:74%;height:260px;top:-190px;border-radius:75px 75px 0 0;background:linear-gradient(90deg,#161a16,#2c322b 50%,#161a16)}.band.u{top:auto;bottom:-190px;border-radius:0 0 75px 75px}
 #cr{position:absolute;right:-26px;top:30%;width:38px;height:120px;border-radius:12px;background:repeating-linear-gradient(#888 0 5px,#333 5px 10px)}#tap{position:absolute;width:92px;height:92px;margin:-46px;border-radius:50%;background:#ffffff66;border:4px solid #fff;opacity:0}
 #L{position:absolute;inset:0;background:linear-gradient(#141a10,#0a0d0a);display:none}.lk{position:absolute;top:560px;width:400px;height:960px;background:linear-gradient(90deg,#39443a,#4b584b 50%,#39443a);border:6px solid #1c231c;border-radius:10px}.sl{position:absolute;left:28%;right:28%;height:9px;border-radius:5px;background:#1c231c}
