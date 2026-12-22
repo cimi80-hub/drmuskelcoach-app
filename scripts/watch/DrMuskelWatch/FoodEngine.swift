@@ -453,7 +453,12 @@ struct DiaryEntry: Codable, Identifiable, Equatable {
     var protein: Double { protein100 * grams / 100 }
 }
 
-struct DialogReply: Equatable { var text: String; var question: Bool }
+struct DialogReply: Equatable {
+    var text: String
+    var question: Bool
+    /// Nichts erkannt: im Gespräch darf die Uhr noch einmal zuhören
+    var retry = false
+}
 
 /// Führt das Gespräch: Mahlzeit verstehen → fehlende Mengen nachfragen → speichern → korrigieren/löschen.
 /// Dieselbe Logik nutzen die Uhr-Ansicht und Siri.
@@ -491,7 +496,7 @@ final class FoodDialog {
     func handle(_ text: String) -> DialogReply {
         savedIds = []
         let n = FoodEngine.norm(text)
-        if n.isEmpty { return mode == .idle ? DialogReply(text: tx("Ich habe nichts verstanden.", "I didn't catch that."), question: false) : next() }
+        if n.isEmpty { return mode == .idle ? DialogReply(text: tx("Ich habe nichts verstanden.", "I didn't catch that."), question: false, retry: true) : next() }
         if review && mode != .idle && n == "fertig" { queue.removeAll { $0.open }; return next() }
         if mode != .idle && Rx(#"^(abbrechen|abbruch|stopp?|cancel|fertig|nichts|ende)$"#).test(n) { queue = []; return next() }
         if mode == .amount || mode == .unknown {
@@ -506,7 +511,7 @@ final class FoodDialog {
             return correct(r)
         }
         let p = parse(text)
-        if p.items.isEmpty { return DialogReply(text: tx("Kein Lebensmittel erkannt. Sag zum Beispiel: Reis gekocht 300 Gramm.", "No food recognised. Say for example: cooked rice 300 grams."), question: false) }
+        if p.items.isEmpty { return DialogReply(text: tx("Kein Lebensmittel erkannt. Sag zum Beispiel: Reis gekocht 300 Gramm.", "No food recognised. Say for example: cooked rice 300 grams."), question: false, retry: true) }
         meal = p.meal
         date = FoodDialog.dateKey(p.yesterday ? Calendar.current.date(byAdding: .day, value: -1, to: now())! : now())
         queue = p.items; saved = []; misses = 0

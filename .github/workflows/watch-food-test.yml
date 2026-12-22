@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'scripts/watch/DrMuskelWatch/FoodEngine.swift'
+      - 'scripts/watch/DrMuskelWatch/VoiceGate.swift'
       - 'scripts/watch/DrMuskelWatch/foods.json'
       - 'tools/watch-food/**'
       - '.github/workflows/watch-food-test.yml'
@@ -17,5 +18,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
-      - run: swiftc -O scripts/watch/DrMuskelWatch/FoodEngine.swift tools/watch-food/main.swift -o /tmp/foodtest
+      - run: swiftc -O scripts/watch/DrMuskelWatch/FoodEngine.swift scripts/watch/DrMuskelWatch/VoiceGate.swift tools/watch-food/main.swift -o /tmp/foodtest
       - run: /tmp/foodtest scripts/watch/DrMuskelWatch/foods.json tools/watch-food/fixtures.json -v

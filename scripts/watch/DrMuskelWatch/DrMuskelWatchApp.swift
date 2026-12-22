@@ -578,7 +578,7 @@ struct WorkoutView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             ScrollView {
-                VStack(spacing: 5) {
+                VStack(spacing: 3) {
                     if wm.paused {
                         Text(wm.tx("PAUSIERT", "PAUSED")).font(.headline).foregroundColor(.yellow)
                         Button { wm.togglePause() } label: { Label(wm.tx("Fortsetzen", "Resume"), systemImage: "play.fill") }.tint(lime)
@@ -589,9 +589,6 @@ struct WorkoutView: View {
                     }
                     metrics(ctx.date)
                     if !wm.paused {
-                        if wm.canDone && (wm.restEnd == nil || wm.restEnd! <= ctx.date) {
-                            Button { wm.setDone() } label: { Label(wm.tx("Satz fertig", "Set done"), systemImage: "checkmark") }.tint(lime)
-                        }
                         if !wm.exNext.isEmpty && wm.restEnd == nil {
                             Text(wm.tx("Danach: ", "Next: ") + wm.exNext).font(.caption2).foregroundColor(.gray).lineLimit(1)
                         }
@@ -607,8 +604,13 @@ struct WorkoutView: View {
                     if !wm.exercises.isEmpty, !wm.paused {
                         Button { list = true } label: { Label(wm.tx("Übung wechseln", "Switch exercise"), systemImage: "list.bullet") }.font(.footnote)
                     }
-                }
+                }.padding(.bottom, 20)
             }
+            // Fest am unteren Rand: ohne Scrollen erreichbar, auf jeder Uhrgröße
+            .safeAreaInset(edge: .bottom, spacing: 4) {
+                if !wm.paused, wm.canDone, (wm.restEnd ?? .distantPast) <= ctx.date { doneButton }
+            }
+            .ignoresSafeArea(edges: .bottom)   // der Streifen unter dem Knopf wird für Gewicht und Puls gebraucht
         }
         .sheet(isPresented: $editing) { SetEditor() }
         .sheet(isPresented: $list) { ExerciseList() }
@@ -623,6 +625,18 @@ struct WorkoutView: View {
             Text(wm.tx("Die Uhr hört auf zu messen.", "The watch stops tracking."))
             }
         }
+    }
+
+    private var doneButton: some View {
+        Button { wm.setDone() } label: {
+            Label(wm.tx("Satz fertig", "Set done"), systemImage: "checkmark")
+                .font(.system(size: 17, weight: .semibold, design: .rounded)).foregroundColor(.black)
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .background(Capsule().fill(lime))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 12).padding(.bottom, 8)   // Abstand zu den runden Ecken, auch auf der Ultra
+        .background(Color.black)
     }
 
     @ViewBuilder private func rest(_ end: Date, now: Date) -> some View {
@@ -653,24 +667,56 @@ struct WorkoutView: View {
         }
     }
 
+    /// Übung, Gewicht, Puls und „Satz fertig“ sollen ohne Scrollen zusammen passen, auch auf 40 mm.
     @ViewBuilder private var exercise: some View {
-        position
-        Text(wm.exTitle.isEmpty ? wm.title : wm.exTitle).font(.headline).foregroundColor(lime).lineLimit(2).multilineTextAlignment(.center)
-        setLine
+        if wm.editable, !wm.setLabel.isEmpty {
+            HStack(spacing: 4) {
+                if wm.local != nil { Image(systemName: "applewatch").foregroundColor(lime).accessibilityLabel(wm.tx("Läuft auf der Uhr", "Running on the watch")) }
+                Text(shortPosition).foregroundColor(.gray).lineLimit(1).minimumScaleFactor(0.7)
+            }.font(.caption2)
+        } else {
+            position
+        }
+        exerciseName(wm.exTitle.isEmpty ? wm.title : wm.exTitle)
+        if wm.editable { setButton } else { setLine }
+    }
+
+    /// „Übung 2/9 · Satz 2/4“
+    private var shortPosition: String {
+        let set = wm.setLabel.replacingOccurrences(of: wm.tx(" von ", " of "), with: "/")
+        guard wm.exercises.count > 1 else { return set }
+        return wm.tx("Übung", "Exercise") + " \(wm.exIndex + 1)/\(wm.exercises.count) · " + set
+    }
+
+    /// Kurze Namen groß in einer Zeile, längere kleiner, sehr lange in zwei Zeilen.
+    private func exerciseName(_ name: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(name).font(.headline).lineLimit(1)
+            Text(name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+            Text(name).font(.system(size: 13, weight: .semibold)).lineLimit(2).multilineTextAlignment(.center)
+        }.foregroundColor(lime)
     }
 
     @ViewBuilder private var setLine: some View {
         if wm.editable {
             if !wm.setLabel.isEmpty { Text(wm.setLabel).font(.caption).foregroundColor(.gray) }
-            Button { editing = true } label: {
-                HStack(spacing: 6) {
-                    Text(setText).font(.system(size: 17, weight: .semibold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.7)
-                    Image(systemName: "pencil").font(.caption)
-                }
-            }.accessibilityHint(wm.tx("Gewicht und Wiederholungen ändern", "Change weight and reps"))
+            setButton
         } else if !wm.exSub.isEmpty {
             Text(wm.exSub).font(.system(size: 17, weight: .semibold, design: .rounded)).multilineTextAlignment(.center)
         }
+    }
+
+    private var setButton: some View {
+        Button { editing = true } label: {
+            HStack(spacing: 6) {
+                Text(setText).font(.system(size: 19, weight: .semibold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.7)
+                Image(systemName: "pencil").font(.caption)
+            }
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .background(Capsule().fill(Color.white.opacity(0.2)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(wm.tx("Gewicht und Wiederholungen ändern", "Change weight and reps"))
     }
 
     private var setText: String {
@@ -683,7 +729,7 @@ struct WorkoutView: View {
         HStack(spacing: 10) {
             HStack(spacing: 2) {
                 Image(systemName: "heart.fill").foregroundColor(.red).font(.caption)
-                Text(wm.hr > 0 ? "\(Int(wm.hr))" : "--").font(.system(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
+                Text(wm.hr > 0 ? "\(Int(wm.hr))" : "--").font(.system(size: 22, weight: .bold, design: .rounded)).monospacedDigit()
                     .foregroundColor(zoneColor(wm.zone))
             }
             Text(clock(wm.shownTime(at: now))).font(.system(size: 18, weight: .medium, design: .rounded)).monospacedDigit().foregroundColor(.gray)

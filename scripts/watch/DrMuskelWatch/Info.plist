@@ -6,7 +6,7 @@
   <key>CFBundleDisplayName</key><string>Muskel Coach</string>
   <key>INAlternativeAppNames</key>
   <array>
-    <dict><key>INAlternativeAppName</key><string>Dr. Muskel Coach</string></dict>
+    <dict><key>INAlternativeAppName</key><string>Muskel Coach</string></dict>
     <dict><key>INAlternativeAppName</key><string>Muskelcoach</string></dict>
     <dict><key>INAlternativeAppName</key><string>Dr. Muskelcoach</string></dict>
   </array>
@@ -20,6 +20,7 @@
   <key>WKApplication</key><true/>
   <key>WKCompanionAppBundleIdentifier</key><string>com.drmuskelcoach.app</string>
   <key>WKBackgroundModes</key><array><string>workout-processing</string></array>
+  <key>NSMicrophoneUsageDescription</key><string>In der Ernährung hört die Uhr deine Antwort und trägt das Essen ein. Den Text erkennt dein iPhone, die Aufnahme wird danach gelöscht.</string>
   <key>NSHealthShareUsageDescription</key><string>Dr. Muskel Coach misst während deines Trainings Puls und Kalorien und zeigt sie live auf dem iPhone an.</string>
   <key>NSHealthUpdateUsageDescription</key><string>Dr. Muskel Coach speichert dein Training mit Puls in Apple Health – es zählt auch für deine Aktivitätsringe.</string>
 </dict>
