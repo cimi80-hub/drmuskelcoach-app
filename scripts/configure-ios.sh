@@ -15,7 +15,7 @@ set_str NSHealthUpdateUsageDescription "Dr. Muskel Coach speichert deine abgesch
 set_str NSCameraUsageDescription "Die Kamera wird für den Essens-Scan und Fortschrittsfotos genutzt."
 set_str NSPhotoLibraryUsageDescription "Für Fortschrittsfotos und dein Profilbild kannst du Bilder aus deiner Mediathek wählen."
 set_str NSMicrophoneUsageDescription "Das Mikrofon wird nur für die Spracheingabe beim Coach genutzt."
-set_str NSSpeechRecognitionUsageDescription "Deine Frage an den Coach wird per Spracherkennung in Text umgewandelt."
+set_str NSSpeechRecognitionUsageDescription "Deine Frage an den Coach und deine Mahlzeiten von der Apple Watch werden per Spracherkennung in Text umgewandelt."
 set_str NSLocationWhenInUseUsageDescription "Beim Laufen, Gehen oder Radfahren zeichnet Dr. Muskel Coach deine Strecke per GPS auf. Die Strecke bleibt auf deinem iPhone."
 set_str NSLocationAlwaysAndWhenInUseUsageDescription "Damit deine Strecke auch bei gesperrtem Bildschirm weiter aufgezeichnet wird, solange du eine Aufzeichnung gestartet hast. Die Strecke bleibt auf deinem iPhone."
 # Hintergrund-Standort: nur während einer gestarteten Lauf-Aufzeichnung (blaue Anzeige in der Statusleiste)

@@ -14,6 +14,7 @@ enum FoodRoute: Hashable {
 struct FoodView: View {
     @StateObject private var store = FoodStore.shared
     @State private var path: [FoodRoute] = []
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -21,7 +22,8 @@ struct FoodView: View {
                 .navigationTitle(store.tx("Ernährung", "Nutrition"))
                 .navigationDestination(for: FoodRoute.self) { destination($0) }
         }
-        .onChange(of: path) { _, p in store.browsing = !p.isEmpty }
+        .onChange(of: path) { _, p in store.browsing = !p.isEmpty; if !p.isEmpty { store.hush() } }
+        .onChange(of: phase) { _, p in if p == .background { store.hush() } }
         .task { _ = await store.load(); store.greet() }
     }
 
@@ -93,6 +95,30 @@ struct FoodRow: View {
     }
 }
 
+/// Zeigt, wann das Mikrofon hört. Sonst der Knopf, der das Gespräch startet.
+struct FoodMicRow: View {
+    @StateObject private var store = FoodStore.shared
+    let title: String
+
+    var body: some View {
+        switch store.mic {
+        case .listening:
+            Button { store.finishListening() } label: {
+                VStack(spacing: 1) {
+                    Label(store.tx("Ich höre zu …", "Listening …"), systemImage: "mic.fill").font(.headline)
+                    Text(store.tx("Tippen, wenn du fertig bist", "Tap when you are done")).font(.caption2)
+                }.frame(maxWidth: .infinity)
+            }.tint(.red)
+        case .thinking:
+            HStack(spacing: 8) { ProgressView().frame(width: 24, height: 24); Text(store.tx("Verstehe …", "Working …")).font(.headline) }
+                .frame(maxWidth: .infinity, minHeight: 44)
+        case .off:
+            Button { store.talkNow() } label: { Label(title, systemImage: "mic").frame(maxWidth: .infinity) }.tint(lime)
+        }
+        if !store.note.isEmpty { Text(store.note).font(.caption2).foregroundColor(.orange).multilineTextAlignment(.center) }
+    }
+}
+
 /// Öffnet die Eingabe von watchOS: diktieren, tippen oder schreiben
 struct FoodSpeakField: View {
     @StateObject private var store = FoodStore.shared
@@ -131,6 +157,7 @@ struct FoodSpeakField: View {
 struct FoodStartView: View {
     @StateObject private var store = FoodStore.shared
     @AppStorage("foodVoice") private var aloud = true
+    @AppStorage("foodAuto") private var auto = true
     let dialog: FoodDialog
 
     var body: some View {
@@ -142,11 +169,12 @@ struct FoodStartView: View {
                 } else if let r = store.reply {
                     Text(r.text).font(.footnote).foregroundColor(r.question ? lime : .white).multilineTextAlignment(.center)
                 }
+                FoodMicRow(title: store.missed ? store.tx("Nochmal sprechen", "Speak again") : store.tx("Sprechen", "Speak"))
                 ForEach(dialog.suggestions(3), id: \.id) { f in
                     NavigationLink(value: FoodRoute.pick(f.id)) { FoodRow(title: dialog.label(f), detail: amount(f)) }
                 }
-                FoodSpeakField(title: store.missed ? store.tx("Nochmal sprechen", "Speak again") : store.tx("Sprechen", "Speak"))
                 NavigationLink(value: FoodRoute.all) { Text(store.tx("Alle", "All")) }
+                FoodSpeakField(title: store.tx("Diktat oder schreiben", "Dictate or write"))
                 if store.question {
                     Button(role: .cancel) { store.reset() } label: { Text(store.tx("Abbrechen", "Cancel")) }.font(.footnote)
                 }
@@ -155,6 +183,8 @@ struct FoodStartView: View {
                         FoodRow(title: store.tx("Heute", "Today"), detail: "\(Int(store.entries.reduce(0) { $0 + $1.kcal }.rounded())) kcal")
                     }
                 }
+                Toggle(store.tx("Automatisch zuhören", "Listen automatically"), isOn: $auto).font(.footnote)
+                    .onChange(of: auto) { _, on in if !on { store.quiet() } }
                 Toggle(store.tx("Fragen vorlesen", "Read questions aloud"), isOn: $aloud).font(.footnote)
                     .onChange(of: aloud) { _, on in if !on { store.quiet() } }
             }
@@ -273,11 +303,13 @@ struct FoodPendingView: View {
                 if !store.heard.isEmpty {
                     Text(store.tx("Verstanden: ", "Heard: ") + "„\(store.heard)“").font(.caption2).foregroundColor(.gray).lineLimit(3).multilineTextAlignment(.center)
                 }
+                if let r = store.reply { Text(r.text).font(.headline).foregroundColor(lime).multilineTextAlignment(.center) }
+                FoodMicRow(title: store.tx("Menge sprechen", "Speak amount"))
                 Text(store.tx("Noch nicht gespeichert", "Not saved yet")).font(.footnote).foregroundColor(.orange)
                 ForEach(store.pending.indices, id: \.self) { i in
                     NavigationLink(value: FoodRoute.item(i)) { row(store.pending[i]) }
                 }
-                FoodSpeakField(title: store.tx("Menge sprechen", "Speak amount"))
+                FoodSpeakField(title: store.tx("Diktat oder schreiben", "Dictate or write"))
                 Button(role: .cancel) { store.reset() } label: { Text(store.tx("Abbrechen", "Cancel")) }.font(.footnote)
             }
         }

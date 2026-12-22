@@ -149,6 +149,12 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     }
     public func sessionWatchStateDidChange(_ session: WCSession) { DispatchQueue.main.async { self.pushFoodContext() } }
 
+    /// Gesprochene Antwort von der Uhr (Ernährung) in Text umwandeln
+    public func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
+        guard let audio = message["audio"] as? Data else { replyHandler(["error": "failed"]); return }
+        WatchSpeech.shared.recognize(audio, lang: message["lang"] as? String ?? "de", reply: replyHandler)
+    }
+
     // WCSessionDelegate
     public func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         DispatchQueue.main.async { self.pushFoodContext() }

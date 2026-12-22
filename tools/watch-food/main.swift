@@ -110,5 +110,30 @@ reviewed("Liste: Unbekanntes durch Antippen ersetzen") { d in
 reviewed("Liste: Wasser ohne Menge") { d in d.handle("Wasser und Reis 200 g").question && !d.setItem(0, grams: 250).question && d.entries.contains { $0.water && $0.grams == 250 } }
 reviewed("Liste: Rückgängig nimmt alle zurück") { d in _ = d.handle("Reis 300 g und Hähnchenbrust 150 g"); d.undo(); return d.entries.isEmpty }
 
+// Ende bei Stille: Pegel alle 0,1 s als (dB, Sekunden)
+func gate(_ parts: [(Double, Double)]) -> (VoiceGate.State, Double) {
+    var g = VoiceGate(), t = 0.0
+    for (level, seconds) in parts {
+        for i in 0..<Int((seconds * 10).rounded()) {
+            t += 0.1
+            let s = g.feed(level + (i % 2 == 0 ? 1 : -1), 0.1)
+            if s == .done || s == .silent { return (s, t) }
+        }
+    }
+    return (g.state, t)
+}
+func heard(_ name: String, _ parts: [(Double, Double)], _ want: VoiceGate.State, _ from: Double, _ to: Double) {
+    let r = gate(parts); ok("Zuhören: " + name, r.0 == want && r.1 >= from && r.1 <= to, "\(r)")
+}
+heard("Wort, dann Stille", [(-60, 0.8), (-22, 0.9), (-60, 5)], .done, 3.0, 3.4)
+heard("kurze Denkpause reißt nicht ab", [(-60, 0.5), (-22, 0.6), (-60, 1.0), (-22, 0.8), (-60, 5)], .done, 4.2, 4.6)
+heard("sofort losgesprochen", [(-22, 1.0), (-58, 5)], .done, 2.3, 2.7)
+heard("lautes Studio", [(-38, 1.0), (-18, 1.0), (-38, 5)], .done, 3.3, 3.7)
+heard("niemand spricht", [(-60, 10)], .silent, 5.9, 6.2)
+heard("niemand spricht im lauten Studio", [(-38, 10)], .silent, 5.9, 6.2)
+heard("Klopfer zählt nicht", [(-60, 1), (-45, 0.1), (-60, 9)], .silent, 5.9, 6.2)
+heard("hört nach 12 Sekunden auf", [(-60, 0.5), (-22, 30)], .done, 11.9, 12.2)
+ok("Nicht erkannt: noch einmal zuhören", { let d = dialog(); return d.handle("").retry && !d.handle("Reis 300 g").retry }())
+
 let t1 = Date(); _ = engine.search("gebratene Zucchinischeiben mit Knoblauch"); print("Suche: \(Int(Date().timeIntervalSince(t1) * 1000)) ms")
 print(bad == 0 ? "ALLES OK" : "\(bad) FEHLER"); exit(bad == 0 ? 0 : 1)

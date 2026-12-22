@@ -40,9 +40,14 @@ Version 1.5 – Apple Watch fully integrated ⌚
 17. Training am iPhone starten, dann iPhone ausschalten: Uhr macht nach dem nächsten Tippen (höchstens etwa 3 Sekunden) allein weiter, kleines Uhr-Symbol erscheint. An der Uhr beenden, iPhone einschalten und App öffnen: Training steht genau einmal im Kalender
 18. Wie 17, aber iPhone während des Trainings wieder einschalten und App öffnen: beide zeigen denselben Satz
 19. Auf dem iPhone: „Hey Siri, Ernährung in Dr. Muskel Coach“ → Gespräch mit Siri, danach App öffnen: Eintrag steht einmal in der Ernährung
-20. Uhr-Ernährung öffnen: Uhr fragt laut „Was hast du gegessen?“, auch im Lautlos-Modus; nach „Hähnchenbrust“ fragt sie laut nach der Menge
+20. Uhr-Ernährung öffnen, iPhone in der Nähe, nichts antippen: Uhr fragt „Was hast du gegessen?“, vibriert und zeigt rot „Ich höre zu“. „Hähnchenbrust“ sagen → sie fragt nach der Menge, hört wieder zu → „150 Gramm“ → „Gespeichert“. Beim ersten Mal Mikrofon (Uhr) und Spracherkennung (iPhone) erlauben
 21. Uhr-Ernährung: Reis antippen → Menge mit der Krone → „Speichern“ → Vibration und „Gespeichert“. „Rückgängig“ entfernt den Eintrag auf Uhr und iPhone. Beim nächsten Mal steht die letzte Menge schon da
 22. „Reis 300 Gramm und Hähnchenbrust“ sprechen → Liste mit „Noch nicht gespeichert“ → Hähnchen antippen, Menge einstellen → beides gespeichert
 23. Diktat öffnen und abbrechen (oder am iPhone ausschalten) → „Nichts angekommen“, Auswahl zum Antippen steht darunter. Der Hinweis darf nicht erscheinen, wenn man nur scrollt oder „Alle“ öffnet
+24. Wie 20 mit gesperrtem iPhone in der Tasche, mit laufender Musik, im lauten Studio und während eines Trainings
+25. iPhone ausschalten → Hinweis „Zum Zuhören muss dein iPhone in der Nähe sein“, Antippen geht weiter
+26. Während „Ich höre zu“ etwas antippen oder die Ernährung schließen → Mikrofon geht sofort aus (kein oranger Punkt mehr)
+27. Training auf der Uhr, Bankdrücken: „Satz fertig“ steht ohne Scrollen fest unten. In der Satzpause und bei „Pausiert“ ist der Knopf weg
+28. Siri auf Uhr und iPhone: „Ernährung in Muskel Coach“, „Essen in Muskelcoach“, „Muskelcoach Essen“. Fragt die Uhr nach Kurzbefehlen mit Siri, zustimmen
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).
