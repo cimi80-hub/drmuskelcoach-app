@@ -47,5 +47,7 @@ Version 1.5 – Apple Watch fully integrated ⌚
 24. Wie 20 mit gesperrtem iPhone in der Tasche, mit laufender Musik, im lauten Studio und während eines Trainings
 25. iPhone ausschalten → Hinweis „Zum Zuhören muss dein iPhone in der Nähe sein“, Antippen geht weiter
 26. Während „Ich höre zu“ etwas antippen oder die Ernährung schließen → Mikrofon geht sofort aus (kein oranger Punkt mehr)
+27. Training auf der Uhr, Bankdrücken: „Satz fertig“ steht ohne Scrollen fest unten. In der Satzpause und bei „Pausiert“ ist der Knopf weg
+28. Siri auf Uhr und iPhone: „Ernährung in Muskel Coach“, „Essen in Muskelcoach“, „Muskelcoach Essen“. Fragt die Uhr nach Kurzbefehlen mit Siri, zustimmen
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).

@@ -589,9 +589,6 @@ struct WorkoutView: View {
                     }
                     metrics(ctx.date)
                     if !wm.paused {
-                        if wm.canDone && (wm.restEnd == nil || wm.restEnd! <= ctx.date) {
-                            Button { wm.setDone() } label: { Label(wm.tx("Satz fertig", "Set done"), systemImage: "checkmark") }.tint(lime)
-                        }
                         if !wm.exNext.isEmpty && wm.restEnd == nil {
                             Text(wm.tx("Danach: ", "Next: ") + wm.exNext).font(.caption2).foregroundColor(.gray).lineLimit(1)
                         }
@@ -609,6 +606,10 @@ struct WorkoutView: View {
                     }
                 }
             }
+            // Fest am unteren Rand: ohne Scrollen erreichbar, auf jeder Uhrgröße
+            .safeAreaInset(edge: .bottom, spacing: 4) {
+                if !wm.paused, wm.canDone, (wm.restEnd ?? .distantPast) <= ctx.date { doneButton }
+            }
         }
         .sheet(isPresented: $editing) { SetEditor() }
         .sheet(isPresented: $list) { ExerciseList() }
@@ -623,6 +624,17 @@ struct WorkoutView: View {
             Text(wm.tx("Die Uhr hört auf zu messen.", "The watch stops tracking."))
             }
         }
+    }
+
+    private var doneButton: some View {
+        Button { wm.setDone() } label: {
+            Label(wm.tx("Satz fertig", "Set done"), systemImage: "checkmark")
+                .font(.system(size: 17, weight: .semibold, design: .rounded)).foregroundColor(.black)
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .background(Capsule().fill(lime))
+        }
+        .buttonStyle(.plain)
+        .background(Color.black)
     }
 
     @ViewBuilder private func rest(_ end: Date, now: Date) -> some View {
