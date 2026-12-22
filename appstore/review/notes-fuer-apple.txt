@@ -14,7 +14,7 @@ NEW IN 1.5: APPLE WATCH (watchOS 10 or later)
 Please open the iPhone app once first, so the plan, language and full-version status reach the watch.
 1. Workout without iPhone (also in Lite): Watch app > "Start workout". Change weight and reps with the Digital Crown, tap "Set done", extend rest by 15 seconds or skip it, switch exercise, pause, end. A summary appears; the workout is added to the iPhone history when the iPhone app is next opened.
 2. Workout started on the iPhone: the watch app starts automatically and shows exercise, set, heart rate and heart rate zone.
-3. Food (full version): Watch app > "Nutrition", tap a food and set the amount with the Digital Crown, or dictate e.g. "cooked rice 300 grams". Foods are matched on the device.
+3. Food (full version): Watch app > "Nutrition", tap a food and set the amount with the Digital Crown, or answer by voice, e.g. "cooked rice 300 grams". The short recording is transcribed on the paired iPhone (on-device only), then deleted.
 4. Siri on watch and iPhone (iOS 17 or later, full version): "Nutrition in Muskel Coach".
 
 APPLE HEALTH
