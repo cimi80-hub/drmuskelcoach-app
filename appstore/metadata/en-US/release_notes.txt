@@ -1,9 +1,2 @@
-Version 1.5 – Apple Watch fully integrated ⌚
-• Leave your phone in the locker: start, enter weight and reps and finish on your Watch – everything syncs to your iPhone afterwards
-• Log food on your Watch: tap a food, set the amount with the Digital Crown, save
-• Or just speak: the Watch asks, listens and logs it – keep your iPhone nearby for this
-• Extend your rest by 15 seconds or skip it on the Watch
-• Pause and resume your workout from the Watch
-• Heart rate zones in colour
-• Workout summary with duration, calories and average heart rate
-• The Watch app is now available in English too
+Version 1.5.1 – New icon 💚
+• Dr. Muskel Coach has a new app icon on iPhone and Apple Watch
