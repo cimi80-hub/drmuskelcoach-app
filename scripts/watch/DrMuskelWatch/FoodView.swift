@@ -3,6 +3,7 @@ import SwiftUI
 struct FoodView: View {
     @StateObject private var store = FoodStore.shared
     @AppStorage("foodVoice") private var aloud = true
+    @State private var text = ""
 
     var body: some View {
         NavigationStack {
@@ -23,19 +24,25 @@ struct FoodView: View {
             .navigationDestination(for: String.self) { FoodEditView(id: $0) }
         }
         .task { _ = await store.load() }
-        .onDisappear { store.stop() }
     }
 
     @ViewBuilder private var conversation: some View {
+        if !store.heard.isEmpty {
+            Text("„\(store.heard)“").font(.caption2).foregroundColor(.gray).lineLimit(2).multilineTextAlignment(.center)
+        }
         if let r = store.reply {
             Text(r.text).font(r.question ? .headline : .footnote).foregroundColor(r.question ? lime : .white).multilineTextAlignment(.center)
         } else {
             Text(store.tx("Was hast du gegessen? Zum Beispiel: Reis gekocht 300 Gramm und Hähnchenbrust 150 Gramm",
                           "What did you eat? For example: cooked rice 300 grams and chicken breast 150 grams")).font(.footnote).multilineTextAlignment(.center)
         }
-        TextFieldLink(prompt: Text(store.reply?.question == true ? store.reply!.text : store.tx("Was hast du gegessen?", "What did you eat?"))) {
-            Label(store.question ? store.tx("Antworten", "Answer") : store.tx("Sprechen", "Speak"), systemImage: "mic.fill")
-        } onSubmit: { store.hear($0) }.tint(lime)
+        // Antippen öffnet die Eingabe von watchOS: diktieren, tippen oder schreiben
+        TextField(store.question ? store.tx("🎙 Antworten", "🎙 Answer") : store.tx("🎙 Sprechen / tippen", "🎙 Speak / type"), text: $text)
+            .onSubmit { submit() }
+        // Falls watchOS die Eingabe nicht selbst abschickt
+        if !text.isEmpty {
+            Button { submit() } label: { Label(store.tx("Eintragen", "Add"), systemImage: "checkmark") }.tint(lime)
+        }
         if store.question {
             if let it = store.dialog?.current, let f = it.food {
                 HStack(spacing: 6) {
@@ -53,6 +60,12 @@ struct FoodView: View {
             }
             Button(role: .cancel) { store.stop() } label: { Text(store.tx("Abbrechen", "Cancel")) }.font(.footnote)
         }
+    }
+
+    private func submit() {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        text = ""
+        if !t.isEmpty { store.hear(t) }
     }
 
     private func quick(_ f: Food) -> [Portion] {

@@ -8,6 +8,8 @@ final class FoodStore: NSObject, ObservableObject {
     static let shared = FoodStore()
     @Published private(set) var dialog: FoodDialog?
     @Published private(set) var reply: DialogReply?
+    /// Zuletzt verstandener Text – so sieht man, ob das Diktat richtig lag
+    @Published private(set) var heard = ""
     @Published private(set) var entries: [DiaryEntry] = []
     /// nil = das iPhone hat noch nichts gemeldet; false = Lite-Version (Ernährung gehört zur Vollversion)
     @Published private(set) var allowed: Bool?
@@ -75,48 +77,34 @@ final class FoodStore: NSObject, ObservableObject {
     var question: Bool { reply?.question ?? false }
 
     func hear(_ text: String) {
+        voice.stop()
+        heard = text
         guard allowed == true, let d = dialog else { return }
         d.english = english
         respond(d.handle(text))
     }
     func choose(_ f: Food) { if let d = dialog { respond(d.choose(f)) } }
-    func stop() { voice.stop(); dialog?.cancel(); reply = nil }
+    func stop() { voice.stop(); dialog?.cancel(); reply = nil; heard = "" }
 
     private func respond(_ r: DialogReply) {
         reply = r
         WKInterfaceDevice.current().play(r.question ? .notification : .success)
         let aloud = defaults.object(forKey: "foodVoice") as? Bool ?? true
-        if aloud { voice.say(r.text, english: english) { [weak self] in if r.question { self?.listen(after: r) } } }
-        else if r.question { Task { try? await Task.sleep(nanoseconds: 1_200_000_000); listen(after: r) } }
-    }
-
-    /// Diktat direkt nach der Frage öffnen
-    private func listen(after r: DialogReply) {
-        guard reply == r, question, WKApplication.shared().applicationState == .active else { return }
-        WKApplication.shared().visibleInterfaceController?.presentTextInputController(withSuggestions: nil, allowedInputMode: .plain) { [weak self] res in
-            guard let s = res?.first as? String, !s.isEmpty else { return }
-            Task { @MainActor in self?.hear(s) }
-        }
+        if aloud { voice.say(r.text, english: english) }
     }
 }
 
 /// Liest Texte vor. „ambient“ richtet sich nach dem Lautlos-Modus; der Text steht immer auch auf dem Display.
 @MainActor
-final class Voice: NSObject, AVSpeechSynthesizerDelegate {
+final class Voice {
     private let synth = AVSpeechSynthesizer()
-    private var done: (() -> Void)?
-    override init() { super.init(); synth.delegate = self }
 
-    func say(_ text: String, english: Bool, then: @escaping () -> Void) {
+    func say(_ text: String, english: Bool) {
         stop()
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
-        done = then
         let u = AVSpeechUtterance(string: text.replacingOccurrences(of: " kcal", with: english ? " calories" : " Kalorien"))
         u.voice = AVSpeechSynthesisVoice(language: english ? "en-US" : "de-DE")
         synth.speak(u)
     }
-    func stop() { done = nil; synth.stopSpeaking(at: .immediate) }
-    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
-        Task { @MainActor in let d = self.done; self.done = nil; d?() }
-    }
+    func stop() { synth.stopSpeaking(at: .immediate) }
 }

@@ -554,7 +554,7 @@ struct StartView: View {
                 }
             }
         }
-        .sheet(isPresented: $food) { FoodView() }
+        .sheet(isPresented: $food, onDismiss: { FoodStore.shared.stop() }) { FoodView() }
         .sheet(isPresented: $days) {
             List(wm.plan?.days ?? [], id: \.i) { d in
                 Button { days = false; wm.startLocal(d) } label: {
