@@ -11,11 +11,11 @@ const vids=Object.fromEntries(Object.keys(VID).map(k=>[k,fs.readdirSync(V).filte
 const names=['start','satz','satz2','pause','fertig','essen','gespeichert',...['62.5','63','63.5','64','64.5','65'].map(k=>'gewicht_'+k),...[250,255,260,265,270,275,280,285,290,295,300].map(g=>'menge_'+g)];
 const shots=Object.fromEntries(names.map(n=>[n,uri(`${U}${LG}_${n}.png`,'image/png')]));
 // [ab Sekunde, Ansicht der Uhr]
-const seq=[[0,'start'],[3,'satz'],[5.2,'gewicht_62.5'],...['63','63.5','64','64.5','65'].map((k,i)=>[5.9+i*.2,'gewicht_'+k]),[8,'pause'],[10.4,'essen'],
+const seq=[[0,'start'],[3,'satz'],[4.6,'gewicht_62.5'],...['63','63.5','64','64.5','65'].map((k,i)=>[5.2+i*.2,'gewicht_'+k]),[6.9,'satz2'],[8.6,'pause'],[10.4,'essen'],
  ...[250,255,260,265,270,275,280,285,290,295,300].map((g,i)=>[12.4+(i?.6+i*.11:0),'menge_'+g]),[15,'gespeichert'],[17.2,'fertig']];
 // Fingertipps: [Sekunde, x, y] in Anteilen des Uhr-Bildes; Kronendrehung: [von, bis]
-const taps=JSON.parse(fs.readFileSync(path.join(__dirname,'social-tipper.json'))),crown=[[5.8,7],[12.9,14.2]];
-const caps=[[0,x('Training?','Workout?'),x('Nur mit der Uhr','Just your watch')],[3,x('Dein Plan','Your plan'),x('Satz für Satz','Set by set')],[5.2,x('Mehr Gewicht?','More weight?'),x('Krone drehen','Turn the crown')],[8,x('Satzpause','Rest'),x('startet von selbst','starts by itself')],
+const taps=JSON.parse(fs.readFileSync(path.join(__dirname,'social-tipper.json'))),crown=[[5.1,6.2],[12.9,14.2]];
+const caps=[[0,x('Training?','Workout?'),x('Nur mit der Uhr','Just your watch')],[3,x('Dein Plan','Your plan'),x('Satz für Satz','Set by set')],[4.6,x('Mehr Gewicht?','More weight?'),x('Krone drehen','Turn the crown')],[6.9,x('Satz fertig','Set done'),x('Einmal tippen','One tap')],[8.6,x('Satzpause','Rest'),x('startet von selbst','starts by itself')],
  [10.4,x('Und das Essen?','And your food?'),x('Antippen','Tap it')],[12.4,x('Menge','Amount'),x('mit der Krone','with the crown')],[15,x('Gespeichert','Saved'),x('Steht im Tagebuch','It’s in your diary')],[17.2,x('Geschafft','Done'),x('Alles ohne Handy','No phone needed')],
  [19.4,x('Dein Handy?','Your phone?'),x('Bleibt im Spind','Stays in the locker')]];
 const html=`<meta charset=utf-8><style>@font-face{font-family:Osw;src:url(${uri(W+'fonts/oswald.woff','font/woff')});font-weight:200 700}*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#0a0d0a;color:#fff;font-family:Inter;position:relative}
