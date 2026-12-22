@@ -53,10 +53,25 @@ for v in get(f'apps/{APP}/appStoreVersions', limit=5):
                 print(f'    {name} {zustand}')
                 da.append(name)
                 fehler += zustand != 'COMPLETE'
+        for satz in get(f"appStoreVersionLocalizations/{loc['id']}/appPreviewSets"):
+            for b in get(f"appPreviewSets/{satz['id']}/appPreviews"):
+                p = b['attributes']
+                zustand = (p.get('videoDeliveryState') or p.get('assetDeliveryState') or {})
+                bild = p.get('previewImage') or {}
+                print(f"  {sprache} Video {satz['attributes']['previewType']}: {p['fileName']} {p.get('fileSize')} Byte, "
+                      f"md5 {p.get('sourceFileChecksum')}, {zustand.get('state')}, Standbild {bild.get('width')}x{bild.get('height')}, "
+                      f"abspielbar: {bool(p.get('videoUrl'))}, Fehler: {zustand.get('errors')}")
+                fehler += zustand.get('state') != 'COMPLETE'
         soll = sorted(p.name for p in (pathlib.Path('appstore/screenshots') / sprache).glob('*.png'))
         if sorted(da) != soll:
             fehler += 1
             print(f'  {sprache}: Bilder weichen vom Repo ab')
+    for b in get('builds', **{'filter[app]': APP, 'filter[preReleaseVersion.version]': version, 'limit': 5}):
+        p = b['attributes']
+        print(f"  Build {p['version']}: {p['processingState']}, abgelaufen: {p['expired']}, Verschlüsselung: {p.get('usesNonExemptEncryption')}")
+    r = requests.get(f"{API}/appStoreVersions/{v['id']}/build", headers={'Authorization': f'Bearer {token}'}, timeout=30)
+    gewaehlt = r.json().get('data') if r.ok else None
+    print('  Ausgewählter Build:', gewaehlt['attributes']['version'] if gewaehlt else 'keiner')
     print('Ergebnis:', f'{fehler} Abweichungen' if fehler else 'alles angekommen')
     sys.exit(1 if fehler else 0)
 print(f'Version {version} nicht gefunden')
