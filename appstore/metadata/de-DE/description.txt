@@ -18,9 +18,11 @@ CALISTHENICS
 • Fertiger Plan „Calisthenics“ mit 3 Tagen: Drücken, Ziehen, Beine und erste Skills
 
 APPLE WATCH & APPLE HEALTH
-• Training am iPhone starten – die Uhr startet automatisch mit
+• Lass dein Handy im Spind: Starte und beende dein Training nur mit der Apple Watch, ganz ohne Handy – danach steht alles im iPhone
+• Oder am iPhone starten – die Uhr startet automatisch mit
 • Puls live im Sekundentakt am Handgelenk und auf dem iPhone
-• Aktuelle Übung, Satz und Gewicht auf der Uhr, Satz direkt auf der Uhr abhaken
+• Gewicht und Wiederholungen an der Uhr eingeben, Satz abhaken
+• Essen ansagen: Die Uhr fragt nach der Menge und trägt es ein
 • Pausen-Timer mit Vibration, wenn es weitergeht
 • Laufen und Radfahren mit Strecke, Tempo und Puls auf der Uhr
 • Trainings landen in Apple Health und füllen deine Aktivitätsringe

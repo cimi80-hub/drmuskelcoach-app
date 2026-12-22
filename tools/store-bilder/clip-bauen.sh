@@ -1,0 +1,3 @@
+L=$1; rm -f all_$L.txt; for g in $(ls f/${L}_*.jpg | sort); do echo "file '$g'" >> all_$L.txt; echo "duration 0.033333" >> all_$L.txt; done
+ffmpeg -v error -y -f concat -safe 0 -i all_$L.txt -i beat.wav -map 0:v -map 1:a -vf "scale=886:1920:flags=lanczos:in_range=full:out_range=tv,format=yuv420p" -fps_mode cfr -r 30 -c:v libx264 -preset medium -profile:v high -level 4.0 -b:v 11M -maxrate 12M -bufsize 20M -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -ar 44100 -shortest -movflags +faststart clip_$L.mp4
+ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration -of csv clip_$L.mp4; ls -la clip_$L.mp4

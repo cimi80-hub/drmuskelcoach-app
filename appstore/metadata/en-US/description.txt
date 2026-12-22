@@ -18,9 +18,11 @@ CALISTHENICS
 • Ready-made 3-day “Calisthenics” plan: push, pull, legs and first skills
 
 APPLE WATCH & APPLE HEALTH
-• Start your workout on the iPhone – your Watch starts automatically
+• Leave your phone in the locker: start and finish your workout with just your Apple Watch, no phone needed – everything syncs to your iPhone afterwards
+• Or start on the iPhone – your Watch starts automatically
 • Live heart rate every second on your wrist and on the iPhone
-• Current exercise, set and weight on the Watch – tick off sets right there
+• Enter weight and reps on the Watch and tick off sets
+• Say what you ate: the Watch asks for the amount and logs it
 • Rest timer that vibrates when it’s time to go again
 • Running and cycling with distance, pace and heart rate on the Watch
 • Workouts are saved to Apple Health and fill your Activity rings

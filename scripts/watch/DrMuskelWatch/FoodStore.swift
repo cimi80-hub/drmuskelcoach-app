@@ -1,10 +1,8 @@
 import SwiftUI
 import WatchKit
-import WatchConnectivity
 import AVFoundation
 
 /// Hält Tagebuch und Gespräch auf der Uhr, liest Fragen vor und schickt Einträge ans iPhone.
-/// Die Übertragung läuft über transferUserInfo: Sie kommt auch an, wenn das iPhone gerade nicht erreichbar ist.
 @MainActor
 final class FoodStore: NSObject, ObservableObject {
     static let shared = FoodStore()
@@ -16,10 +14,8 @@ final class FoodStore: NSObject, ObservableObject {
     private let defaults = UserDefaults.standard
     private let voice = Voice()
     private var loading: Task<FoodDialog?, Never>?
-    private var outbox: [String]
 
     override init() {
-        outbox = UserDefaults.standard.stringArray(forKey: "foodOutbox") ?? []
         allowed = UserDefaults.standard.object(forKey: "foodAllowed") as? Bool
         super.init()
     }
@@ -31,11 +27,7 @@ final class FoodStore: NSObject, ObservableObject {
             : tx("Öffne einmal die iPhone-App, danach ist die Ernährung hier bereit.", "Open the iPhone app once, then nutrition is ready here.")
     }
 
-    func connect() {
-        guard WCSession.isSupported() else { return }
-        WCSession.default.delegate = self
-        WCSession.default.activate()
-    }
+    func setAllowed(_ a: Bool) { allowed = a; defaults.set(a, forKey: "foodAllowed") }
 
     /// Lebensmittel laden (einmalig, im Hintergrund)
     func load() async -> FoodDialog? {
@@ -75,17 +67,8 @@ final class FoodStore: NSObject, ObservableObject {
         if let raw = try? JSONEncoder().encode(d.entries) { defaults.set(raw, forKey: "foodEntries") }
         defaults.set(d.engine.usage, forKey: "foodUsage")
         if let raw = try? JSONEncoder().encode(e), let s = String(data: raw, encoding: .utf8) {
-            outbox.append(s)
-            defaults.set(outbox, forKey: "foodOutbox")
-            flush()
+            PhoneLink.shared.send("food", s)
         }
-    }
-
-    private func flush() {
-        guard WCSession.isSupported(), WCSession.default.activationState == .activated, !outbox.isEmpty else { return }
-        for s in outbox { WCSession.default.transferUserInfo(["food": s]) }
-        outbox = []
-        defaults.set(outbox, forKey: "foodOutbox")
     }
 
     // MARK: Gespräch in der Uhr-App
@@ -114,22 +97,6 @@ final class FoodStore: NSObject, ObservableObject {
             guard let s = res?.first as? String, !s.isEmpty else { return }
             Task { @MainActor in self?.hear(s) }
         }
-    }
-}
-
-extension FoodStore: WCSessionDelegate {
-    nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
-        let c = session.receivedApplicationContext["foodAllowed"] as? Bool
-        let l = session.receivedApplicationContext["lang"] as? String
-        Task { @MainActor in self.apply(c, l); self.flush() }
-    }
-    nonisolated func session(_ session: WCSession, didReceiveApplicationContext ctx: [String: Any]) {
-        let c = ctx["foodAllowed"] as? Bool, l = ctx["lang"] as? String
-        Task { @MainActor in self.apply(c, l) }
-    }
-    private func apply(_ c: Bool?, _ lang: String?) {
-        if let c { allowed = c; defaults.set(c, forKey: "foodAllowed") }
-        if let lang { WorkoutManager.shared.setLanguage(lang) }
     }
 }
 

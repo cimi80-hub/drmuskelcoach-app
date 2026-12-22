@@ -2,7 +2,7 @@
 
 ## Neuerungen (Deutsch)
 Version 1.5 – Apple Watch komplett eingebunden ⌚
-• Lass dein Handy in der Hosentasche: Gewicht und Wiederholungen gibst du im Training direkt an der Uhr ein
+• Lass dein Handy im Spind: Training an der Uhr starten, Gewicht und Wiederholungen eingeben und beenden – danach steht alles im iPhone
 • Ernährung per Sprache: Essen ansagen, die Uhr fragt nach der Menge und trägt es ein – auch mit Siri
 • Satzpause auf der Uhr um 15 Sekunden verlängern oder überspringen
 • Training auf der Uhr pausieren und fortsetzen
@@ -12,7 +12,7 @@ Version 1.5 – Apple Watch komplett eingebunden ⌚
 
 ## What's New (English)
 Version 1.5 – Apple Watch fully integrated ⌚
-• Leave your phone in your pocket: enter weight and reps right on your Watch during your workout
+• Leave your phone in the locker: start, enter weight and reps and finish on your Watch – everything syncs to your iPhone afterwards
 • Log food by voice: say what you ate, the Watch asks for the amount and saves it – with Siri too
 • Extend your rest by 15 seconds or skip it on the Watch
 • Pause and resume your workout from the Watch
@@ -33,5 +33,9 @@ Version 1.5 – Apple Watch fully integrated ⌚
 10. Lautlos an und aus: Frage steht immer da, vorgelesen wird nur mit Ton
 11. „Hey Siri, Ernährung in Muskel Coach“ → ganzes Gespräch mit Siri
 12. Einträge erscheinen im Tagebuch am iPhone (auch wenn es vorher nicht dabei war)
+13. Spind-Modus: iPhone-App einmal öffnen, dann iPhone weglegen (Flugmodus). Uhr: „Training starten“ → Sätze abhaken, Gewicht mit der Krone ändern, andere Übung wählen, „Letzten Satz zurück“, pausieren, beenden
+14. Flugmodus aus, iPhone-App öffnen: Zusammenfassung erscheint, Training steht einmal im Kalender und einmal in Apple Health
+15. Danach zeigt die Uhr den nächsten Trainingstag mit den neuen Gewichten
+16. Training am iPhone starten, an der Uhr auf „x/y Sätze“ tippen: andere Übung wählen, einen Satz machen, zurückspringen – iPhone und Uhr zeigen dieselbe Übung
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).

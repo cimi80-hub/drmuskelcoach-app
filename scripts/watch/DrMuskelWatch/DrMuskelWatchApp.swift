@@ -6,6 +6,7 @@ import WatchKit
 /// misst Puls und Kalorien und spiegelt die Werte live ans iPhone.
 /// Nachrichten vom iPhone (JSON): t/s/n = Übung/Unterzeile/nächste Übung, d = Satz offen, r = Pausenende (ms),
 /// k = Satz-Kennung, sl = „Satz 2/4“, kg/reps/hold = Werte des Satzes, l = Sprache, mx = Maximalpuls, cmd = pause|resume.
+/// Ohne iPhone in der Nähe führt `LocalWorkout` das Training; es liefert denselben Trainingsstand und versteht dieselben Befehle.
 /// Nachrichten ans iPhone: hr/kcal/t oder cmd = done (k, kg, reps) | rest (v: plus|skip) | pause | resume.
 struct WorkoutSummary {
     let title: String
@@ -14,6 +15,8 @@ struct WorkoutSummary {
     let avgHr: Double
     let maxHr: Double
     let saved: Bool
+    /// Training ohne iPhone: Anzahl erledigter Sätze (nil = Training vom iPhone)
+    var sets: Int?
 }
 
 final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
@@ -29,6 +32,9 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     @Published var exSub = ""
     @Published var exNext = ""
     @Published var canDone = false
+    /// Alle Übungen des Trainings (von iPhone oder Uhr) – zum Wechseln, wenn ein Gerät besetzt ist
+    @Published private(set) var exercises: [ExerciseRow] = []
+    @Published private(set) var exIndex = 0
     @Published var restEnd: Date?
     // Satz bearbeiten (Gewicht / Wiederholungen)
     @Published var setLabel = ""
@@ -40,6 +46,11 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     @Published var summary: WorkoutSummary?
     @Published var english: Bool
     @Published var maxHr: Double
+    /// Training, das nur auf der Uhr läuft
+    @Published private(set) var local: LocalWorkout?
+    @Published private(set) var plan: WatchPlan?
+    /// Nach einem Neustart der Uhr-App gefundenes, nicht beendetes Training
+    @Published private(set) var unfinished: LocalWorkout?
     private var setKey = ""
     private var edited = false
     private var pausedRest: TimeInterval?
@@ -54,6 +65,8 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         else { english = !(Locale.preferredLanguages.first ?? "de").hasPrefix("de") }
         maxHr = d.double(forKey: "maxHr")
         super.init()
+        if let raw = d.data(forKey: "plan") { plan = try? JSONDecoder().decode(WatchPlan.self, from: raw) }
+        if let raw = d.data(forKey: "localWorkout"), let w = try? JSONDecoder().decode(LocalWorkout.self, from: raw) { unfinished = w }
     }
 
     func tx(_ de: String, _ en: String) -> String { english ? en : de }
@@ -62,6 +75,102 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         guard (l == "en") != english else { return }
         english = l == "en"
         UserDefaults.standard.set(l, forKey: "lang")
+    }
+
+    func setMaxHr(_ m: Double) {
+        guard m != maxHr else { return }
+        maxHr = m
+        UserDefaults.standard.set(m, forKey: "maxHr")
+    }
+
+    // MARK: Training ohne iPhone
+    /// Neuer Plan vom iPhone. Derselbe Text wird nur einmal übernommen, damit er neuere Werte von der Uhr nicht überschreibt.
+    func setPlan(_ json: String) {
+        let d = UserDefaults.standard
+        guard json != d.string(forKey: "planSource") else { return }
+        d.set(json, forKey: "planSource")
+        storePlan(try? JSONDecoder().decode(WatchPlan.self, from: Data(json.utf8)))
+    }
+    private func storePlan(_ p: WatchPlan?) {
+        plan = p
+        UserDefaults.standard.set(p.flatMap { try? JSONEncoder().encode($0) }, forKey: "plan")
+    }
+    private func storeLocal() {
+        guard var w = local else { UserDefaults.standard.removeObject(forKey: "localWorkout"); return }
+        w.active += elapsed(at: Date()); w.saved = Date()
+        UserDefaults.standard.set(try? JSONEncoder().encode(w), forKey: "localWorkout")
+    }
+
+    func startLocal(_ day: WatchPlan.Day) {
+        guard let p = plan, session == nil else { return }
+        begin(local: LocalWorkout(plan: p, day: day))
+    }
+    func resumeUnfinished() {
+        guard var w = unfinished, session == nil else { return }
+        w.restEnd = nil
+        begin(local: w)
+    }
+    func saveUnfinished() {
+        guard let w = unfinished else { return }
+        deliver(w, seconds: w.active, end: w.saved)
+        unfinished = nil
+        storeLocal()
+    }
+    private func begin(local w: LocalWorkout) {
+        let c = HKWorkoutConfiguration()
+        c.activityType = w.type == "cali" ? .functionalStrengthTraining : .traditionalStrengthTraining
+        c.locationType = .indoor
+        guard begin(c, mirrored: false) else { return }
+        unfinished = nil
+        DispatchQueue.main.async {
+            self.local = w
+            self.title = w.t
+            self.showLocal()
+        }
+    }
+    /// Trainingsstand der Uhr anzeigen und sichern
+    private func showLocal() {
+        guard let w = local else { return }
+        apply(w.state(english: english))
+        storeLocal()
+    }
+    func jump(_ x: ExerciseRow) {
+        WKInterfaceDevice.current().play(.click)
+        if local != nil { local?.jump(x.index); showLocal() } else { send(["cmd": "jump", "i": x.index, "id": x.id]) }
+    }
+    func undo() { local?.undo(); showLocal() }
+    private func deliver(_ w: LocalWorkout, seconds: Double, end: Date) {
+        guard let json = w.result(seconds: seconds, now: end) else { return }
+        Task { @MainActor in PhoneLink.shared.send("workout", json) }
+        if var p = plan { p.learn(from: w); storePlan(p) }
+    }
+    /// watchOS hat die App während des Trainings neu gestartet: laufende Messung wieder übernehmen
+    func recover() {
+        store.recoverActiveWorkoutSession { s, _ in
+            guard let s else { return }
+            DispatchQueue.main.async {
+                guard self.session == nil else { return }
+                let b = s.associatedWorkoutBuilder()
+                b.dataSource = HKLiveWorkoutDataSource(healthStore: self.store, workoutConfiguration: s.workoutConfiguration)
+                s.delegate = self
+                b.delegate = self
+                self.session = s
+                self.builder = b
+                self.start = b.startDate
+                self.title = self.tx("Krafttraining", "Strength training")
+                self.paused = s.state == .paused
+                self.running = true
+                self.startTicker()
+                if var w = self.unfinished {
+                    // Der größte Teil der Zeit steckt noch in der laufenden Messung
+                    w.active = max(0, w.active - b.elapsedTime(at: w.saved))
+                    self.unfinished = nil
+                    self.local = w
+                    self.title = w.t
+                    self.showLocal()
+                }
+            }
+        }
     }
 
     /// Pulszone 1–5 (Anteil am geschätzten Maximalpuls 220 − Alter); nil, wenn Alter oder Puls fehlt
@@ -86,8 +195,9 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         store.requestAuthorization(toShare: share, read: read) { _, _ in }
     }
 
-    func begin(_ cfg: HKWorkoutConfiguration) {
-        if session != nil { return }
+    @discardableResult
+    func begin(_ cfg: HKWorkoutConfiguration, mirrored: Bool = true) -> Bool {
+        if session != nil { return false }
         do {
             let s = try HKWorkoutSession(healthStore: store, configuration: cfg)
             let b = s.associatedWorkoutBuilder()
@@ -107,7 +217,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
             let now = Date()
             s.startActivity(with: now)
             b.beginCollection(withStart: now) { _, _ in }
-            s.startMirroringToCompanionDevice { _, _ in }
+            if mirrored { s.startMirroringToCompanionDevice { _, _ in } }
             DispatchQueue.main.async {
                 self.startTicker()
                 self.title = name
@@ -119,8 +229,10 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
                 self.clearSet()
                 self.running = true
             }
+            return true
         } catch {
             print("Workout-Start fehlgeschlagen: \(error)")
+            return false
         }
     }
 
@@ -128,14 +240,17 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
 
     /// Aktive Trainingszeit ohne Pausen
     func elapsed(at date: Date) -> TimeInterval { builder?.elapsedTime(at: date) ?? 0 }
+    /// Anzeige: zählt auch die Zeit vor einem Neustart mit
+    func shownTime(at date: Date) -> TimeInterval { elapsed(at: date) + (local?.active ?? 0) }
 
     private func clearSet() {
-        exTitle = ""; exSub = ""; exNext = ""; setLabel = ""; setKey = ""
+        exTitle = ""; exSub = ""; exNext = ""; setLabel = ""; setKey = ""; exercises = []; exIndex = 0
         canDone = false; editable = false; edited = false
         restEnd = nil; pausedRest = nil
     }
 
     private func send(_ o: [String: Any]) {
+        if local != nil { local?.handle(o); showLocal(); return }
         guard let d = try? JSONSerialization.data(withJSONObject: o) else { return }
         session?.sendToRemoteWorkoutSession(data: d) { _, _ in }
     }
@@ -144,6 +259,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     func togglePause() {
         let toPause = !paused
         setPaused(toPause)
+        if local != nil { local?.restEnd = restEnd; storeLocal(); return }
         send(["cmd": toPause ? "pause" : "resume"])
     }
 
@@ -174,11 +290,15 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
                 let kcalSum = b?.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie())
                 let seconds = b?.elapsedTime(at: date) ?? 0
                 DispatchQueue.main.async {
+                    let w = self.local, total = seconds + (w?.active ?? 0)
+                    if let w { self.deliver(w, seconds: total, end: date) }
+                    self.local = nil
+                    self.storeLocal()
                     self.summary = WorkoutSummary(
-                        title: self.title, seconds: seconds, kcal: kcalSum ?? self.kcal,
+                        title: self.title, seconds: total, kcal: kcalSum ?? self.kcal,
                         avgHr: hrStats?.averageQuantity()?.doubleValue(for: bpm) ?? 0,
                         maxHr: hrStats?.maximumQuantity()?.doubleValue(for: bpm) ?? 0,
-                        saved: workout != nil)
+                        saved: workout != nil, sets: w?.doneSets)
                     self.running = false
                     self.paused = false
                     self.session = nil
@@ -200,10 +320,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
 
     private func apply(_ o: [String: Any]) {
         if let l = o["l"] as? String { setLanguage(l) }
-        if let m = o["mx"] as? Double, m != maxHr {
-            maxHr = m
-            UserDefaults.standard.set(m, forKey: "maxHr")
-        }
+        if let m = o["mx"] as? Double { setMaxHr(m) }
         if let c = o["cmd"] as? String {
             if c == "pause" { setPaused(true) }
             if c == "resume" { setPaused(false) }
@@ -211,6 +328,10 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         exTitle = o["t"] as? String ?? ""
         exSub = o["s"] as? String ?? ""
         exNext = o["n"] as? String ?? ""
+        exercises = (o["x"] as? [[String: Any]] ?? []).enumerated().map { i, x in
+            ExerciseRow(index: i, id: x["id"] as? String ?? "", title: x["t"] as? String ?? "", done: x["d"] as? Int ?? 0, total: x["n"] as? Int ?? 0)
+        }
+        exIndex = o["xi"] as? Int ?? 0
         canDone = (o["d"] as? Bool) ?? false
         setLabel = o["sl"] as? String ?? ""
         hold = (o["hold"] as? Bool) ?? false
@@ -242,7 +363,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         send(o)
         // Keine Antwort vom iPhone: Knopf wieder anbieten (das iPhone zählt denselben Satz nicht doppelt)
         let key = setKey
-        guard !key.isEmpty else { return }
+        guard !key.isEmpty, local == nil else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
             if self.running, self.setKey == key { self.canDone = true }
         }
@@ -292,7 +413,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         }
         DispatchQueue.main.async { self.hr = h; self.kcal = k }
         let payload: [String: Any] = ["hr": Int(h.rounded()), "kcal": Int(k.rounded()), "t": Date().timeIntervalSince1970 * 1000]
-        if let d = try? JSONSerialization.data(withJSONObject: payload) {
+        if local == nil, let d = try? JSONSerialization.data(withJSONObject: payload) {
             session?.sendToRemoteWorkoutSession(data: d) { _, _ in }
         }
     }
@@ -301,8 +422,9 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
 final class WatchDelegate: NSObject, WKApplicationDelegate {
     func applicationDidFinishLaunching() {
         WorkoutManager.shared.requestAuth()
-        Task { @MainActor in FoodStore.shared.connect() }
+        Task { @MainActor in PhoneLink.shared.connect() }
     }
+    func handleActiveWorkoutRecovery() { WorkoutManager.shared.recover() }
     func handle(_ workoutConfiguration: HKWorkoutConfiguration) { WorkoutManager.shared.begin(workoutConfiguration) }
 }
 
@@ -348,23 +470,46 @@ struct ContentView: View {
 struct StartView: View {
     @EnvironmentObject var wm: WorkoutManager
     @State private var food = false
+    @State private var days = false
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
                 Text("Dr. Muskel Coach").font(.headline).foregroundColor(lime)
+                if let w = wm.unfinished, w.doneSets > 0 {
+                    Text(wm.tx("Training nicht beendet: ", "Unfinished workout: ") + w.t + " · \(w.doneSets)/\(w.allSets)").font(.footnote).multilineTextAlignment(.center)
+                    Button(wm.tx("Weitermachen", "Continue")) { wm.resumeUnfinished() }.tint(lime)
+                    Button(wm.tx("Speichern & beenden", "Save & finish")) { wm.saveUnfinished() }
+                } else if let p = wm.plan, let d = p.days.first(where: { $0.i == p.next }) ?? p.days.first {
+                    Text(d.t).font(.footnote).multilineTextAlignment(.center)
+                    Button { wm.startLocal(d) } label: { Label(wm.tx("Training starten", "Start workout"), systemImage: "play.fill") }.tint(lime)
+                    if p.days.count > 1 { Button(wm.tx("Anderer Tag", "Other day")) { days = true } }
+                    Text(wm.tx("Läuft komplett auf der Uhr – dein iPhone kann im Spind bleiben.", "Runs entirely on your watch – your iPhone can stay in the locker."))
+                        .font(.caption2).foregroundColor(.gray).multilineTextAlignment(.center)
+                } else {
                 Text(wm.tx("Starte dein Training in der iPhone-App – die Uhr startet dann automatisch und misst deinen Puls.",
                            "Start your workout in the iPhone app – the watch then starts automatically and measures your heart rate."))
                     .font(.footnote).multilineTextAlignment(.center)
-                Button(wm.tx("Krafttraining starten", "Start strength training")) {
+                }
+                Button { food = true } label: { Label(wm.tx("Ernährung", "Nutrition"), systemImage: "fork.knife") }
+                Button(wm.tx("Nur Puls messen", "Heart rate only")) {
                     let c = HKWorkoutConfiguration()
                     c.activityType = .traditionalStrengthTraining
                     c.locationType = .indoor
                     wm.begin(c)
-                }.tint(lime)
-                Button { food = true } label: { Label(wm.tx("Ernährung", "Nutrition"), systemImage: "fork.knife") }
+                }
             }
         }
         .sheet(isPresented: $food) { FoodView() }
+        .sheet(isPresented: $days) {
+            List(wm.plan?.days ?? [], id: \.i) { d in
+                Button { days = false; wm.startLocal(d) } label: {
+                    VStack(alignment: .leading) {
+                        Text(d.t).font(.footnote)
+                        Text("\(d.items.count) " + wm.tx("Übungen", "exercises")).font(.caption2).foregroundColor(.gray)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -372,6 +517,7 @@ struct WorkoutView: View {
     @EnvironmentObject var wm: WorkoutManager
     @State private var editing = false
     @State private var askEnd = false
+    @State private var list = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -402,16 +548,25 @@ struct WorkoutView: View {
                         Button(role: .destructive) { askEnd = true } label: { Image(systemName: "xmark") }
                             .tint(.red).accessibilityLabel(wm.tx("Beenden", "End"))
                     }.padding(.top, 6)
+                    if !wm.exercises.isEmpty, !wm.paused {
+                        Button { list = true } label: { Label("\(wm.exercises.reduce(0) { $0 + $1.done })/\(wm.exercises.reduce(0) { $0 + $1.total }) " + wm.tx("Sätze", "sets"), systemImage: "list.bullet") }.font(.footnote)
+                    }
                 }
             }
         }
         .sheet(isPresented: $editing) { SetEditor() }
-        .confirmationDialog(wm.tx("Messung beenden?", "End tracking?"), isPresented: $askEnd, titleVisibility: .visible) {
+        .sheet(isPresented: $list) { ExerciseList() }
+        .confirmationDialog(wm.local != nil ? wm.tx("Training beenden?", "End workout?") : wm.tx("Messung beenden?", "End tracking?"), isPresented: $askEnd, titleVisibility: .visible) {
             Button(wm.tx("Beenden", "End"), role: .destructive) { wm.finish() }
             Button(wm.tx("Weiter trainieren", "Keep going"), role: .cancel) {}
         } message: {
+            if let w = wm.local {
+                Text(w.doneSets > 0 ? wm.tx("\(w.doneSets) von \(w.allSets) Sätzen werden gespeichert.", "\(w.doneSets) of \(w.allSets) sets will be saved.")
+                     : wm.tx("Noch kein Satz abgehakt – im Verlauf wird nichts gespeichert.", "No set ticked off yet – nothing will be saved to your history."))
+            } else {
             Text(wm.tx("Die Uhr hört auf zu messen. Ein Training am iPhone beendest du dort.",
                        "The watch stops tracking. End an iPhone workout on the iPhone."))
+            }
         }
     }
 
@@ -461,7 +616,7 @@ struct WorkoutView: View {
                 Text(wm.hr > 0 ? "\(Int(wm.hr))" : "--").font(.system(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
                     .foregroundColor(zoneColor(wm.zone))
             }
-            Text(clock(wm.elapsed(at: now))).font(.system(size: 18, weight: .medium, design: .rounded)).monospacedDigit().foregroundColor(.gray)
+            Text(clock(wm.shownTime(at: now))).font(.system(size: 18, weight: .medium, design: .rounded)).monospacedDigit().foregroundColor(.gray)
         }
         HStack(spacing: 8) {
             if let z = wm.zone { Text("Zone \(z)").foregroundColor(zoneColor(z)) }
@@ -514,6 +669,35 @@ struct SetEditor: View {
     }
 }
 
+struct ExerciseRow: Equatable {
+    let index: Int, id: String, title: String, done: Int, total: Int
+}
+
+/// Übungen des Trainings: andere Übung wählen (Gerät belegt) oder letzten Satz zurücknehmen
+struct ExerciseList: View {
+    @EnvironmentObject var wm: WorkoutManager
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        List {
+            ForEach(wm.exercises, id: \.index) { x in
+                Button { wm.jump(x); dismiss() } label: {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(x.title).font(.footnote).foregroundColor(x.index == wm.exIndex ? lime : .white)
+                            Text("\(x.done)/\(x.total) " + wm.tx("Sätze", "sets")).font(.caption2).foregroundColor(.gray)
+                        }
+                        Spacer()
+                        if x.done == x.total { Image(systemName: "checkmark").foregroundColor(lime) }
+                    }
+                }
+            }
+            if let w = wm.local, w.doneSets > 0 {
+                Button { wm.undo(); dismiss() } label: { Label(wm.tx("Letzten Satz zurück", "Undo last set"), systemImage: "arrow.uturn.backward") }
+            }
+        }
+    }
+}
+
 struct SummaryView: View {
     @EnvironmentObject var wm: WorkoutManager
     let summary: WorkoutSummary
@@ -523,12 +707,17 @@ struct SummaryView: View {
                 Text(wm.tx("Geschafft! 💪", "Well done! 💪")).font(.headline).foregroundColor(lime)
                 Text(summary.title).font(.caption).foregroundColor(.gray)
                 row(wm.tx("Dauer", "Duration"), clock(summary.seconds), .white)
+                if let n = summary.sets { row(wm.tx("Sätze", "Sets"), "\(n)", lime) }
                 row(wm.tx("Kalorien", "Calories"), "\(Int(summary.kcal.rounded())) kcal", .orange)
                 if summary.avgHr > 0 { row(wm.tx("Ø Puls", "Avg HR"), "\(Int(summary.avgHr.rounded()))", .red) }
                 if summary.maxHr > 0 { row(wm.tx("Max. Puls", "Max HR"), "\(Int(summary.maxHr.rounded()))", .red) }
                 Text(summary.saved ? wm.tx("In Apple Health gespeichert", "Saved to Apple Health")
                                    : wm.tx("Nicht in Apple Health gespeichert – bitte Freigabe prüfen", "Not saved to Apple Health – please check permissions"))
                     .font(.caption2).foregroundColor(.gray).multilineTextAlignment(.center)
+                if let n = summary.sets, n > 0 {
+                    Text(wm.tx("Steht im Verlauf, sobald du die iPhone-App öffnest", "Appears in your history once you open the iPhone app"))
+                        .font(.caption2).foregroundColor(.gray).multilineTextAlignment(.center)
+                }
                 Button(wm.tx("Fertig", "Done")) { wm.summary = nil }.tint(lime).padding(.top, 4)
             }
         }

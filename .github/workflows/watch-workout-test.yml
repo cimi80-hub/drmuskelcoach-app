@@ -1,0 +1,19 @@
+name: Uhr-Training testen
+
+# Prüft das Training ohne iPhone (Sätze, Pausen, Supersätze, Ergebnis) – reines Swift, läuft unter Linux.
+on:
+  push:
+    paths:
+      - 'scripts/watch/DrMuskelWatch/LocalWorkout.swift'
+      - 'tools/watch-workout/**'
+      - '.github/workflows/watch-workout-test.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: swiftc scripts/watch/DrMuskelWatch/LocalWorkout.swift tools/watch-workout/main.swift -o /tmp/workouttest
+      - run: /tmp/workouttest tools/watch-workout/plan.json
