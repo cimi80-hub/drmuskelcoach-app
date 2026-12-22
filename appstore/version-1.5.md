@@ -36,6 +36,6 @@ Version 1.5 – Apple Watch fully integrated ⌚
 13. Spind-Modus: iPhone-App einmal öffnen, dann iPhone weglegen (Flugmodus). Uhr: „Training starten“ → Sätze abhaken, Gewicht mit der Krone ändern, andere Übung wählen, „Letzten Satz zurück“, pausieren, beenden
 14. Flugmodus aus, iPhone-App öffnen: Zusammenfassung erscheint, Training steht einmal im Kalender und einmal in Apple Health
 15. Danach zeigt die Uhr den nächsten Trainingstag mit den neuen Gewichten
-16. Training am iPhone starten, an der Uhr auf „x/y Sätze“ tippen: andere Übung wählen, einen Satz machen, zurückspringen – iPhone und Uhr zeigen dieselbe Übung
+16. Training am iPhone starten, an der Uhr auf „Übung wechseln“ tippen, einen Satz machen, zurückspringen – iPhone und Uhr zeigen dieselbe Übung
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).

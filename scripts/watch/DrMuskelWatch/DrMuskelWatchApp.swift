@@ -35,6 +35,8 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     /// Alle Übungen des Trainings (von iPhone oder Uhr) – zum Wechseln, wenn ein Gerät besetzt ist
     @Published private(set) var exercises: [ExerciseRow] = []
     @Published private(set) var exIndex = 0
+    /// Gerade abgeschlossene Übung (Anzeige in der Satzpause)
+    @Published private(set) var finishedTitle = ""
     @Published var restEnd: Date?
     // Satz bearbeiten (Gewicht / Wiederholungen)
     @Published var setLabel = ""
@@ -244,7 +246,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     func shownTime(at date: Date) -> TimeInterval { elapsed(at: date) + (local?.active ?? 0) }
 
     private func clearSet() {
-        exTitle = ""; exSub = ""; exNext = ""; setLabel = ""; setKey = ""; exercises = []; exIndex = 0
+        exTitle = ""; exSub = ""; exNext = ""; setLabel = ""; setKey = ""; exercises = []; exIndex = 0; finishedTitle = ""
         canDone = false; editable = false; edited = false
         restEnd = nil; pausedRest = nil
     }
@@ -328,10 +330,14 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         exTitle = o["t"] as? String ?? ""
         exSub = o["s"] as? String ?? ""
         exNext = o["n"] as? String ?? ""
+        let before = exercises
         exercises = (o["x"] as? [[String: Any]] ?? []).enumerated().map { i, x in
             ExerciseRow(index: i, id: x["id"] as? String ?? "", title: x["t"] as? String ?? "", done: x["d"] as? Int ?? 0, total: x["n"] as? Int ?? 0)
         }
         exIndex = o["xi"] as? Int ?? 0
+        if before.map(\.done) != exercises.map(\.done) {
+            finishedTitle = zip(before, exercises).first { $0.id == $1.id && $0.done < $0.total && $1.done == $1.total }?.1.title ?? ""
+        }
         canDone = (o["d"] as? Bool) ?? false
         setLabel = o["sl"] as? String ?? ""
         hold = (o["hold"] as? Bool) ?? false
@@ -476,7 +482,7 @@ struct StartView: View {
             VStack(spacing: 8) {
                 Text("Dr. Muskel Coach").font(.headline).foregroundColor(lime)
                 if let w = wm.unfinished, w.doneSets > 0 {
-                    Text(wm.tx("Training nicht beendet: ", "Unfinished workout: ") + w.t + " · \(w.doneSets)/\(w.allSets)").font(.footnote).multilineTextAlignment(.center)
+                    Text(wm.tx("Training nicht beendet: ", "Unfinished workout: ") + w.t).font(.footnote).multilineTextAlignment(.center)
                     Button(wm.tx("Weitermachen", "Continue")) { wm.resumeUnfinished() }.tint(lime)
                     Button(wm.tx("Speichern & beenden", "Save & finish")) { wm.saveUnfinished() }
                 } else if let p = wm.plan, let d = p.days.first(where: { $0.i == p.next }) ?? p.days.first {
@@ -549,7 +555,7 @@ struct WorkoutView: View {
                             .tint(.red).accessibilityLabel(wm.tx("Beenden", "End"))
                     }.padding(.top, 6)
                     if !wm.exercises.isEmpty, !wm.paused {
-                        Button { list = true } label: { Label("\(wm.exercises.reduce(0) { $0 + $1.done })/\(wm.exercises.reduce(0) { $0 + $1.total }) " + wm.tx("Sätze", "sets"), systemImage: "list.bullet") }.font(.footnote)
+                        Button { list = true } label: { Label(wm.tx("Übung wechseln", "Switch exercise"), systemImage: "list.bullet") }.font(.footnote)
                     }
                 }
             }
@@ -561,7 +567,7 @@ struct WorkoutView: View {
             Button(wm.tx("Weiter trainieren", "Keep going"), role: .cancel) {}
         } message: {
             if let w = wm.local {
-                Text(w.doneSets > 0 ? wm.tx("\(w.doneSets) von \(w.allSets) Sätzen werden gespeichert.", "\(w.doneSets) of \(w.allSets) sets will be saved.")
+                Text(w.doneSets > 0 ? wm.tx("Deine fertigen Sätze werden gespeichert.", "Your completed sets will be saved.")
                      : wm.tx("Noch kein Satz abgehakt – im Verlauf wird nichts gespeichert.", "No set ticked off yet – nothing will be saved to your history."))
             } else {
             Text(wm.tx("Die Uhr hört auf zu messen. Ein Training am iPhone beendest du dort.",
@@ -571,7 +577,11 @@ struct WorkoutView: View {
     }
 
     @ViewBuilder private func rest(_ end: Date, now: Date) -> some View {
-        Text(wm.tx("SATZPAUSE", "REST")).font(.caption).foregroundColor(.gray)
+        if wm.finishedTitle.isEmpty {
+            Text(wm.tx("SATZPAUSE", "REST")).font(.caption).foregroundColor(.gray)
+        } else {
+            Text(wm.finishedTitle + wm.tx(" fertig ✓", " done ✓")).font(.caption).foregroundColor(lime).lineLimit(2).multilineTextAlignment(.center)
+        }
         Text(mmss(Int(ceil(end.timeIntervalSince(now))))).font(.system(size: 42, weight: .bold, design: .rounded)).monospacedDigit().foregroundColor(lime)
         HStack(spacing: 6) {
             Button("+15 s") { wm.extendRest() }
@@ -584,7 +594,15 @@ struct WorkoutView: View {
         setLine
     }
 
+    /// „Übung 1 von 5“
+    @ViewBuilder private var position: some View {
+        if wm.exercises.count > 1 {
+            Text(wm.tx("Übung \(wm.exIndex + 1) von \(wm.exercises.count)", "Exercise \(wm.exIndex + 1) of \(wm.exercises.count)")).font(.caption2).foregroundColor(.gray)
+        }
+    }
+
     @ViewBuilder private var exercise: some View {
+        position
         Text(wm.exTitle.isEmpty ? wm.title : wm.exTitle).font(.headline).foregroundColor(lime).lineLimit(2).multilineTextAlignment(.center)
         setLine
     }

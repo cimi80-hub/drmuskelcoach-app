@@ -65,7 +65,7 @@ struct LocalWorkout: Codable, Equatable {
         let s = it.sets[i]
         o["d"] = true; o["k"] = key(i); o["hold"] = it.hold
         if it.walk { o["s"] = "\(num(s.kg)) km/h · \(num(s.reps)) \(english ? "min" : "Min")" }
-        else { o["sl"] = "\(set) \(i + 1)/\(it.sets.count)"; o["kg"] = s.kg; o["reps"] = s.reps }
+        else { o["sl"] = "\(set) \(i + 1) \(english ? "of" : "von") \(it.sets.count)"; o["kg"] = s.kg; o["reps"] = s.reps }
         return o
     }
 
