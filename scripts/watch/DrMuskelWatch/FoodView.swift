@@ -4,6 +4,7 @@ struct FoodView: View {
     @StateObject private var store = FoodStore.shared
     @AppStorage("foodVoice") private var aloud = true
     @State private var text = ""
+    @FocusState private var typing: Bool
 
     var body: some View {
         NavigationStack {
@@ -17,13 +18,14 @@ struct FoodView: View {
                         conversation
                         today
                         Toggle(store.tx("Fragen vorlesen", "Read questions aloud"), isOn: $aloud).font(.footnote)
+                            .onChange(of: aloud) { _, on in if !on { store.quiet() } }
                     }
                 }
             }
             .navigationTitle(store.tx("Ernährung", "Nutrition"))
             .navigationDestination(for: String.self) { FoodEditView(id: $0) }
         }
-        .task { _ = await store.load() }
+        .task { _ = await store.load(); store.greet() }
     }
 
     @ViewBuilder private var conversation: some View {
@@ -38,7 +40,11 @@ struct FoodView: View {
         }
         // Antippen öffnet die Eingabe von watchOS: diktieren, tippen oder schreiben
         TextField(store.question ? store.tx("🎙 Antworten", "🎙 Answer") : store.tx("🎙 Sprechen / tippen", "🎙 Speak / type"), text: $text)
+            .focused($typing)
+            .onChange(of: typing) { _, on in if on { store.quiet() } }
             .onSubmit { submit() }
+        Text(store.tx("Nach dem Sprechen oben rechts „Fertig“ tippen", "Tap “Done” at the top right after speaking"))
+            .font(.caption2).foregroundColor(.gray).multilineTextAlignment(.center)
         // Falls watchOS die Eingabe nicht selbst abschickt
         if !text.isEmpty {
             Button { submit() } label: { Label(store.tx("Eintragen", "Add"), systemImage: "checkmark") }.tint(lime)

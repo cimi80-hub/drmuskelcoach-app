@@ -40,5 +40,6 @@ Version 1.5 – Apple Watch fully integrated ⌚
 17. Training am iPhone starten, dann iPhone ausschalten: Uhr macht nach dem nächsten Tippen (höchstens etwa 3 Sekunden) allein weiter, kleines Uhr-Symbol erscheint. An der Uhr beenden, iPhone einschalten und App öffnen: Training steht genau einmal im Kalender
 18. Wie 17, aber iPhone während des Trainings wieder einschalten und App öffnen: beide zeigen denselben Satz
 19. Auf dem iPhone: „Hey Siri, Ernährung in Dr. Muskel Coach“ → Gespräch mit Siri, danach App öffnen: Eintrag steht einmal in der Ernährung
+20. Uhr-Ernährung öffnen: Uhr fragt laut „Was hast du gegessen?“, auch im Lautlos-Modus; nach „Hähnchenbrust“ fragt sie laut nach der Menge
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).

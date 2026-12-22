@@ -89,22 +89,50 @@ final class FoodStore: NSObject, ObservableObject {
     private func respond(_ r: DialogReply) {
         reply = r
         WKInterfaceDevice.current().play(r.question ? .notification : .success)
-        let aloud = defaults.object(forKey: "foodVoice") as? Bool ?? true
-        if aloud { voice.say(r.text, english: english) }
+        speak(r.text)
     }
+    private func speak(_ t: String) {
+        if defaults.object(forKey: "foodVoice") as? Bool ?? true { voice.say(t, english: english) }
+    }
+    /// Beim Öffnen der Ernährung
+    func greet() { if allowed == true, dialog != nil, reply == nil { speak(tx("Was hast du gegessen?", "What did you eat?")) } }
+    func quiet() { voice.stop() }
 }
 
-/// Liest Texte vor. „ambient“ richtet sich nach dem Lautlos-Modus; der Text steht immer auch auf dem Display.
+/// Liest Texte vor, auch im Lautlos-Modus: Abschalten geht über „Fragen vorlesen“. Der Text steht immer auch auf dem Display.
 @MainActor
-final class Voice {
+final class Voice: NSObject, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
+    private var next: Task<Void, Never>?
+    override init() { super.init(); synth.delegate = self }
 
     func say(_ text: String, english: Bool) {
         stop()
-        try? AVAudioSession.sharedInstance().setCategory(.ambient)
         let u = AVSpeechUtterance(string: text.replacingOccurrences(of: " kcal", with: english ? " calories" : " Kalorien"))
         u.voice = AVSpeechSynthesisVoice(language: english ? "en-US" : "de-DE")
-        synth.speak(u)
+        next = Task {
+            // Das Diktat gibt den Ton erst kurz nach dem Schließen frei
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            for _ in 0..<4 where !Task.isCancelled {
+                do {
+                    let s = AVAudioSession.sharedInstance()
+                    try s.setCategory(.playback, mode: .voicePrompt, options: .duckOthers)
+                    try s.setActive(true)
+                    break
+                } catch { try? await Task.sleep(nanoseconds: 400_000_000) }
+            }
+            if !Task.isCancelled { synth.speak(u) }
+        }
     }
-    func stop() { synth.stopSpeaking(at: .immediate) }
+    func stop() {
+        next?.cancel()
+        next = nil
+        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+    }
+    /// Musik wieder in normaler Lautstärke
+    private func release() {
+        if !synth.isSpeaking { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+    }
+    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { Task { @MainActor in self.release() } }
+    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) { Task { @MainActor in self.release() } }
 }
