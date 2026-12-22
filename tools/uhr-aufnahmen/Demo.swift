@@ -27,6 +27,8 @@ struct DemoView: View {
 
     var body: some View {
         Group { if ready { ContentView() } else { Color.black } }
+            // „satz-unten“: gescrollt wie mit dem Finger, bis „Satz fertig“ zu sehen ist
+            .defaultScrollAnchor(demoScene == "satz-unten" ? UnitPoint(x: 0.5, y: demoNumber / 100) : .top)
             .sheet(isPresented: $sheet) { content }
             .task { await prepare() }
     }

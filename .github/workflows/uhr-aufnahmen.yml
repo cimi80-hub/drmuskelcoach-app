@@ -22,7 +22,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Aufnehmen
         run: |
-          rm -rf appstore/uhr-aufnahmen
           tools/uhr-aufnahmen/aufnehmen.sh "$PWD/appstore/uhr-aufnahmen" 2>&1 | tee "$RUNNER_TEMP/log.txt"
       - name: Uhrzeit zurückstellen
         if: always()

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Nimmt die echten Ansichten der Watch-App im Apple-Watch-Simulator auf (macOS mit Xcode).
-# Aufruf: aufnehmen.sh <Zielordner>. Die App-Quellen bleiben unverändert, gebaut wird aus einer Kopie.
+# Aufruf: aufnehmen.sh <Zielordner>. Vorhandene Bilder bleiben; für neue Aufnahmen die alten vorher löschen.
+# Die App-Quellen bleiben unverändert, gebaut wird aus einer Kopie.
 set -euo pipefail
 OUT=$1; HIER=$(cd "$(dirname "$0")" && pwd); QUELLE="$HIER/../../scripts/watch/DrMuskelWatch"
 T=$(mktemp -d); APP="$T/Demo.app"; ID=com.drmuskelcoach.uhraufnahmen
@@ -35,17 +36,18 @@ done
 xcrun simctl bootstatus "$DEV" -b
 xcrun simctl install "$DEV" "$APP"
 bild() { # Name Szene Sprache Wert
+  [ ! -f "$OUT/$3_$1.png" ] || return 0
   sudo date "$(date +%m%d)1009.10" >/dev/null || true
   xcrun simctl terminate "$DEV" "$ID" 2>/dev/null || true
   SIMCTL_CHILD_SZENE=$2 SIMCTL_CHILD_SPRACHE=$3 SIMCTL_CHILD_WERT=$4 xcrun simctl launch "$DEV" "$ID" -AppleLanguages "($3)" -AppleLocale "$([ "$3" = de ] && echo de_DE || echo en_US)" >/dev/null
   sleep "${5:-4}"
   xcrun simctl io "$DEV" screenshot --type=png "$OUT/$3_$1.png" >/dev/null 2>&1
 }
-bild start start de 0 15
+bild aufwaermen start de 0 15; rm -f "$OUT/de_aufwaermen.png"
 for L in de en; do
   bild start start $L 0 6
   for K in 62.5 63 63.5 64 64.5 65; do bild "gewicht_$K" gewicht $L $K; done
-  bild satz satz $L 0; bild satz2 satz2 $L 0; bild pause pause $L 88; bild liste liste $L 0; bild fertig fertig $L 0
+  bild satz satz $L 0; bild satz2 satz2 $L 0; for A in 40 55 70; do bild "satz-unten_$A" satz-unten $L $A; done; bild pause pause $L 88; bild liste liste $L 0; bild fertig fertig $L 0
   bild essen essen $L 0 6
   for G in 250 255 260 265 270 275 280 285 290 295 300; do bild "menge_$G" essen-menge $L $G 5; done
   bild gespeichert essen-gespeichert $L 300 6; bild heute essen-heute $L 0 6
