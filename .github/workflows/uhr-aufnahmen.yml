@@ -18,6 +18,10 @@ jobs:
   aufnehmen:
     runs-on: macos-15-intel   # arm64-Macs waren am 22.12. ausgebucht
     timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [pruefen-klein, pruefen-ultra, alles]
     env:
       QUELLE_BRANCH: claude/project-thread-rau9y5   # PR 46, danach leeren
     steps:
@@ -30,7 +34,7 @@ jobs:
           echo "UHR_QUELLE=$RUNNER_TEMP/quelle/scripts/watch/DrMuskelWatch" >> "$GITHUB_ENV"
       - name: Aufnehmen
         run: |
-          tools/uhr-aufnahmen/aufnehmen.sh "$PWD/appstore/uhr-aufnahmen" 2>&1 | tee "$RUNNER_TEMP/log.txt"
+          tools/uhr-aufnahmen/aufnehmen.sh "$PWD/appstore/uhr-aufnahmen" ${{ matrix.teil }} 2>&1 | tee "$RUNNER_TEMP/log.txt"
       - name: Uhrzeit zurückstellen
         if: always()
         run: sudo sntp -sS time.apple.com || true
@@ -41,4 +45,4 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add appstore/uhr-aufnahmen
-          git diff --cached --quiet || { git commit -m 'Uhr-Ansichten aus dem Simulator'; git pull --rebase origin "$GITHUB_REF_NAME"; git push origin "HEAD:$GITHUB_REF_NAME"; }
+          git diff --cached --quiet || { git commit -m 'Uhr-Ansichten aus dem Simulator'; for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done; }

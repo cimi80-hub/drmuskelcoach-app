@@ -1,6 +1,6 @@
 #!/bin/bash
 # Nimmt die echten Ansichten der Watch-App im Apple-Watch-Simulator auf (macOS mit Xcode).
-# Aufruf: aufnehmen.sh <Zielordner>. Vorhandene Bilder bleiben; für neue Aufnahmen die alten vorher löschen.
+# Aufruf: aufnehmen.sh <Zielordner> [alles|pruefen-klein|pruefen-ultra]. Vorhandene Bilder bleiben; für neue Aufnahmen die alten vorher löschen.
 # Die App-Quellen bleiben unverändert, gebaut wird aus einer Kopie.
 set -euo pipefail
 OUT=$1; HIER=$(cd "$(dirname "$0")" && pwd); QUELLE=${UHR_QUELLE:-"$HIER/../../scripts/watch/DrMuskelWatch"}   # UHR_QUELLE: Quellen eines anderen Branches
@@ -37,7 +37,6 @@ geraet() { # erstes verfügbares Modell starten
   xcrun simctl bootstatus "$DEV" -b
   xcrun simctl install "$DEV" "$APP"
 }
-geraet "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"
 bild() { # Name Szene Sprache Wert
   [ ! -f "$OUT/$3_$1.png" ] || return 0
   sudo date "$(date +%m%d)1009.10" >/dev/null || true
@@ -46,6 +45,16 @@ bild() { # Name Szene Sprache Wert
   sleep "${5:-4}"
   xcrun simctl io "$DEV" screenshot --type=png "$OUT/$3_$1.png" >/dev/null 2>&1
 }
+case "${2:-alles}" in
+pruefen-*) # Passt das Wichtigste ohne Scrollen? Nur zum Prüfen, nicht für den App Store.
+  if [ "$2" = pruefen-klein ]; then geraet "Apple Watch SE 3 (40mm)" "Apple Watch SE (40mm) (2nd generation)" "Apple Watch Series 11 (42mm)"
+  else geraet "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"; fi
+  OUT="$OUT/$2"; mkdir -p "$OUT"; echo "$N" > "$OUT/modell.txt"
+  bild aufwaermen start de 0 15; rm -f "$OUT/de_aufwaermen.png"
+  for L in de en; do bild satz satz $L 0; bild satz2 satz2 $L 0; bild pause pause $L 88; bild satz-lang satz-lang $L 0; done
+  ls "$OUT"; exit 0;;
+esac
+geraet "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"
 bild aufwaermen start de 0 15; rm -f "$OUT/de_aufwaermen.png"
 for L in de en; do
   bild start start $L 0 6
@@ -55,11 +64,4 @@ for L in de en; do
   for G in 250 255 260 265 270 275 280 285 290 295 300; do bild "menge_$G" essen-menge $L $G 5; done
   bild gespeichert essen-gespeichert $L 300 6; bild heute essen-heute $L 0 6
 done
-# Kleinste Uhr: Passt das Wichtigste ohne Scrollen? Nur zum Prüfen, nicht für den App Store.
-xcrun simctl shutdown "$DEV"
-OUT="$OUT/klein"; mkdir -p "$OUT"
-geraet "Apple Watch SE 3 (40mm)" "Apple Watch SE (40mm) (2nd generation)" "Apple Watch Series 11 (42mm)" "Apple Watch Series 10 (42mm)"
-echo "$N" > "$OUT/modell.txt"
-bild aufwaermen start de 0 15; rm -f "$OUT/de_aufwaermen.png"
-for L in de en; do bild satz satz $L 0; bild satz2 satz2 $L 0; bild pause pause $L 88; bild essen essen $L 0 6; bild menge essen-menge $L 300 5; done
-ls "$OUT"
+ls "$OUT" | wc -l

@@ -64,6 +64,7 @@ struct DemoView: View {
         wm.hr = 138; wm.kcal = 92
         if demoScene == "pause" { done(1, 1...1); w.restEnd = Date().addingTimeInterval(demoNumber); wm.hr = 146; wm.kcal = 101; demoSeconds = 812 }
         if demoScene == "satz2" { done(1, 1...1); wm.hr = 121; wm.kcal = 108; demoSeconds = 932 }
+        if demoScene == "satz-lang" { w.items[1].t = demoEnglish ? "Glute kickback on the cable machine (standing)" : "Seitliches Gehen mit Miniband (Lateral Walks)" }
         wm.local = w
         wm.title = w.t
         wm.running = true
