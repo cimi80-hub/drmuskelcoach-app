@@ -14,7 +14,7 @@ for f in fx {
 }
 
 func dialog(_ english: Bool = false) -> FoodDialog {
-    engine.usage = [:]
+    engine.usage = [:]; engine.last = [:]
     let d = FoodDialog(engine: engine); d.english = english
     d.now = { Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12, minute: 30))! }
     return d
@@ -62,6 +62,53 @@ talk("Drei Sachen gemischt", ["Zum Mittagessen Nudeln 250 Gramm, Hackfleisch und
 talk("Protein Shake", ["Protein Shake", "30"]) { d, r in r[0].text.contains("Pulver") && d.entries.count == 1 && d.entries[0].fid.hasPrefix("off:") }
 talk("Hänchen falsch geschrieben", ["Hänchen Brust 150 Gramm"]) { d, _ in has(d.entries[0], "haehnchen brust", 150) }
 talk("Leer", [""]) { d, r in !r[0].question && d.entries.isEmpty }
+
+do {
+    let d = dialog(), list = d.suggestions(), rice = list[0]
+    if args.contains("-v") { print("        " + list.map { "\(d.label($0)) = \($0.name) \(Int(d.startGrams($0)))" }.joined(separator: " | ")) }
+    ok("Auswahl zum Antippen", list.count >= 20 && Set(list.map { $0.id }).count == list.count && FoodEngine.norm(rice.name) == "reis gekocht", list.map { $0.name }.joined(separator: " | "))
+    ok("Kurzer Name", d.label(rice) == "Reis gekocht" && list.contains { d.label($0) == "Skyr" })
+    ok("Erste Menge = Portion", d.startGrams(rice) == 200)
+    let r = d.addPicked(rice, 300)
+    ok("Antippen speichert sofort", !r.question && r.text.hasPrefix("Gespeichert") && d.entries.count == 1 && has(d.entries[0], "reis gekocht", 300) && d.entries[0].meal == "mittag" && !d.entries[0].estimated && d.savedIds == [d.entries[0].id], r.text)
+    ok("Letzte Menge gemerkt", d.startGrams(rice) == 300)
+    let banana = list.first { FoodEngine.norm($0.name).contains("banane") }!
+    _ = d.addPicked(banana, 120)
+    ok("Gleich oft: jüngstes zuerst", d.suggestions().first?.id == banana.id)
+    _ = d.addPicked(rice, 250)
+    ok("Häufigstes zuerst", d.suggestions().first?.id == rice.id && d.suggestions().count == list.count)
+    var gone: [DiaryEntry] = []; d.onChange = { gone.append($0) }
+    d.undo()
+    ok("Rückgängig nimmt nur das Letzte zurück", d.entries.count == 2 && gone.count == 1 && gone[0].deleted && gone[0].rev == 2 && d.startGrams(rice) == 300 && d.engine.usage[rice.id] == 1)
+    d.undo()
+    ok("Zweimal Rückgängig löscht nicht mehr", d.entries.count == 2)
+    d.setGrams(d.entries[0].id, 280)
+    ok("Korrektur zählt als letzte Menge", d.startGrams(rice) == 280)
+}
+func reviewed(_ name: String, _ check: (FoodDialog) -> Bool) {
+    let d = dialog(); d.review = true
+    ok(name, check(d), d.queue.map { "\($0.query) \($0.amount?.grams ?? 0)" }.joined(separator: " | ") + " / " + d.entries.map { "\($0.name) \($0.grams)" }.joined(separator: " | "))
+}
+reviewed("Liste: nichts speichern, solange eine Menge fehlt") { d in
+    let r = d.handle("Reis 300 g und Hähnchenbrust")
+    guard r.question, d.entries.isEmpty, d.queue.count == 2, d.current?.query.contains("brust") == true else { return false }
+    let s = d.setItem(1, grams: 150)
+    return !s.question && d.queue.isEmpty && d.savedIds.count == 2 && has(d.entries[0], "reis", 300) && has(d.entries[1], "haehnchen", 150)
+}
+reviewed("Liste: Menge auch per Sprache") { d in
+    _ = d.handle("Reis 300 g und Hähnchenbrust und Skyr 150 g"); let s = d.handle("180 Gramm")
+    return !s.question && d.entries.count == 3 && has(d.entries[1], "haehnchen", 180)
+}
+reviewed("Liste: alles in einem Satz speichert sofort") { d in !d.handle("Reis 300 g und Hähnchenbrust 150 g").question && d.entries.count == 2 && d.savedIds.count == 2 }
+reviewed("Liste: Posten entfernen") { d in _ = d.handle("Reis 300 g und Hähnchenbrust"); return !d.dropItem(1).question && d.entries.count == 1 }
+reviewed("Liste: Abbrechen speichert nichts") { d in _ = d.handle("Reis 300 g und Hähnchenbrust"); return !d.handle("Abbrechen").question && d.entries.isEmpty && d.queue.isEmpty }
+reviewed("Liste: „Fertig“ speichert das Vollständige") { d in _ = d.handle("Reis 300 g und Hähnchenbrust"); return !d.handle("Fertig").question && d.entries.count == 1 && has(d.entries[0], "reis", 300) }
+reviewed("Liste: Unbekanntes durch Antippen ersetzen") { d in
+    guard d.handle("Xqzwvkk 100 g und Reis 200 g").question, d.queue[0].food == nil, d.entries.isEmpty else { return false }
+    return !d.setItem(0, food: d.suggestions()[0], grams: 100).question && d.entries.count == 2
+}
+reviewed("Liste: Wasser ohne Menge") { d in d.handle("Wasser und Reis 200 g").question && !d.setItem(0, grams: 250).question && d.entries.contains { $0.water && $0.grams == 250 } }
+reviewed("Liste: Rückgängig nimmt alle zurück") { d in _ = d.handle("Reis 300 g und Hähnchenbrust 150 g"); d.undo(); return d.entries.isEmpty }
 
 let t1 = Date(); _ = engine.search("gebratene Zucchinischeiben mit Knoblauch"); print("Suche: \(Int(Date().timeIntervalSince(t1) * 1000)) ms")
 print(bad == 0 ? "ALLES OK" : "\(bad) FEHLER"); exit(bad == 0 ? 0 : 1)
