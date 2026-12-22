@@ -21,6 +21,7 @@ struct FoodView: View {
                 .navigationTitle(store.tx("Ernährung", "Nutrition"))
                 .navigationDestination(for: FoodRoute.self) { destination($0) }
         }
+        .onChange(of: path) { _, p in store.browsing = !p.isEmpty }
         .task { _ = await store.load(); store.greet() }
     }
 
@@ -30,7 +31,7 @@ struct FoodView: View {
         } else if let d = store.dialog {
             if !store.saved.isEmpty { FoodSavedView(dialog: d) }
             else if !store.pending.isEmpty { FoodPendingView(dialog: d) }
-            else { FoodStartView(dialog: d, atRoot: path.isEmpty) }
+            else { FoodStartView(dialog: d) }
         } else {
             ProgressView(store.tx("Lebensmittel laden …", "Loading foods …"))
         }
@@ -96,7 +97,6 @@ struct FoodRow: View {
 struct FoodSpeakField: View {
     @StateObject private var store = FoodStore.shared
     let title: String
-    var atRoot = true
     @State private var text = ""
     @State private var sent = false
     @FocusState private var typing: Bool
@@ -123,7 +123,7 @@ struct FoodSpeakField: View {
     private func closed() {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 700_000_000)
-            if !typing && !sent && text.isEmpty && atRoot { store.setMissed(true) }
+            if !typing && !sent && text.isEmpty && !store.browsing && store.pending.isEmpty { store.setMissed(true) }
         }
     }
 }
@@ -132,7 +132,6 @@ struct FoodStartView: View {
     @StateObject private var store = FoodStore.shared
     @AppStorage("foodVoice") private var aloud = true
     let dialog: FoodDialog
-    let atRoot: Bool
 
     var body: some View {
         ScrollView {
@@ -146,7 +145,7 @@ struct FoodStartView: View {
                 ForEach(dialog.suggestions(3), id: \.id) { f in
                     NavigationLink(value: FoodRoute.pick(f.id)) { FoodRow(title: dialog.label(f), detail: amount(f)) }
                 }
-                FoodSpeakField(title: store.missed ? store.tx("Nochmal sprechen", "Speak again") : store.tx("Sprechen", "Speak"), atRoot: atRoot)
+                FoodSpeakField(title: store.missed ? store.tx("Nochmal sprechen", "Speak again") : store.tx("Sprechen", "Speak"))
                 NavigationLink(value: FoodRoute.all) { Text(store.tx("Alle", "All")) }
                 if store.question {
                     Button(role: .cancel) { store.reset() } label: { Text(store.tx("Abbrechen", "Cancel")) }.font(.footnote)
@@ -278,7 +277,7 @@ struct FoodPendingView: View {
                 ForEach(store.pending.indices, id: \.self) { i in
                     NavigationLink(value: FoodRoute.item(i)) { row(store.pending[i]) }
                 }
-                FoodSpeakField(title: store.tx("Menge sprechen", "Speak amount"), atRoot: false)
+                FoodSpeakField(title: store.tx("Menge sprechen", "Speak amount"))
                 Button(role: .cancel) { store.reset() } label: { Text(store.tx("Abbrechen", "Cancel")) }.font(.footnote)
             }
         }

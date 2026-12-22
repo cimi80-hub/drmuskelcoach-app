@@ -605,9 +605,15 @@ final class FoodDialog {
     // MARK: Antippen statt sprechen
     /// Lebensmittel zum Antippen: die am häufigsten eingetragenen zuerst (bei Gleichstand das jüngste), dann gängige
     func suggestions(_ limit: Int = 40) -> [Food] {
-        func recent(_ id: String) -> Int { entries.lastIndex { $0.fid == id } ?? -1 }
-        let used = engine.usage.filter { $0.value > 0 }.map { (id: $0.key, n: $0.value, r: recent($0.key)) }
-            .sorted { $0.n != $1.n ? $0.n > $1.n : $0.r != $1.r ? $0.r > $1.r : $0.id < $1.id }.compactMap { engine.food($0.id) }
+        var recent: [String: Int] = [:]
+        for (i, e) in entries.enumerated() { recent[e.fid] = i }
+        let ids = engine.usage.filter { $0.value > 0 }.keys.sorted { a, b in
+            let na = engine.usage[a] ?? 0, nb = engine.usage[b] ?? 0
+            if na != nb { return na > nb }
+            let ra = recent[a] ?? -1, rb = recent[b] ?? -1
+            return ra != rb ? ra > rb : a < b
+        }
+        let used: [Food] = ids.compactMap { engine.food($0) }
         var seen = Set<String>()
         return Array((used + engine.common.map { $0.food }).filter { seen.insert($0.id).inserted }.prefix(limit))
     }

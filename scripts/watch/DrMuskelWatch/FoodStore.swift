@@ -103,6 +103,8 @@ final class FoodStore: NSObject, ObservableObject {
     /// Zurück zur Auswahl
     func reset() { voice.stop(); dialog?.cancel(); reply = nil; heard = ""; pending = []; saved = []; missed = false }
     func stop() { reset() }
+    /// Nutzer ist gerade in einer Unteransicht (Menge, Alle, Heute)
+    var browsing = false
     func setMissed(_ m: Bool) { if missed != m { missed = m } }
 
     /// Vorgelesen wird nur nach dem Sprechen; beim Antippen reichen Vibration und Anzeige
