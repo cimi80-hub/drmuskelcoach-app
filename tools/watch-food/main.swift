@@ -14,7 +14,7 @@ for f in fx {
 }
 
 func dialog(_ english: Bool = false) -> FoodDialog {
-    engine.usage = [:]
+    engine.usage = [:]; engine.last = [:]
     let d = FoodDialog(engine: engine); d.english = english
     d.now = { Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12, minute: 30))! }
     return d
