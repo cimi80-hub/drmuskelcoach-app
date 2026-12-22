@@ -37,5 +37,7 @@ Version 1.5 – Apple Watch fully integrated ⌚
 14. Flugmodus aus, iPhone-App öffnen: Zusammenfassung erscheint, Training steht einmal im Kalender und einmal in Apple Health
 15. Danach zeigt die Uhr den nächsten Trainingstag mit den neuen Gewichten
 16. Training am iPhone starten, an der Uhr auf „Übung wechseln“ tippen, einen Satz machen, zurückspringen – iPhone und Uhr zeigen dieselbe Übung
+17. Training am iPhone starten, dann iPhone ausschalten: Uhr macht nach dem nächsten Tippen (höchstens etwa 3 Sekunden) allein weiter, kleines Uhr-Symbol erscheint. An der Uhr beenden, iPhone einschalten und App öffnen: Training steht genau einmal im Kalender
+18. Wie 17, aber iPhone während des Trainings wieder einschalten und App öffnen: beide zeigen denselben Satz
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).

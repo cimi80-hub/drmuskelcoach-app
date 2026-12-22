@@ -6,7 +6,7 @@ import WatchKit
 /// misst Puls und Kalorien und spiegelt die Werte live ans iPhone.
 /// Nachrichten vom iPhone (JSON): t/s/n = Übung/Unterzeile/nächste Übung, d = Satz offen, r = Pausenende (ms),
 /// k = Satz-Kennung, sl = „Satz 2/4“, kg/reps/hold = Werte des Satzes, l = Sprache, mx = Maximalpuls, cmd = pause|resume.
-/// Ohne iPhone in der Nähe führt `LocalWorkout` das Training; es liefert denselben Trainingsstand und versteht dieselben Befehle.
+/// Ohne iPhone in der Nähe führt `LocalWorkout` das Training (auch ein am iPhone gestartetes, sobald es nicht mehr antwortet); es liefert denselben Trainingsstand und versteht dieselben Befehle.
 /// Nachrichten ans iPhone: hr/kcal/t oder cmd = done (k, kg, reps) | rest (v: plus|skip) | pause | resume.
 struct WorkoutSummary {
     let title: String
@@ -53,6 +53,11 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     @Published private(set) var plan: WatchPlan?
     /// Nach einem Neustart der Uhr-App gefundenes, nicht beendetes Training
     @Published private(set) var unfinished: LocalWorkout?
+    /// Letzter vollständiger Stand vom iPhone und Befehle, auf die es noch nicht geantwortet hat
+    @Published private(set) var handover: Handover?
+    private var waiting: [(o: [String: Any], at: Date)] = []
+    private var disconnected = false
+    private var lastSync = Date.distantPast
     private var setKey = ""
     private var edited = false
     private var pausedRest: TimeInterval?
@@ -136,11 +141,48 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         apply(w.state(english: english))
         storeLocal()
     }
+    // MARK: iPhone nicht erreichbar
+    /// Die Uhr macht mit dem letzten Stand vom iPhone allein weiter; offene Befehle werden nachgeholt.
+    private func takeOver() {
+        guard local == nil, running, let h = handover else { return }
+        let open = waiting
+        waiting = []
+        var w = LocalWorkout(h, rest: restEnd)
+        w.start = start ?? w.start
+        for c in open where c.o["cmd"] as? String != "rest" { w.handle(c.o, now: c.at) }
+        local = w
+        showLocal()
+        syncPhone()
+    }
+    /// Stand ans iPhone, falls es wieder da ist. Antwortet es mit demselben Stand, führt es wieder.
+    private func syncPhone() {
+        guard let w = local, w.live != nil, let s = session, let d = try? JSONSerialization.data(withJSONObject: w.sync()) else { return }
+        lastSync = Date()
+        if disconnected { s.startMirroringToCompanionDevice { ok, _ in if ok { DispatchQueue.main.async { self.disconnected = false } } } }
+        s.sendToRemoteWorkoutSession(data: d) { _, _ in }
+    }
+    /// Trainingsstand vom iPhone
+    private func receive(_ o: [String: Any]) {
+        waiting = []
+        disconnected = false
+        if let h = Handover(o["f"]) { handover = h }
+        guard let w = local else { apply(o); return }
+        guard let live = w.live, let h = handover, h.live == live else { return }
+        if h.matches(w) { local = nil; storeLocal(); apply(o) }
+        else if Date().timeIntervalSince(lastSync) > 3 { syncPhone() }
+    }
+    func workoutSession(_ workoutSession: HKWorkoutSession, didDisconnectFromRemoteDeviceWithError error: Error?) {
+        DispatchQueue.main.async { self.disconnected = true; self.takeOver() }
+    }
+    private func transfer(_ d: Data) {
+        session?.sendToRemoteWorkoutSession(data: d) { ok, _ in if !ok { DispatchQueue.main.async { self.takeOver() } } }
+    }
+
     func jump(_ x: ExerciseRow) {
         WKInterfaceDevice.current().play(.click)
-        if local != nil { local?.jump(x.index); showLocal() } else { send(["cmd": "jump", "i": x.index, "id": x.id]) }
+        send(["cmd": "jump", "i": x.index, "id": x.id])
     }
-    func undo() { local?.undo(); showLocal() }
+    func undo() { local?.undo(); showLocal(); syncPhone() }
     private func deliver(_ w: LocalWorkout, seconds: Double, end: Date) {
         guard let json = w.result(seconds: seconds, now: end) else { return }
         Task { @MainActor in PhoneLink.shared.send("workout", json) }
@@ -239,6 +281,8 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     }
 
     func finish() { session?.end() }
+    /// An der Uhr beendet: Die Uhr speichert, auch wenn das Training am iPhone gestartet wurde
+    func finishHere() { takeOver(); finish() }
 
     /// Aktive Trainingszeit ohne Pausen
     func elapsed(at date: Date) -> TimeInterval { builder?.elapsedTime(at: date) ?? 0 }
@@ -249,12 +293,19 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         exTitle = ""; exSub = ""; exNext = ""; setLabel = ""; setKey = ""; exercises = []; exIndex = 0; finishedTitle = ""
         canDone = false; editable = false; edited = false
         restEnd = nil; pausedRest = nil
+        handover = nil; waiting = []; disconnected = false
     }
 
     private func send(_ o: [String: Any]) {
-        if local != nil { local?.handle(o); showLocal(); return }
+        if local != nil { local?.handle(o); showLocal(); syncPhone(); return }
         guard let d = try? JSONSerialization.data(withJSONObject: o) else { return }
-        session?.sendToRemoteWorkoutSession(data: d) { _, _ in }
+        let at = Date()
+        waiting.append((o, at))
+        transfer(d)
+        // Keine Antwort: iPhone aus, weit weg oder im Schlaf
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+            if self.waiting.contains(where: { $0.at == at }) { self.takeOver() }
+        }
     }
 
     // MARK: Pausieren / Fortsetzen
@@ -316,7 +367,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         for d in data {
             if String(data: d, encoding: .utf8) == "end" { DispatchQueue.main.async { self.finish() }; continue }
             guard let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { continue }
-            DispatchQueue.main.async { self.apply(o) }
+            DispatchQueue.main.async { self.receive(o) }
         }
     }
 
@@ -419,9 +470,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         }
         DispatchQueue.main.async { self.hr = h; self.kcal = k }
         let payload: [String: Any] = ["hr": Int(h.rounded()), "kcal": Int(k.rounded()), "t": Date().timeIntervalSince1970 * 1000]
-        if local == nil, let d = try? JSONSerialization.data(withJSONObject: payload) {
-            session?.sendToRemoteWorkoutSession(data: d) { _, _ in }
-        }
+        DispatchQueue.main.async { if self.local == nil, let d = try? JSONSerialization.data(withJSONObject: payload) { self.transfer(d) } }
     }
 }
 
@@ -562,16 +611,15 @@ struct WorkoutView: View {
         }
         .sheet(isPresented: $editing) { SetEditor() }
         .sheet(isPresented: $list) { ExerciseList() }
-        .confirmationDialog(wm.local != nil ? wm.tx("Training beenden?", "End workout?") : wm.tx("Messung beenden?", "End tracking?"), isPresented: $askEnd, titleVisibility: .visible) {
-            Button(wm.tx("Beenden", "End"), role: .destructive) { wm.finish() }
+        .confirmationDialog(wm.local != nil || wm.handover != nil ? wm.tx("Training beenden?", "End workout?") : wm.tx("Messung beenden?", "End tracking?"), isPresented: $askEnd, titleVisibility: .visible) {
+            Button(wm.tx("Beenden", "End"), role: .destructive) { wm.finishHere() }
             Button(wm.tx("Weiter trainieren", "Keep going"), role: .cancel) {}
         } message: {
-            if let w = wm.local {
-                Text(w.doneSets > 0 ? wm.tx("Deine fertigen Sätze werden gespeichert.", "Your completed sets will be saved.")
+            if wm.local != nil || wm.handover != nil {
+                Text(wm.exercises.contains { $0.done > 0 } ? wm.tx("Deine fertigen Sätze werden gespeichert.", "Your completed sets will be saved.")
                      : wm.tx("Noch kein Satz abgehakt – im Verlauf wird nichts gespeichert.", "No set ticked off yet – nothing will be saved to your history."))
             } else {
-            Text(wm.tx("Die Uhr hört auf zu messen. Ein Training am iPhone beendest du dort.",
-                       "The watch stops tracking. End an iPhone workout on the iPhone."))
+            Text(wm.tx("Die Uhr hört auf zu messen.", "The watch stops tracking."))
             }
         }
     }
@@ -597,7 +645,10 @@ struct WorkoutView: View {
     /// „Übung 1 von 5“
     @ViewBuilder private var position: some View {
         if wm.exercises.count > 1 {
+            HStack(spacing: 4) {
+            if wm.local != nil { Image(systemName: "applewatch").font(.caption2).foregroundColor(lime).accessibilityLabel(wm.tx("Läuft auf der Uhr", "Running on the watch")) }
             Text(wm.tx("Übung \(wm.exIndex + 1) von \(wm.exercises.count)", "Exercise \(wm.exIndex + 1) of \(wm.exercises.count)")).font(.caption2).foregroundColor(.gray)
+            }
         }
     }
 
