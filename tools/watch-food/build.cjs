@@ -13,7 +13,9 @@ for (const [say, take] of [['kaese', 'Gouda'], ['cheese', 'Gouda'], ['hackfleisc
   ['salat', 'Kopfsalat roh'], ['salad', 'Kopfsalat roh'], ['pute', 'Putenbrust'], ['turkey', 'Putenbrust'], ['haehnchen', 'Hähnchenbrust'],
   ['chicken', 'Hähnchenbrust'], ['reis roh', 'Reis roh'], ['mandel', 'Mandel süß']]) {
   const f = X.api.search(take, { limit: 1 })[0]; if (!f) throw new Error('prefer: ' + take); prefer[say] = f.id; console.log(say, '→', f.n); }
-const rows = list.map((f) => [f.id, f.n, f.en || '', f.src, f.cat || '', f.unit || 'g', f.brand || '',
+// Shake-Pulver klar benennen, sonst trägt man das fertige Getränk als Pulver ein
+const powder = (f) => (f.src === 'off' && f.kcal > 250 && /shake|whey|drink/i.test(f.n) && !/pulver|powder|riegel|bar\b/i.test(f.n) ? ', Pulver' : '');
+const rows = list.map((f) => [f.id, f.n + powder(f), f.en || '', f.src, f.cat || '', f.unit || 'g', f.brand || '',
   r1(f.kcal != null ? f.kcal : f.kj != null ? f.kj / 4.184 : 0), r1(f.p), r1(f.c), r1(f.f),
   f._t.join(' '), f._n, f._first, f._nn, (f._a.concat(f._b)).join(' '),
   X.api.portionsFor(f).map((p) => [p.key, p.g, p.label])]);

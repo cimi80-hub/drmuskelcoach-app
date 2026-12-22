@@ -59,7 +59,7 @@ talk("Rohreis ist poliert", ["Reis roh 80 g"]) { d, _ in d.entries[0].fid == "bl
 talk("Käse", ["50 g Käse"]) { d, _ in has(d.entries[0], "gouda", 50) }
 talk("Linsen gekocht", ["Linsen 200 g"]) { d, _ in has(d.entries[0], "gekocht", 200) }
 talk("Drei Sachen gemischt", ["Zum Mittagessen Nudeln 250 Gramm, Hackfleisch und ein Glas Orangensaft", "125 Gramm"]) { d, r in r[0].question && !r[1].question && d.entries.count == 3 && has(d.entries[1], "hackfleisch", 125) }
-talk("Protein Shake", ["Protein Shake", "300"]) { d, r in r[0].question && d.entries.count == 1 && d.entries[0].fid.hasPrefix("off:") }
+talk("Protein Shake", ["Protein Shake", "30"]) { d, r in r[0].text.contains("Pulver") && d.entries.count == 1 && d.entries[0].fid.hasPrefix("off:") }
 talk("Hänchen falsch geschrieben", ["Hänchen Brust 150 Gramm"]) { d, _ in has(d.entries[0], "haehnchen brust", 150) }
 talk("Leer", [""]) { d, r in !r[0].question && d.entries.isEmpty }
 

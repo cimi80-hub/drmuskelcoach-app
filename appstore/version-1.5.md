@@ -2,6 +2,7 @@
 
 ## Neuerungen (Deutsch)
 Version 1.5 – Mehr Apple Watch ⌚
+• Ernährung per Sprache: Essen ansagen, die Uhr fragt nach der Menge und trägt es ein – auch mit Siri
 • Gewicht und Wiederholungen direkt auf der Uhr mit der Krone ändern
 • Satzpause auf der Uhr um 15 Sekunden verlängern oder überspringen
 • Training auf der Uhr pausieren und fortsetzen
@@ -11,6 +12,7 @@ Version 1.5 – Mehr Apple Watch ⌚
 
 ## What's New (English)
 Version 1.5 – More Apple Watch ⌚
+• Log food by voice: say what you ate, the Watch asks for the amount and saves it – with Siri too
 • Change weight and reps on your Watch with the Digital Crown
 • Extend your rest by 15 seconds or skip it on the Watch
 • Pause and resume your workout from the Watch
@@ -26,5 +28,10 @@ Version 1.5 – More Apple Watch ⌚
 5. Dasselbe mit gesperrtem iPhone versuchen
 6. Beenden → Nachfrage, danach Zusammenfassung; Training in Apple Health vorhanden
 7. Laufen starten, auf der Uhr pausieren → Strecke pausiert auch am iPhone
+8. iPhone-App einmal öffnen, dann auf der Uhr „Ernährung“ → „Reis gekocht“ sagen → Frage nach Gramm → „300 Gramm“
+9. „Korrektur Reis 250 Gramm“ und „Lösche Reis“ sagen; Eintrag antippen und mit der Krone ändern
+10. Lautlos an und aus: Frage steht immer da, vorgelesen wird nur mit Ton
+11. „Hey Siri, Ernährung in Muskel Coach“ → ganzes Gespräch mit Siri
+12. Einträge erscheinen im Tagebuch am iPhone (auch wenn es vorher nicht dabei war)
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).
