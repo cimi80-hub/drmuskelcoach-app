@@ -1,0 +1,5 @@
+// Vergleichswerte aus der echten food-engine.js für den Swift-Test
+const fs = require('fs'), path = require('path');
+const X = require('./engine.cjs')(process.argv[2]);
+const q = `Reis|Reis gekocht|Basmatireis gekocht|Hähnchenbrust|Hänchen Brust|Hähnchenbrustfilet gegrillt|Putenbrust|Nudeln|Spaghetti|Vollkornnudeln gekocht|Haferflocken|Ei|Eier|Rührei|Banane|Apfel|Birne|Erdbeeren|Heidelbeeren|Skyr|Magerquark|Hüttenkäse|Döner|Hähnchendöner|Lahmacun|Brokkoli|Lachs|Thunfisch Dose|Kartoffeln|Süßkartoffel|Pommes|Vollkornbrot|Brötchen|Toast|Butter|Olivenöl|Kaffee|Cappuccino|Cola Zero|Orangensaft|Milch|Linsen gekocht|Kichererbsen|Rinderhack|Rindersteak|Schnitzel|Currywurst|Schokolade|Mandeln|Walnüsse|Erdnussbutter|Gurke|Tomaten|Paprika|Spinat|Avocado|Mozzarella|Gouda|Joghurt|Müsli|Honig|Big Mac|Mercimek corbasi|Menemen|Ayran|chicken breast|cooked rice|oatmeal|peanut butter|sweet potato|salmon|eggs|Brokoli|Joghut|Hafer flocken`.split('|');
+fs.writeFileSync(path.join(__dirname, 'fixtures.json'), JSON.stringify(q.map((t) => [t, X.api.search(t, { limit: 3 }).map((f) => f.id)])));
