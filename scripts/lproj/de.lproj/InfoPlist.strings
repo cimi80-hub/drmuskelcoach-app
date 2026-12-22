@@ -6,4 +6,4 @@
 "NSMicrophoneUsageDescription" = "Das Mikrofon wird nur für die Spracheingabe beim Coach genutzt.";
 "NSLocationWhenInUseUsageDescription" = "Beim Laufen, Gehen oder Radfahren zeichnet Dr. Muskel Coach deine Strecke per GPS auf. Die Strecke bleibt auf deinem iPhone.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Damit deine Strecke auch bei gesperrtem Bildschirm weiter aufgezeichnet wird, solange du eine Aufzeichnung gestartet hast. Die Strecke bleibt auf deinem iPhone.";
-"NSSpeechRecognitionUsageDescription" = "Deine Frage an den Coach wird per Spracherkennung in Text umgewandelt.";
+"NSSpeechRecognitionUsageDescription" = "Deine Frage an den Coach und deine Mahlzeiten von der Apple Watch werden per Spracherkennung in Text umgewandelt.";

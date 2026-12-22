@@ -18,6 +18,6 @@ let package = Package(
                 .product(name: "Cordova", package: "capacitor-swift-pm")
             ],
             path: "ios/Sources/WatchBridgePlugin",
-            linkerSettings: [.linkedFramework("HealthKit"), .linkedFramework("WatchConnectivity")])
+            linkerSettings: [.linkedFramework("HealthKit"), .linkedFramework("WatchConnectivity"), .linkedFramework("Speech")])
     ]
 )

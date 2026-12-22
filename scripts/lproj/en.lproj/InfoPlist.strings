@@ -6,4 +6,4 @@
 "NSMicrophoneUsageDescription" = "The microphone is only used for voice input with the coach.";
 "NSLocationWhenInUseUsageDescription" = "When running, walking or cycling, Dr. Muskel Coach records your route via GPS. The route stays on your iPhone.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "So your route keeps recording while the screen is locked, as long as you have started a recording. The route stays on your iPhone.";
-"NSSpeechRecognitionUsageDescription" = "Your question to the coach is converted to text using speech recognition.";
+"NSSpeechRecognitionUsageDescription" = "Your question to the coach and your meals from Apple Watch are converted to text using speech recognition.";

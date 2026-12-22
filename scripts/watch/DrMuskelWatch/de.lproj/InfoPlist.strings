@@ -1,2 +1,3 @@
 "NSHealthShareUsageDescription" = "Dr. Muskel Coach misst während deines Trainings Puls und Kalorien und zeigt sie live auf dem iPhone an.";
 "NSHealthUpdateUsageDescription" = "Dr. Muskel Coach speichert dein Training mit Puls in Apple Health – es zählt auch für deine Aktivitätsringe.";
+"NSMicrophoneUsageDescription" = "In der Ernährung hört die Uhr deine Antwort und trägt das Essen ein. Den Text erkennt dein iPhone, die Aufnahme wird danach gelöscht.";
