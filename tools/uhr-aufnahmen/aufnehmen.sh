@@ -11,7 +11,7 @@ perl -0pi -e 's/\@main\n//; s/private func apply\(_ o/func apply(_ o/; s/\@Publi
 perl -0pi -e 's/\@State private var path: \[FoodRoute\] = \[\]/\@State private var path: [FoodRoute] = demoPath/' "$T/FoodView.swift"
 grep -q 'demoSeconds }' "$T/DrMuskelWatchApp.swift"; grep -q '= demoPath' "$T/FoodView.swift"
 SDK=$(xcrun --sdk watchsimulator --show-sdk-path)
-xcrun --sdk watchsimulator swiftc -swift-version 5 -O -parse-as-library -target arm64-apple-watchos10.0-simulator -sdk "$SDK" "$T"/*.swift -o "$APP/Demo"
+xcrun --sdk watchsimulator swiftc -swift-version 5 -O -parse-as-library -target "$(uname -m)-apple-watchos10.0-simulator" -sdk "$SDK" "$T"/*.swift -o "$APP/Demo"
 cp "$QUELLE/foods.json" "$HIER/plan.json" "$APP/"
 cat > "$APP/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>

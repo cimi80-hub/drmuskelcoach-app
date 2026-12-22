@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   aufnehmen:
-    runs-on: macos-latest
-    timeout-minutes: 30
+    runs-on: macos-15-intel   # arm64-Macs waren am 22.12. ausgebucht
+    timeout-minutes: 50
     env:
       QUELLE_BRANCH: claude/project-thread-rau9y5   # PR 46, danach leeren
     steps:
