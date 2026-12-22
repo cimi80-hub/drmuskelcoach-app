@@ -61,11 +61,21 @@ Apple braucht ein Konto zum Testen, weil die App eine Registrierung verlangt.
 **Preise und Verfügbarkeit:** Preis **0 € (kostenlos)**, alle Länder oder nur DE/AT/CH.
 
 **App-Datenschutz** (Datenschutzrichtlinie: `https://drmuskelcoach.com/datenschutz.html`) – „Erfassen Sie Daten?“ **Ja**:
-- Kontaktinformationen › **E-Mail-Adresse** – App-Funktionalität – mit Identität verknüpft: **Ja** – Tracking: **Nein**
-- Gesundheit und Fitness › **Fitness** – App-Funktionalität (KI-Coach, Freunde) – verknüpft: **Nein** – Tracking: **Nein**
-- Benutzerinhalte › **Andere Benutzerinhalte** (Fragen an den Coach, Feedback) – App-Funktionalität – verknüpft: **Nein** – Tracking: **Nein**
-- Nutzungsdaten › **Produktinteraktion** (anonyme Statistik) – Analyse – verknüpft: **Nein** – Tracking: **Nein**
-- Alles andere: nicht erfasst (Fotos/Kamera, Apple-Health-Schritte und Trainingsdaten bleiben auf dem iPhone).
+(Stand 22.12.2026, dieselbe Liste steht in `scripts/PrivacyInfo.xcprivacy`; Tracking überall **Nein**)
+
+| Datentyp | Verwendet für | Verknüpft |
+|---|---|---|
+| Name | App-Funktionalität, Analyse | Ja |
+| E-Mail-Adresse | App-Funktionalität | Ja |
+| Benutzer-ID | App-Funktionalität | Ja |
+| Geräte-ID | App-Funktionalität, Analyse | Ja |
+| Kaufverlauf | App-Funktionalität, Analyse | Ja |
+| Fitness | App-Funktionalität | Ja |
+| Gesundheit | App-Funktionalität | Nein |
+| Fotos oder Videos | App-Funktionalität | Nein |
+| Sonstige Benutzerinhalte | App-Funktionalität | Ja |
+| Ungefährer Standort | Analyse | Nein |
+| Produktinteraktion | Analyse | Nein |
 
 **EU-Händlerstatus (DSA):** **Kein Händler** wählen – die App ist kostenlos ohne Käufe. Dann zeigt Apple keine Adresse/Telefonnummer an.
 
