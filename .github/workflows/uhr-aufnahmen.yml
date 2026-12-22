@@ -23,7 +23,7 @@ jobs:
       matrix:
         teil: [pruefen-klein, pruefen-ultra, alles]
     env:
-      QUELLE_BRANCH: claude/project-thread-rau9y5   # PR 46, danach leeren
+      QUELLE_BRANCH: ''   # leer = Quellen aus diesem Branch, sonst Name eines anderen Branches
     steps:
       - uses: actions/checkout@v4
       - name: Quellen der Uhr-App aus einem anderen Branch holen
