@@ -22,6 +22,7 @@ struct LogFoodIntent: AppIntent {
             return .result(dialog: IntentDialog(stringLiteral: store.tx("Die Lebensmittel konnten nicht geladen werden.", "The foods could not be loaded.")))
         }
         d.cancel()
+        d.review = false
         var r = d.handle(meal)
         var turns = 0
         while r.question && turns < 12 {

@@ -10,6 +10,12 @@ final class FoodStore: NSObject, ObservableObject {
     @Published private(set) var reply: DialogReply?
     /// Zuletzt verstandener Text – so sieht man, ob das Diktat richtig lag
     @Published private(set) var heard = ""
+    /// Verstandene Posten, solange noch etwas fehlt (dann ist nichts davon gespeichert)
+    @Published private(set) var pending: [FoodItem] = []
+    /// Gerade gespeichert: zeigt die Bestätigung mit „Rückgängig“
+    @Published private(set) var saved: [DiaryEntry] = []
+    /// Eingabe wurde ohne Text geschlossen, etwa weil das Diktat ausgefallen ist
+    @Published private(set) var missed = false
     @Published private(set) var entries: [DiaryEntry] = []
     /// nil = das iPhone hat noch nichts gemeldet; false = Lite-Version (Ernährung gehört zur Vollversion)
     @Published private(set) var allowed: Bool?
@@ -38,10 +44,13 @@ final class FoodStore: NSObject, ObservableObject {
             loading = Task {
                 let engine = await Task.detached(priority: .userInitiated) { () -> FoodEngine? in
                     guard let u = Bundle.main.url(forResource: "foods", withExtension: "json"), let data = try? Data(contentsOf: u) else { return nil }
-                    return try? FoodEngine(data: data)
+                    guard let e = try? FoodEngine(data: data) else { return nil }
+                    _ = e.common
+                    return e
                 }.value
                 guard let engine else { return nil }
                 engine.usage = defaults.dictionary(forKey: "foodUsage") as? [String: Int] ?? [:]
+                engine.last = defaults.dictionary(forKey: "foodLast") as? [String: Double] ?? [:]
                 let d = FoodDialog(engine: engine)
                 if let raw = defaults.data(forKey: "foodEntries"), let list = try? JSONDecoder().decode([DiaryEntry].self, from: raw) { d.entries = list }
                 d.onChange = { [weak self] e in MainActor.assumeIsolated { self?.changed(e) } }
@@ -68,6 +77,7 @@ final class FoodStore: NSObject, ObservableObject {
         refresh()
         if let raw = try? JSONEncoder().encode(d.entries) { defaults.set(raw, forKey: "foodEntries") }
         defaults.set(d.engine.usage, forKey: "foodUsage")
+        defaults.set(d.engine.last, forKey: "foodLast")
         if let raw = try? JSONEncoder().encode(e), let s = String(data: raw, encoding: .utf8) {
             PhoneLink.shared.send("food", s)
         }
@@ -77,19 +87,39 @@ final class FoodStore: NSObject, ObservableObject {
     var question: Bool { reply?.question ?? false }
 
     func hear(_ text: String) {
-        voice.stop()
         heard = text
+        run(aloud: true) { $0.handle(text) }
+    }
+    /// Angetippt: mit dieser Menge speichern
+    func pick(_ f: Food, _ grams: Double) { heard = ""; run { $0.addPicked(f, grams) } }
+    func setItem(_ i: Int, food: Food?, grams: Double) { run { $0.setItem(i, food: food, grams: grams) } }
+    func dropItem(_ i: Int) { run { $0.dropItem(i) } }
+    func undo() {
+        dialog?.undo()
+        reset()
+        reply = DialogReply(text: tx("Rückgängig gemacht.", "Undone."), question: false)
+        WKInterfaceDevice.current().play(.click)
+    }
+    /// Zurück zur Auswahl
+    func reset() { voice.stop(); dialog?.cancel(); reply = nil; heard = ""; pending = []; saved = []; missed = false }
+    func stop() { reset() }
+    /// Nutzer ist gerade in einer Unteransicht (Menge, Alle, Heute)
+    var browsing = false
+    func setMissed(_ m: Bool) { if missed != m { missed = m } }
+
+    /// Vorgelesen wird nur nach dem Sprechen; beim Antippen reichen Vibration und Anzeige
+    private func run(aloud: Bool = false, _ step: (FoodDialog) -> DialogReply) {
+        voice.stop()
         guard allowed == true, let d = dialog else { return }
         d.english = english
-        respond(d.handle(text))
-    }
-    func choose(_ f: Food) { if let d = dialog { respond(d.choose(f)) } }
-    func stop() { voice.stop(); dialog?.cancel(); reply = nil; heard = "" }
-
-    private func respond(_ r: DialogReply) {
+        d.review = true
+        let r = step(d)
         reply = r
+        missed = false
+        pending = d.current == nil ? [] : d.queue
+        saved = r.question ? [] : d.entries.filter { d.savedIds.contains($0.id) }
         WKInterfaceDevice.current().play(r.question ? .notification : .success)
-        speak(r.text)
+        if aloud { speak(r.text) }
     }
     private func speak(_ t: String) {
         if defaults.object(forKey: "foodVoice") as? Bool ?? true { voice.say(t, english: english) }

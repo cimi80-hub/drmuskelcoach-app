@@ -28,9 +28,9 @@ Version 1.5 – Apple Watch fully integrated ⌚
 5. Dasselbe mit gesperrtem iPhone versuchen
 6. Beenden → Nachfrage, danach Zusammenfassung; Training in Apple Health vorhanden
 7. Laufen starten, auf der Uhr pausieren → Strecke pausiert auch am iPhone
-8. iPhone-App einmal öffnen, dann auf der Uhr „Ernährung“ → „Reis gekocht“ sagen → Frage nach Gramm → „300 Gramm“
+8. iPhone-App einmal öffnen, dann auf der Uhr „Ernährung“ → „Sprechen“ → „Reis gekocht“ sagen → Frage nach Gramm → „300 Gramm“ sprechen oder antippen
 9. „Korrektur Reis 250 Gramm“ und „Lösche Reis“ sagen; Eintrag antippen und mit der Krone ändern
-10. Lautlos an und aus: Frage steht immer da, vorgelesen wird nur mit Ton
+10. „Fragen vorlesen“ an und aus: Frage steht immer da, vorgelesen wird nur, wenn es an ist
 11. „Hey Siri, Ernährung in Muskel Coach“ → ganzes Gespräch mit Siri
 12. Einträge erscheinen im Tagebuch am iPhone (auch wenn es vorher nicht dabei war)
 13. Spind-Modus: iPhone-App einmal öffnen, dann iPhone weglegen (Flugmodus). Uhr: „Training starten“ → Sätze abhaken, Gewicht mit der Krone ändern, andere Übung wählen, „Letzten Satz zurück“, pausieren, beenden
@@ -41,5 +41,8 @@ Version 1.5 – Apple Watch fully integrated ⌚
 18. Wie 17, aber iPhone während des Trainings wieder einschalten und App öffnen: beide zeigen denselben Satz
 19. Auf dem iPhone: „Hey Siri, Ernährung in Dr. Muskel Coach“ → Gespräch mit Siri, danach App öffnen: Eintrag steht einmal in der Ernährung
 20. Uhr-Ernährung öffnen: Uhr fragt laut „Was hast du gegessen?“, auch im Lautlos-Modus; nach „Hähnchenbrust“ fragt sie laut nach der Menge
+21. Uhr-Ernährung: Reis antippen → Menge mit der Krone → „Speichern“ → Vibration und „Gespeichert“. „Rückgängig“ entfernt den Eintrag auf Uhr und iPhone. Beim nächsten Mal steht die letzte Menge schon da
+22. „Reis 300 Gramm und Hähnchenbrust“ sprechen → Liste mit „Noch nicht gespeichert“ → Hähnchen antippen, Menge einstellen → beides gespeichert
+23. Diktat öffnen und abbrechen (oder am iPhone ausschalten) → „Nichts angekommen“, Auswahl zum Antippen steht darunter. Der Hinweis darf nicht erscheinen, wenn man nur scrollt oder „Alle“ öffnet
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).
