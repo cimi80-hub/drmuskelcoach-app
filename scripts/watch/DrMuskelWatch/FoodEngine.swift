@@ -582,6 +582,23 @@ final class FoodDialog {
     func remove(_ id: String) { update(id) { $0.deleted = true } }
     func choose(_ f: Food) -> DialogReply { if mode == .amount { queue[0].food = f }; return next() }
 
+    // MARK: Auswahl ohne Diktat
+    private static let common = ["Reis gekocht", "Nudeln gekocht", "Kartoffeln", "Hähnchenbrust", "Ei", "Haferflocken", "Skyr", "Magerquark", "Vollkornbrot", "Banane", "Apfel", "Mandeln"]
+    /// Lebensmittel zum Antippen: die am häufigsten eingetragenen zuerst, dann gängige
+    func suggestions(_ limit: Int = 15) -> [Food] {
+        let used = engine.usage.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.compactMap { engine.food($0.key) }
+        var seen = Set<String>()
+        return Array((used + FoodDialog.common.compactMap { engine.resolve($0).first }).filter { seen.insert($0.id).inserted }.prefix(limit))
+    }
+    /// Angetipptes Lebensmittel eintragen: fragt wie beim Sprechen nach der Menge
+    func begin(_ f: Food) -> DialogReply {
+        cancel()
+        meal = parse("").meal
+        date = FoodDialog.dateKey(now())
+        queue = [FoodItem(query: f.name, food: f, alternatives: [f])]
+        return next()
+    }
+
     private func find(_ q: String) -> DiaryEntry? { entries.last { engine.shares(q, with: $0.query + " " + $0.name) } }
 
     private func delete(_ q: String) -> DialogReply {

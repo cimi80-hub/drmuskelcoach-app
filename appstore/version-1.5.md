@@ -30,7 +30,7 @@ Version 1.5 – Apple Watch fully integrated ⌚
 7. Laufen starten, auf der Uhr pausieren → Strecke pausiert auch am iPhone
 8. iPhone-App einmal öffnen, dann auf der Uhr „Ernährung“ → „Reis gekocht“ sagen → Frage nach Gramm → „300 Gramm“
 9. „Korrektur Reis 250 Gramm“ und „Lösche Reis“ sagen; Eintrag antippen und mit der Krone ändern
-10. Lautlos an und aus: Frage steht immer da, vorgelesen wird nur mit Ton
+10. „Fragen vorlesen“ an und aus: Frage steht immer da, vorgelesen wird nur, wenn es an ist
 11. „Hey Siri, Ernährung in Muskel Coach“ → ganzes Gespräch mit Siri
 12. Einträge erscheinen im Tagebuch am iPhone (auch wenn es vorher nicht dabei war)
 13. Spind-Modus: iPhone-App einmal öffnen, dann iPhone weglegen (Flugmodus). Uhr: „Training starten“ → Sätze abhaken, Gewicht mit der Krone ändern, andere Übung wählen, „Letzten Satz zurück“, pausieren, beenden
@@ -41,5 +41,6 @@ Version 1.5 – Apple Watch fully integrated ⌚
 18. Wie 17, aber iPhone während des Trainings wieder einschalten und App öffnen: beide zeigen denselben Satz
 19. Auf dem iPhone: „Hey Siri, Ernährung in Dr. Muskel Coach“ → Gespräch mit Siri, danach App öffnen: Eintrag steht einmal in der Ernährung
 20. Uhr-Ernährung öffnen: Uhr fragt laut „Was hast du gegessen?“, auch im Lautlos-Modus; nach „Hähnchenbrust“ fragt sie laut nach der Menge
+21. Diktat am iPhone ausschalten, Uhr-Ernährung öffnen: „Ohne Sprechen auswählen“ → Reis antippen → Menge antippen → „Gespeichert“; vorher steht „Noch nicht gespeichert“ da
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).

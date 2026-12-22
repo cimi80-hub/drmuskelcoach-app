@@ -34,6 +34,9 @@ struct FoodView: View {
         }
         if let r = store.reply {
             Text(r.text).font(r.question ? .headline : .footnote).foregroundColor(r.question ? lime : .white).multilineTextAlignment(.center)
+            if r.question {
+                Text(store.tx("Noch nicht gespeichert", "Not saved yet")).font(.caption2).foregroundColor(.orange)
+            }
         } else {
             Text(store.tx("Was hast du gegessen? Zum Beispiel: Reis gekocht 300 Gramm und Hähnchenbrust 150 Gramm",
                           "What did you eat? For example: cooked rice 300 grams and chicken breast 150 grams")).font(.footnote).multilineTextAlignment(.center)
@@ -45,6 +48,12 @@ struct FoodView: View {
             .onSubmit { submit() }
         Text(store.tx("Nach dem Sprechen oben rechts „Fertig“ tippen", "Tap “Done” at the top right after speaking"))
             .font(.caption2).foregroundColor(.gray).multilineTextAlignment(.center)
+        // Ohne Diktat: watchOS meldet der App nicht, wenn es ausfällt, deshalb steht die Auswahl immer da
+        if !store.question, let d = store.dialog {
+            NavigationLink(store.tx("Ohne Sprechen auswählen", "Choose without speaking")) {
+                List(d.suggestions(), id: \.id) { f in AlternativeRow(food: f, selected: false) { store.begin(f) } }
+            }.font(.footnote)
+        }
         // Falls watchOS die Eingabe nicht selbst abschickt
         if !text.isEmpty {
             Button { submit() } label: { Label(store.tx("Eintragen", "Add"), systemImage: "checkmark") }.tint(lime)

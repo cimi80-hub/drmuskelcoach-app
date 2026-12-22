@@ -63,5 +63,20 @@ talk("Protein Shake", ["Protein Shake", "30"]) { d, r in r[0].text.contains("Pul
 talk("Hänchen falsch geschrieben", ["Hänchen Brust 150 Gramm"]) { d, _ in has(d.entries[0], "haehnchen brust", 150) }
 talk("Leer", [""]) { d, r in !r[0].question && d.entries.isEmpty }
 
+do {
+    let d = dialog(), list = d.suggestions()
+    ok("Auswahl ohne Diktat", list.count == 12 && Set(list.map { $0.id }).count == 12 && FoodEngine.norm(list[0].name).contains("reis gekocht"), list.map { $0.name }.joined(separator: " | "))
+    if args.contains("-v") { print("        " + list.map { d.title($0) }.joined(separator: " | ")) }
+    let r = d.begin(list[0])
+    ok("Antippen fragt nach der Menge und speichert noch nichts", r.question && r.text.contains("Wie viel Gramm") && d.entries.isEmpty, r.text)
+    let s = d.handle("300 g")
+    ok("Angetippt und Menge genannt", !s.question && s.text.hasPrefix("Gespeichert") && d.entries.count == 1 && has(d.entries[0], "reis gekocht", 300) && d.entries[0].meal == "mittag", s.text)
+    let b = d.suggestions().first { FoodEngine.norm($0.name).contains("banane") }!
+    _ = d.begin(b); _ = d.handle("120 g"); _ = d.begin(b); _ = d.handle("120 g")
+    ok("Häufige zuerst", d.suggestions().first?.id == b.id && d.suggestions().count == 12)
+    _ = d.begin(list[0]); d.cancel()
+    ok("Antippen und abbrechen speichert nichts", d.entries.count == 3)
+}
+
 let t1 = Date(); _ = engine.search("gebratene Zucchinischeiben mit Knoblauch"); print("Suche: \(Int(Date().timeIntervalSince(t1) * 1000)) ms")
 print(bad == 0 ? "ALLES OK" : "\(bad) FEHLER"); exit(bad == 0 ? 0 : 1)

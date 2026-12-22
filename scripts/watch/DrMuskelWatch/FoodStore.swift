@@ -84,6 +84,13 @@ final class FoodStore: NSObject, ObservableObject {
         respond(d.handle(text))
     }
     func choose(_ f: Food) { if let d = dialog { respond(d.choose(f)) } }
+    /// Lebensmittel ohne Diktat antippen
+    func begin(_ f: Food) {
+        guard allowed == true, let d = dialog else { return }
+        d.english = english
+        heard = ""
+        respond(d.begin(f))
+    }
     func stop() { voice.stop(); dialog?.cancel(); reply = nil; heard = "" }
 
     private func respond(_ r: DialogReply) {
