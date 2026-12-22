@@ -6,8 +6,9 @@
   <key>CFBundleDisplayName</key><string>Muskel Coach</string>
   <key>INAlternativeAppNames</key>
   <array>
-    <dict><key>INAlternativeAppName</key><string>Dr. Muskel Coach</string><key>INAlternativeAppNamePronunciationHint</key><string>Doktor Muskel Kohtsch</string></dict>
-    <dict><key>INAlternativeAppName</key><string>Doktor Muskel Coach</string></dict>
+    <dict><key>INAlternativeAppName</key><string>Dr. Muskel Coach</string></dict>
+    <dict><key>INAlternativeAppName</key><string>Muskelcoach</string></dict>
+    <dict><key>INAlternativeAppName</key><string>Dr. Muskelcoach</string></dict>
   </array>
   <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
   <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>

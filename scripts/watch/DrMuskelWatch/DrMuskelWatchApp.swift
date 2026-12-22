@@ -477,6 +477,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
 final class WatchDelegate: NSObject, WKApplicationDelegate {
     func applicationDidFinishLaunching() {
         WorkoutManager.shared.requestAuth()
+        FoodShortcuts.updateAppShortcutParameters()   // Siri-Sätze anmelden
         Task { @MainActor in PhoneLink.shared.connect() }
     }
     func handleActiveWorkoutRecovery() { WorkoutManager.shared.recover() }

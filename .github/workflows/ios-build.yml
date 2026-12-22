@@ -60,6 +60,8 @@ jobs:
           test -s "$W/de.lproj/AppShortcuts.strings" && test -s "$W/en.lproj/AppShortcuts.strings"
           grep -q LogFoodIntent "$W/Metadata.appintents/extract.actionsdata"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("Siri-Sätze:", json.dumps(d.get("autoShortcuts"), ensure_ascii=False)[:1500]); assert d.get("autoShortcuts")' "$W/Metadata.appintents/extract.actionsdata"
+          echo "== Siri-Sprachdaten"; find "$APP" -path "*Metadata.appintents*" -type f | sed "s|$APP/||"
+          grep -E "nltrainingprocessor.*(error|warning|Skipping|AppShortcuts)" "$RUNNER_TEMP/build.log" | cut -c1-250 | sort -u || true
           echo "== Siri auf dem iPhone"
           test -s "$APP/foods.json" && test -s "$APP/de.lproj/AppShortcuts.strings" && test -s "$APP/de.lproj/InfoPlist.strings"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=json.dumps(d.get("autoShortcuts"), ensure_ascii=False); print("Siri-Sätze iPhone:", s[:300]); assert "LogFoodIntent" in s' "$APP/Metadata.appintents/extract.actionsdata"
