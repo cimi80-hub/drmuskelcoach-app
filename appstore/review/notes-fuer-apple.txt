@@ -26,7 +26,8 @@ Used only in Home > "Running & route" (full version) after tapping Start. Backgr
 REMINDERS
 Local notifications only: Profile > Settings > Workout reminder, and Home > Supplements (full version). Users enter their own supplements and amounts; the app gives no dosing advice.
 
-AI
+AI (ages 18 and over)
+The app asks for permission before the first request to the AI; it can be withdrawn in Profile > Settings > AI features. Under 18, AI features are off, so please enter an age of 18 or over in the profile setup to test them.
 Coach questions (with basic profile values such as sex, age, height, weight and goal, or today's nutrition totals) and photos taken for the AI meal scan are sent via our server to Google Gemini. Answers are marked as AI; the coach does not give medication dosing.
 
 OTHER
