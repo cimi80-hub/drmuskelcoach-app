@@ -3,7 +3,8 @@
 ## Neuerungen (Deutsch)
 Version 1.5 – Apple Watch komplett eingebunden ⌚
 • Lass dein Handy im Spind: Training an der Uhr starten, Gewicht und Wiederholungen eingeben und beenden – danach steht alles im iPhone
-• Ernährung per Sprache: Essen ansagen, die Uhr fragt nach der Menge und trägt es ein – auch mit Siri
+• Essen an der Uhr eintragen: Lebensmittel antippen, Menge mit der Krone einstellen, speichern
+• Oder sprechen: Die Uhr fragt, hört zu und trägt es ein – dein iPhone muss dafür in der Nähe sein
 • Satzpause auf der Uhr um 15 Sekunden verlängern oder überspringen
 • Training auf der Uhr pausieren und fortsetzen
 • Pulszonen in Farbe
@@ -13,7 +14,8 @@ Version 1.5 – Apple Watch komplett eingebunden ⌚
 ## What's New (English)
 Version 1.5 – Apple Watch fully integrated ⌚
 • Leave your phone in the locker: start, enter weight and reps and finish on your Watch – everything syncs to your iPhone afterwards
-• Log food by voice: say what you ate, the Watch asks for the amount and saves it – with Siri too
+• Log food on your Watch: tap a food, set the amount with the Digital Crown, save
+• Or just speak: the Watch asks, listens and logs it – keep your iPhone nearby for this
 • Extend your rest by 15 seconds or skip it on the Watch
 • Pause and resume your workout from the Watch
 • Heart rate zones in colour

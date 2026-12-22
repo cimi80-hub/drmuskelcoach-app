@@ -36,6 +36,11 @@ jobs:
             --skip_binary_upload true --overwrite_screenshots true \
             --submit_for_review false --automatic_release false \
             --run_precheck_before_submit false --force true ${{ inputs.version && format('--app_version {0}', inputs.version) || '' }}
+      - name: Bei Apple nachlesen, was angekommen ist (ändert nichts)
+        if: inputs.version != ''
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography requests
+          "$RUNNER_TEMP/venv/bin/python" scripts/store_pruefen.py "${{ inputs.version }}"
       - name: Aufräumen
         if: always()
         run: rm -f "$RUNNER_TEMP/asc.json"

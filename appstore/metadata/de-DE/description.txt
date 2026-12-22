@@ -22,7 +22,7 @@ APPLE WATCH & APPLE HEALTH
 • Oder am iPhone starten – die Uhr startet automatisch mit
 • Puls live im Sekundentakt am Handgelenk und auf dem iPhone
 • Gewicht und Wiederholungen an der Uhr eingeben, Satz abhaken
-• Essen ansagen: Die Uhr fragt nach der Menge und trägt es ein
+• Essen an der Uhr antippen oder ansagen, Menge wählen, fertig
 • Pausen-Timer mit Vibration, wenn es weitergeht
 • Laufen und Radfahren mit Strecke, Tempo und Puls auf der Uhr
 • Trainings landen in Apple Health und füllen deine Aktivitätsringe
