@@ -29,5 +29,6 @@ app.resources_build_phase.add_file_reference(group.new_reference('foods.json'))
   end
   app.resources_build_phase.add_file_reference(vg)
 end
+app.build_configurations.each { |c| c.build_settings['APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING'] = 'YES' }
 proj.save
 puts 'Siri-Befehl eingebunden'
