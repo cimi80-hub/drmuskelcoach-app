@@ -477,6 +477,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
 final class WatchDelegate: NSObject, WKApplicationDelegate {
     func applicationDidFinishLaunching() {
         WorkoutManager.shared.requestAuth()
+        FoodShortcuts.updateAppShortcutParameters()   // Siri-Sätze anmelden
         Task { @MainActor in PhoneLink.shared.connect() }
     }
     func handleActiveWorkoutRecovery() { WorkoutManager.shared.recover() }
@@ -554,7 +555,7 @@ struct StartView: View {
                 }
             }
         }
-        .sheet(isPresented: $food) { FoodView() }
+        .sheet(isPresented: $food, onDismiss: { FoodStore.shared.stop() }) { FoodView() }
         .sheet(isPresented: $days) {
             List(wm.plan?.days ?? [], id: \.i) { d in
                 Button { days = false; wm.startLocal(d) } label: {

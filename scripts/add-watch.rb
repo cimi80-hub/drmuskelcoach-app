@@ -43,6 +43,7 @@ w.build_configurations.each do |c|
   b['SWIFT_VERSION'] = '5.0'
   b['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'
   b['SKIP_INSTALL'] = 'YES'
+  b['APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING'] = 'YES'   # Siri versteht auch ähnliche Sätze
   b['ENABLE_PREVIEWS'] = 'NO'
   b['LD_RUNPATH_SEARCH_PATHS'] = ['$(inherited)', '@executable_path/Frameworks']
   b['MARKETING_VERSION'] = '1.0'

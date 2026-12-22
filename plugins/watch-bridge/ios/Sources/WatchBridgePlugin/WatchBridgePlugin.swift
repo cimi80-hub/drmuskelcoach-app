@@ -28,6 +28,10 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     fileprivate var running = false
 
     override public func load() {
+        // Siri hat auf dem iPhone Essen eingetragen
+        NotificationCenter.default.addObserver(forName: Notification.Name("SiriFoodAdded"), object: nil, queue: .main) { [weak self] _ in
+            self?.notifyListeners("watchFood", data: [:])
+        }
         if WCSession.isSupported() {
             WCSession.default.delegate = self
             WCSession.default.activate()
@@ -109,6 +113,9 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     @objc func foodConfig(_ call: CAPPluginCall) {
         var c: [String: Any] = ["foodAllowed": call.getBool("allowed") ?? false, "lang": call.getString("lang") ?? "de", "plan": call.getString("plan") ?? ""]
         if let m = call.getDouble("mx") { c["mx"] = m }
+        // Für Siri auf dem iPhone (scripts/siri/SiriFood.swift)
+        UserDefaults.standard.set(c["foodAllowed"], forKey: "siriFoodAllowed")
+        UserDefaults.standard.set(c["lang"], forKey: "siriLang")
         DispatchQueue.main.async { self.foodContext = c; self.pushFoodContext(); call.resolve() }
     }
     private func pushFoodContext() {
