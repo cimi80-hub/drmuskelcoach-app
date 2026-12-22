@@ -14,7 +14,10 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "send", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "send", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "foodConfig", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "foodInbox", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "foodAck", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var mirror: AnyObject?      // MirrorHandler (iOS 17+)
@@ -86,8 +89,46 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         call.resolve(o)
     }
 
-    // WCSessionDelegate (nur für „gekoppelt / installiert“)
-    public func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    // MARK: Ernährung von der Uhr
+    // Einträge bleiben im Posteingang, bis die Web-App sie gespeichert und bestätigt hat.
+    private static let inboxKey = "watchFoodInbox"
+    private let inboxQueue = DispatchQueue(label: "watch.food.inbox")
+    private var foodContext: [String: Any]?
+
+    /// Sagt der Uhr, ob Ernährung freigeschaltet ist, und die Sprache
+    @objc func foodConfig(_ call: CAPPluginCall) {
+        let c: [String: Any] = ["foodAllowed": call.getBool("allowed") ?? false, "lang": call.getString("lang") ?? "de"]
+        DispatchQueue.main.async { self.foodContext = c; self.pushFoodContext(); call.resolve() }
+    }
+    private func pushFoodContext() {
+        guard let c = foodContext, WCSession.isSupported(), WCSession.default.activationState == .activated,
+              WCSession.default.isWatchAppInstalled else { return }
+        try? WCSession.default.updateApplicationContext(c)
+    }
+    @objc func foodInbox(_ call: CAPPluginCall) {
+        inboxQueue.async { call.resolve(["entries": UserDefaults.standard.stringArray(forKey: Self.inboxKey) ?? []]) }
+    }
+    @objc func foodAck(_ call: CAPPluginCall) {
+        let done = Set((call.getArray("entries") ?? []).compactMap { $0 as? String })
+        inboxQueue.async {
+            let rest = (UserDefaults.standard.stringArray(forKey: Self.inboxKey) ?? []).filter { !done.contains($0) }
+            UserDefaults.standard.set(rest, forKey: Self.inboxKey)
+            call.resolve()
+        }
+    }
+    public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        guard let s = userInfo["food"] as? String else { return }
+        inboxQueue.async {
+            UserDefaults.standard.set((UserDefaults.standard.stringArray(forKey: Self.inboxKey) ?? []) + [s], forKey: Self.inboxKey)
+            DispatchQueue.main.async { self.notifyListeners("watchFood", data: [:]) }
+        }
+    }
+    public func sessionWatchStateDidChange(_ session: WCSession) { DispatchQueue.main.async { self.pushFoodContext() } }
+
+    // WCSessionDelegate
+    public func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        DispatchQueue.main.async { self.pushFoodContext() }
+    }
     public func sessionDidBecomeInactive(_ session: WCSession) {}
     public func sessionDidDeactivate(_ session: WCSession) { WCSession.default.activate() }
 }

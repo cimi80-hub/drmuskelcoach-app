@@ -1,0 +1,5 @@
+"Ernährung in ${applicationName}" = "Nutrition in ${applicationName}";
+"Ernährung ${applicationName}" = "Nutrition ${applicationName}";
+"${applicationName} Ernährung" = "${applicationName} nutrition";
+"Essen eintragen in ${applicationName}" = "Log food in ${applicationName}";
+"Mahlzeit eintragen in ${applicationName}" = "Log a meal in ${applicationName}";

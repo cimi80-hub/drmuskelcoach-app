@@ -58,6 +58,12 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
 
     func tx(_ de: String, _ en: String) -> String { english ? en : de }
 
+    func setLanguage(_ l: String) {
+        guard (l == "en") != english else { return }
+        english = l == "en"
+        UserDefaults.standard.set(l, forKey: "lang")
+    }
+
     /// Pulszone 1–5 (Anteil am geschätzten Maximalpuls 220 − Alter); nil, wenn Alter oder Puls fehlt
     var zone: Int? {
         guard maxHr > 0, hr > 0 else { return nil }
@@ -193,10 +199,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     }
 
     private func apply(_ o: [String: Any]) {
-        if let l = o["l"] as? String, (l == "en") != english {
-            english = l == "en"
-            UserDefaults.standard.set(l, forKey: "lang")
-        }
+        if let l = o["l"] as? String { setLanguage(l) }
         if let m = o["mx"] as? Double, m != maxHr {
             maxHr = m
             UserDefaults.standard.set(m, forKey: "maxHr")
@@ -296,7 +299,10 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
 }
 
 final class WatchDelegate: NSObject, WKApplicationDelegate {
-    func applicationDidFinishLaunching() { WorkoutManager.shared.requestAuth() }
+    func applicationDidFinishLaunching() {
+        WorkoutManager.shared.requestAuth()
+        Task { @MainActor in FoodStore.shared.connect() }
+    }
     func handle(_ workoutConfiguration: HKWorkoutConfiguration) { WorkoutManager.shared.begin(workoutConfiguration) }
 }
 
@@ -341,6 +347,7 @@ struct ContentView: View {
 
 struct StartView: View {
     @EnvironmentObject var wm: WorkoutManager
+    @State private var food = false
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
@@ -354,8 +361,10 @@ struct StartView: View {
                     c.locationType = .indoor
                     wm.begin(c)
                 }.tint(lime)
+                Button { food = true } label: { Label(wm.tx("Ernährung", "Nutrition"), systemImage: "fork.knife") }
             }
         }
+        .sheet(isPresented: $food) { FoodView() }
     }
 }
 
