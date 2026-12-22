@@ -3,3 +3,7 @@
 "${applicationName} Ernährung" = "${applicationName} nutrition";
 "Essen eintragen in ${applicationName}" = "Log food in ${applicationName}";
 "Mahlzeit eintragen in ${applicationName}" = "Log a meal in ${applicationName}";
+"Ernährung mit ${applicationName}" = "Nutrition with ${applicationName}";
+"Essen in ${applicationName}" = "Food in ${applicationName}";
+"Essen mit ${applicationName}" = "Food with ${applicationName}";
+"${applicationName} Essen" = "${applicationName} food";

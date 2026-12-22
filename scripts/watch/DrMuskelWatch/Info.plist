@@ -6,7 +6,7 @@
   <key>CFBundleDisplayName</key><string>Muskel Coach</string>
   <key>INAlternativeAppNames</key>
   <array>
-    <dict><key>INAlternativeAppName</key><string>Dr. Muskel Coach</string></dict>
+    <dict><key>INAlternativeAppName</key><string>Muskel Coach</string></dict>
     <dict><key>INAlternativeAppName</key><string>Muskelcoach</string></dict>
     <dict><key>INAlternativeAppName</key><string>Dr. Muskelcoach</string></dict>
   </array>
