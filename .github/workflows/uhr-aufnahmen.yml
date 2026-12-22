@@ -1,0 +1,37 @@
+name: Uhr-Ansichten aufnehmen
+
+# Nimmt die Ansichten der Watch-App im Simulator auf und legt sie im selben Branch unter appstore/uhr-aufnahmen/ ab.
+# Grundlage für App-Store-Bilder und Clips. Lädt nichts bei Apple hoch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'tools/uhr-aufnahmen/**'
+      - '.github/workflows/uhr-aufnahmen.yml'
+permissions:
+  contents: write
+concurrency:
+  group: uhr-aufnahmen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  aufnehmen:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aufnehmen
+        run: |
+          rm -rf appstore/uhr-aufnahmen
+          tools/uhr-aufnahmen/aufnehmen.sh "$PWD/appstore/uhr-aufnahmen" 2>&1 | tee "$RUNNER_TEMP/log.txt"
+      - name: Uhrzeit zurückstellen
+        if: always()
+        run: sudo sntp -sS time.apple.com || true
+      - name: Fehler anzeigen
+        if: failure()
+        run: grep -E 'error|Error|Keine' "$RUNNER_TEMP/log.txt" | head -8 | while read -r l; do echo "::error::$l"; done
+      - name: Im Branch ablegen
+        run: |
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add appstore/uhr-aufnahmen
+          git diff --cached --quiet || { git commit -m 'Uhr-Ansichten aus dem Simulator'; git pull --rebase origin "$GITHUB_REF_NAME"; git push origin "HEAD:$GITHUB_REF_NAME"; }

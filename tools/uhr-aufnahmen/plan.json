@@ -1,0 +1,1212 @@
+{
+ "de": {
+  "type": "strength",
+  "next": 1,
+  "days": [
+   {
+    "i": 0,
+    "name": "Tag 1 – Rücken, Schultern, Bizeps",
+    "t": "Tag 1 – Rücken, Schultern, Bizeps",
+    "items": [
+     {
+      "id": "laufband",
+      "t": "Laufband – zügiges Gehen",
+      "target": "5–7 Min · 4 km/h",
+      "rest": 60,
+      "hold": false,
+      "walk": true,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 4,
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "id": "klimmzuege",
+      "t": "Klimmzüge",
+      "target": "10 / 7 / 5",
+      "rest": 120,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 62.5,
+        "reps": 10
+       },
+       {
+        "kg": 62.5,
+        "reps": 7
+       },
+       {
+        "kg": 62.5,
+        "reps": 5
+       }
+      ]
+     },
+     {
+      "id": "latzug",
+      "t": "Latzug",
+      "target": "10–12",
+      "rest": 90,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 72.5,
+        "reps": 10
+       },
+       {
+        "kg": 72.5,
+        "reps": 10
+       },
+       {
+        "kg": 72.5,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "kabelrudern-sitzend",
+      "t": "Rudern am Kabel (sitzend)",
+      "target": "10–12",
+      "rest": 90,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "schulterpresse-maschine",
+      "t": "Schulterpresse (Maschine)",
+      "target": "8–12",
+      "rest": 90,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 8
+       },
+       {
+        "kg": 0,
+        "reps": 8
+       },
+       {
+        "kg": 0,
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "id": "seitheben",
+      "t": "Seitheben (Kurzhantel)",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 12
+       },
+       {
+        "kg": 0,
+        "reps": 12
+       },
+       {
+        "kg": 0,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "face-pulls",
+      "t": "Face Pulls (Kabel)",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 12
+       },
+       {
+        "kg": 0,
+        "reps": 12
+       },
+       {
+        "kg": 0,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "kh-curls",
+      "t": "Kurzhantel-Curls",
+      "target": "10–12",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "hammer-curls",
+      "t": "Hammer-Curls",
+      "target": "10–12",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "i": 1,
+    "name": "Tag 2 – Brust, Trizeps, Nacken, Bauch",
+    "t": "Tag 2 – Brust, Trizeps, Nacken, Bauch",
+    "items": [
+     {
+      "id": "laufband",
+      "t": "Laufband – zügiges Gehen",
+      "target": "5–7 Min · 4 km/h",
+      "rest": 60,
+      "hold": false,
+      "walk": true,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 4,
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "id": "bankdruecken",
+      "t": "Bankdrücken (Langhantel)",
+      "target": "6–10",
+      "rest": 120,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 60,
+        "reps": 10
+       },
+       {
+        "kg": 62.5,
+        "reps": 8
+       },
+       {
+        "kg": 65,
+        "reps": 8
+       },
+       {
+        "kg": 65,
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "id": "schraegbank-kh",
+      "t": "Schrägbankdrücken (Kurzhantel)",
+      "target": "8–12",
+      "rest": 90,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 26,
+        "reps": 10
+       },
+       {
+        "kg": 26,
+        "reps": 10
+       },
+       {
+        "kg": 26,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "butterfly-kabel",
+      "t": "Kabel-Crossover / Butterfly",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 15,
+        "reps": 12
+       },
+       {
+        "kg": 15,
+        "reps": 12
+       },
+       {
+        "kg": 15,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "trizepsdruecken-kabel",
+      "t": "Trizepsdrücken am Kabel",
+      "target": "10–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 25,
+        "reps": 12
+       },
+       {
+        "kg": 25,
+        "reps": 12
+       },
+       {
+        "kg": 25,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "ueberkopf-trizeps",
+      "t": "Trizepsstrecken über Kopf",
+      "target": "10–12",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 20,
+        "reps": 12
+       },
+       {
+        "kg": 20,
+        "reps": 12
+       },
+       {
+        "kg": 20,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "shrugs",
+      "t": "Shrugs (Schulterheben)",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 30,
+        "reps": 12
+       },
+       {
+        "kg": 30,
+        "reps": 12
+       },
+       {
+        "kg": 30,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "crunches",
+      "t": "Crunches",
+      "target": "15–20",
+      "rest": 45,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 15
+       },
+       {
+        "kg": 0,
+        "reps": 15
+       },
+       {
+        "kg": 0,
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "id": "unterarmstuetz",
+      "t": "Unterarmstütz (Plank)",
+      "target": "30–60 s",
+      "rest": 45,
+      "hold": true,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 30
+       },
+       {
+        "kg": 0,
+        "reps": 30
+       },
+       {
+        "kg": 0,
+        "reps": 30
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "i": 2,
+    "name": "Tag 3 – Beine & Bauch",
+    "t": "Tag 3 – Beine & Bauch",
+    "items": [
+     {
+      "id": "laufband",
+      "t": "Laufband – zügiges Gehen",
+      "target": "5–7 Min · 4 km/h",
+      "rest": 60,
+      "hold": false,
+      "walk": true,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 4,
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "id": "beinpresse",
+      "t": "Beinpresse",
+      "target": "10–12",
+      "rest": 120,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 97.5,
+        "reps": 10
+       },
+       {
+        "kg": 97.5,
+        "reps": 10
+       },
+       {
+        "kg": 97.5,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "beinstrecker",
+      "t": "Beinstrecker (Maschine)",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 107.5,
+        "reps": 12
+       },
+       {
+        "kg": 107.5,
+        "reps": 12
+       },
+       {
+        "kg": 107.5,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "beinbeuger",
+      "t": "Beinbeuger sitzend (Maschine)",
+      "target": "10–12",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "ausfallschritte",
+      "t": "Ausfallschritte",
+      "target": "10 pro Bein",
+      "rest": 120,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "wadenheben",
+      "t": "Wadenheben stehend",
+      "target": "15–20",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 15
+       },
+       {
+        "kg": 0,
+        "reps": 15
+       },
+       {
+        "kg": 0,
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "id": "beinheben-haengend",
+      "t": "Hängendes Knie-/Beinheben",
+      "target": "8–15",
+      "rest": 45,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 8
+       },
+       {
+        "kg": 0,
+        "reps": 8
+       },
+       {
+        "kg": 0,
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "id": "mountain-climbers",
+      "t": "Mountain Climbers",
+      "target": "30 s",
+      "rest": 30,
+      "hold": true,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 30
+       },
+       {
+        "kg": 0,
+        "reps": 30
+       },
+       {
+        "kg": 0,
+        "reps": 30
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "en": {
+  "type": "strength",
+  "next": 1,
+  "days": [
+   {
+    "i": 0,
+    "name": "Tag 1 – Rücken, Schultern, Bizeps",
+    "t": "Day 1 – Back, shoulders, biceps",
+    "items": [
+     {
+      "id": "laufband",
+      "t": "Treadmill – brisk walk",
+      "target": "5–7 Min · 4 km/h",
+      "rest": 60,
+      "hold": false,
+      "walk": true,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 4,
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "id": "klimmzuege",
+      "t": "Pull-ups",
+      "target": "10 / 7 / 5",
+      "rest": 120,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 62.5,
+        "reps": 10
+       },
+       {
+        "kg": 62.5,
+        "reps": 7
+       },
+       {
+        "kg": 62.5,
+        "reps": 5
+       }
+      ]
+     },
+     {
+      "id": "latzug",
+      "t": "Lat pulldown",
+      "target": "10–12",
+      "rest": 90,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 72.5,
+        "reps": 10
+       },
+       {
+        "kg": 72.5,
+        "reps": 10
+       },
+       {
+        "kg": 72.5,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "kabelrudern-sitzend",
+      "t": "Seated cable row",
+      "target": "10–12",
+      "rest": 90,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "schulterpresse-maschine",
+      "t": "Shoulder press (machine)",
+      "target": "8–12",
+      "rest": 90,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 8
+       },
+       {
+        "kg": 0,
+        "reps": 8
+       },
+       {
+        "kg": 0,
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "id": "seitheben",
+      "t": "Lateral raise (dumbbell)",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 12
+       },
+       {
+        "kg": 0,
+        "reps": 12
+       },
+       {
+        "kg": 0,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "face-pulls",
+      "t": "Face pulls (cable)",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 12
+       },
+       {
+        "kg": 0,
+        "reps": 12
+       },
+       {
+        "kg": 0,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "kh-curls",
+      "t": "Dumbbell curls",
+      "target": "10–12",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "hammer-curls",
+      "t": "Hammer curls",
+      "target": "10–12",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "i": 1,
+    "name": "Tag 2 – Brust, Trizeps, Nacken, Bauch",
+    "t": "Day 2 – Chest, triceps, neck, abs",
+    "items": [
+     {
+      "id": "laufband",
+      "t": "Treadmill – brisk walk",
+      "target": "5–7 Min · 4 km/h",
+      "rest": 60,
+      "hold": false,
+      "walk": true,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 4,
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "id": "bankdruecken",
+      "t": "Bench press (barbell)",
+      "target": "6–10",
+      "rest": 120,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 60,
+        "reps": 10
+       },
+       {
+        "kg": 62.5,
+        "reps": 8
+       },
+       {
+        "kg": 65,
+        "reps": 8
+       },
+       {
+        "kg": 65,
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "id": "schraegbank-kh",
+      "t": "Incline press (dumbbell)",
+      "target": "8–12",
+      "rest": 90,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 26,
+        "reps": 10
+       },
+       {
+        "kg": 26,
+        "reps": 10
+       },
+       {
+        "kg": 26,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "butterfly-kabel",
+      "t": "Cable crossover / pec deck",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 15,
+        "reps": 12
+       },
+       {
+        "kg": 15,
+        "reps": 12
+       },
+       {
+        "kg": 15,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "trizepsdruecken-kabel",
+      "t": "Cable triceps pushdown",
+      "target": "10–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 25,
+        "reps": 12
+       },
+       {
+        "kg": 25,
+        "reps": 12
+       },
+       {
+        "kg": 25,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "ueberkopf-trizeps",
+      "t": "Overhead triceps extension",
+      "target": "10–12",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 20,
+        "reps": 12
+       },
+       {
+        "kg": 20,
+        "reps": 12
+       },
+       {
+        "kg": 20,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "shrugs",
+      "t": "Shrugs",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 30,
+        "reps": 12
+       },
+       {
+        "kg": 30,
+        "reps": 12
+       },
+       {
+        "kg": 30,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "crunches",
+      "t": "Crunches",
+      "target": "15–20",
+      "rest": 45,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 15
+       },
+       {
+        "kg": 0,
+        "reps": 15
+       },
+       {
+        "kg": 0,
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "id": "unterarmstuetz",
+      "t": "Forearm plank",
+      "target": "30–60 s",
+      "rest": 45,
+      "hold": true,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 30
+       },
+       {
+        "kg": 0,
+        "reps": 30
+       },
+       {
+        "kg": 0,
+        "reps": 30
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "i": 2,
+    "name": "Tag 3 – Beine & Bauch",
+    "t": "Day 3 – Legs & abs",
+    "items": [
+     {
+      "id": "laufband",
+      "t": "Treadmill – brisk walk",
+      "target": "5–7 Min · 4 km/h",
+      "rest": 60,
+      "hold": false,
+      "walk": true,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 4,
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "id": "beinpresse",
+      "t": "Leg press",
+      "target": "10–12",
+      "rest": 120,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 97.5,
+        "reps": 10
+       },
+       {
+        "kg": 97.5,
+        "reps": 10
+       },
+       {
+        "kg": 97.5,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "beinstrecker",
+      "t": "Leg extension (machine)",
+      "target": "12–15",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 107.5,
+        "reps": 12
+       },
+       {
+        "kg": 107.5,
+        "reps": 12
+       },
+       {
+        "kg": 107.5,
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "id": "beinbeuger",
+      "t": "Seated leg curl (machine)",
+      "target": "10–12",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "ausfallschritte",
+      "t": "Lunges",
+      "target": "10 pro Bein",
+      "rest": 120,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       },
+       {
+        "kg": 0,
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "id": "wadenheben",
+      "t": "Standing calf raise",
+      "target": "15–20",
+      "rest": 60,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 15
+       },
+       {
+        "kg": 0,
+        "reps": 15
+       },
+       {
+        "kg": 0,
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "id": "beinheben-haengend",
+      "t": "Hanging knee/leg raise",
+      "target": "8–15",
+      "rest": 45,
+      "hold": false,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 8
+       },
+       {
+        "kg": 0,
+        "reps": 8
+       },
+       {
+        "kg": 0,
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "id": "mountain-climbers",
+      "t": "Mountain climbers",
+      "target": "30 s",
+      "rest": 30,
+      "hold": true,
+      "walk": false,
+      "ss": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 30
+       },
+       {
+        "kg": 0,
+        "reps": 30
+       },
+       {
+        "kg": 0,
+        "reps": 30
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
