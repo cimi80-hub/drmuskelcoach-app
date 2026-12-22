@@ -38,6 +38,8 @@ struct FoodItem {
     var food: Food?
     var alternatives: [Food] = []
     var amount: Amount?
+    /// Lebensmittel oder Menge fehlt noch
+    var open: Bool { (!water && food == nil) || (amount?.grams ?? 0) <= 0 }
 }
 
 struct ParsedMeal { var meal: String; var items: [FoodItem]; var yesterday: Bool }
@@ -65,6 +67,8 @@ final class FoodEngine {
     private let waterRx = Rx("^(wasser|leitungswasser|trinkwasser|water)$")
     /// Wie oft ein Lebensmittel eingetragen wurde – häufige Treffer rücken nach vorn
     var usage: [String: Int] = [:]
+    /// Zuletzt eingetragene Menge je Lebensmittel
+    var last: [String: Double] = [:]
 
     init(data: Data) throws {
         guard let o = try JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -99,6 +103,11 @@ final class FoodEngine {
     }
 
     func food(_ id: String) -> Food? { byId[id].map { foods[$0] } }
+    /// Gängige Lebensmittel für die Auswahl. Einmal suchen, am besten gleich nach dem Laden im Hintergrund.
+    private(set) lazy var common: [(label: String, food: Food)] = [
+        "Reis gekocht", "Hähnchenbrust gegrillt", "Skyr", "Haferflocken", "Ei", "Banane", "Nudeln gekocht", "Kartoffeln", "Magerquark", "Vollkornbrot", "Apfel", "Mandeln",
+        "Milch", "Joghurt", "Gouda", "Lachs", "Putenbrust", "Brokkoli", "Tomaten", "Gurke", "Avocado", "Erdnussbutter", "Kaffee",
+    ].compactMap { w in resolve(w).first.map { (w, $0) } }
 
     // MARK: Text
     static func norm(_ s: String) -> String {
@@ -460,10 +469,17 @@ final class FoodDialog {
     private(set) var queue: [FoodItem] = []
     private var saved: [String] = []
     private var meal = "snack", date = "", misses = 0
+    /// true (Uhr-App): erst speichern, wenn alle Mengen da sind. Siri speichert jeden fertigen Posten sofort.
+    var review = false
+    /// Einträge der letzten Speicherung, für „Rückgängig“
+    private(set) var savedIds: [String] = []
+    private var before: (usage: [String: Int], last: [String: Double]) = ([:], [:])
+    /// Posten, nach dem gerade gefragt wird; sind alle vollständig, der erste
+    private var at: Int { queue.firstIndex { $0.open } ?? 0 }
 
     init(engine: FoodEngine) { self.engine = engine }
 
-    var current: FoodItem? { mode == .amount || mode == .unknown ? queue.first : nil }
+    var current: FoodItem? { (mode == .amount || mode == .unknown) && !queue.isEmpty ? queue[at] : nil }
     func tx(_ de: String, _ en: String) -> String { english ? en : de }
     func cancel() { mode = .idle; queue = []; saved = []; misses = 0 }
 
@@ -473,11 +489,13 @@ final class FoodDialog {
     }
 
     func handle(_ text: String) -> DialogReply {
+        savedIds = []
         let n = FoodEngine.norm(text)
         if n.isEmpty { return mode == .idle ? DialogReply(text: tx("Ich habe nichts verstanden.", "I didn't catch that."), question: false) : next() }
+        if review && mode != .idle && n == "fertig" { queue.removeAll { $0.open }; return next() }
         if mode != .idle && Rx(#"^(abbrechen|abbruch|stopp?|cancel|fertig|nichts|ende)$"#).test(n) { queue = []; return next() }
         if mode == .amount || mode == .unknown {
-            if Rx(#"^(ueberspringen|weglassen|skip|loeschen)$"#).test(n) { queue.removeFirst(); misses = 0; return next() }
+            if Rx(#"^(ueberspringen|weglassen|skip|loeschen)$"#).test(n) { queue.remove(at: at); misses = 0; return next() }
             return mode == .amount ? answered(text) : retried(text)
         }
         if mode == .correct { mode = .idle; return correct(text) }
@@ -502,7 +520,9 @@ final class FoodDialog {
 
     /// Fertige Posten speichern, beim ersten unklaren nachfragen
     private func next() -> DialogReply {
-        while let it = queue.first {
+        if saved.isEmpty { before = (engine.usage, engine.last) }
+        while !queue.isEmpty {
+            let it = review ? queue[at] : queue[0]
             if !it.water && it.food == nil {
                 mode = .unknown
                 return DialogReply(text: tx("„\(it.query)“ kenne ich nicht. Sag es bitte anders.", "I don't know “\(it.query)”. Please say it differently."), question: true)
@@ -512,7 +532,7 @@ final class FoodDialog {
                 return DialogReply(text: question(it), question: true)
             }
             let e = add(it, a)
-            saved.append(describe(e))
+            saved.append(describe(e)); savedIds.append(e.id)
             queue.removeFirst()
         }
         let s = saved; cancel()
@@ -543,18 +563,18 @@ final class FoodDialog {
     }
 
     private func answered(_ text: String) -> DialogReply {
-        let before = queue[0].food?.id
-        engine.answer(text, for: &queue[0])
-        if queue[0].amount == nil && queue[0].food?.id == before {
+        let i = at, old = queue[i].food?.id
+        engine.answer(text, for: &queue[i])
+        if queue[i].amount == nil && queue[i].food?.id == old {
             misses += 1
-            if misses >= 3 { queue.removeFirst(); misses = 0 }
+            if misses >= 3 { queue.remove(at: i); misses = 0 }
         } else { misses = 0 }
         return next()
     }
     private func retried(_ text: String) -> DialogReply {
-        let p = parse(text)
-        if p.items.contains(where: { $0.food != nil || $0.water }) { queue.replaceSubrange(0...0, with: p.items); misses = 0 }
-        else { misses += 1; if misses >= 2 { queue.removeFirst(); misses = 0 } }
+        let i = at, p = parse(text)
+        if p.items.contains(where: { $0.food != nil || $0.water }) { queue.replaceSubrange(i...i, with: p.items); misses = 0 }
+        else { misses += 1; if misses >= 2 { queue.remove(at: i); misses = 0 } }
         return next()
     }
 
@@ -564,7 +584,7 @@ final class FoodDialog {
     }
     private func add(_ it: FoodItem, _ a: Amount) -> DiaryEntry {
         var e = DiaryEntry(id: UUID().uuidString)
-        if let f = it.food { fill(&e, f); engine.usage[f.id, default: 0] += 1 }
+        if let f = it.food { fill(&e, f); engine.usage[f.id, default: 0] += 1; engine.last[f.id] = a.grams }
         else { e.water = true; e.unit = "ml"; e.name = "Wasser"; e.en = "Water" }
         e.query = it.query; e.grams = a.grams; e.estimated = a.estimated; e.meal = meal; e.date = date
         e.ts = now().timeIntervalSince1970 * 1000; e.alternatives = it.alternatives.map { $0.id }
@@ -574,29 +594,56 @@ final class FoodDialog {
     func update(_ id: String, _ change: (inout DiaryEntry) -> Void) {
         guard let i = entries.firstIndex(where: { $0.id == id }) else { return }
         var e = entries[i]; change(&e); e.rev += 1
-        if e.deleted { entries.remove(at: i) } else { entries[i] = e }
+        if e.deleted { entries.remove(at: i) } else { entries[i] = e; if !e.water { engine.last[e.fid] = e.grams } }
         onChange(e)
     }
     func setGrams(_ id: String, _ g: Double) { update(id) { $0.grams = g; $0.estimated = false } }
     func setFood(_ id: String, _ fid: String) { if let f = engine.food(fid) { update(id) { self.fill(&$0, f) } } }
     func remove(_ id: String) { update(id) { $0.deleted = true } }
-    func choose(_ f: Food) -> DialogReply { if mode == .amount { queue[0].food = f }; return next() }
+    func choose(_ f: Food) -> DialogReply { if mode == .amount { queue[at].food = f }; return next() }
 
-    // MARK: Auswahl ohne Diktat
-    private static let common = ["Reis gekocht", "Nudeln gekocht", "Kartoffeln", "Hähnchenbrust", "Ei", "Haferflocken", "Skyr", "Magerquark", "Vollkornbrot", "Banane", "Apfel", "Mandeln"]
-    /// Lebensmittel zum Antippen: die am häufigsten eingetragenen zuerst, dann gängige
-    func suggestions(_ limit: Int = 15) -> [Food] {
-        let used = engine.usage.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.compactMap { engine.food($0.key) }
+    // MARK: Antippen statt sprechen
+    /// Lebensmittel zum Antippen: die am häufigsten eingetragenen zuerst (bei Gleichstand das jüngste), dann gängige
+    func suggestions(_ limit: Int = 40) -> [Food] {
+        func recent(_ id: String) -> Int { entries.lastIndex { $0.fid == id } ?? -1 }
+        let used = engine.usage.filter { $0.value > 0 }.map { (id: $0.key, n: $0.value, r: recent($0.key)) }
+            .sorted { $0.n != $1.n ? $0.n > $1.n : $0.r != $1.r ? $0.r > $1.r : $0.id < $1.id }.compactMap { engine.food($0.id) }
         var seen = Set<String>()
-        return Array((used + FoodDialog.common.compactMap { engine.resolve($0).first }).filter { seen.insert($0.id).inserted }.prefix(limit))
+        return Array((used + engine.common.map { $0.food }).filter { seen.insert($0.id).inserted }.prefix(limit))
     }
-    /// Angetipptes Lebensmittel eintragen: fragt wie beim Sprechen nach der Menge
-    func begin(_ f: Food) -> DialogReply {
-        cancel()
+    /// Kurzer Name für Knöpfe und Listen
+    func label(_ id: String, _ fallback: String) -> String {
+        english ? fallback : engine.common.first { $0.food.id == id }?.label ?? fallback
+    }
+    func label(_ f: Food) -> String { label(f.id, title(f)) }
+    /// Menge, die beim Antippen schon dasteht
+    func startGrams(_ f: Food) -> Double { engine.last[f.id] ?? (f.unit == "portion" ? 100 : f.defaultPortion.grams) }
+
+    /// Angetipptes Lebensmittel mit Menge direkt speichern
+    func addPicked(_ f: Food, _ grams: Double) -> DialogReply {
+        cancel(); savedIds = []
         meal = parse("").meal
         date = FoodDialog.dateKey(now())
-        queue = [FoodItem(query: f.name, food: f, alternatives: [f])]
+        queue = [FoodItem(query: f.name, food: f, alternatives: [f], amount: Amount(grams: grams, estimated: false))]
         return next()
+    }
+    /// Posten aus der Liste „Noch nicht gespeichert“ ändern; sind alle vollständig, wird gespeichert
+    func setItem(_ i: Int, food: Food? = nil, grams: Double) -> DialogReply {
+        guard queue.indices.contains(i) else { return next() }
+        if let f = food { queue[i].food = f; queue[i].water = false }
+        queue[i].amount = Amount(grams: grams, estimated: false)
+        return next()
+    }
+    func dropItem(_ i: Int) -> DialogReply {
+        if queue.indices.contains(i) { queue.remove(at: i) }
+        return next()
+    }
+    /// Letzte Speicherung zurücknehmen, auch in „zuletzt“ und „häufig“
+    func undo() {
+        guard !savedIds.isEmpty else { return }
+        engine.usage = before.usage; engine.last = before.last
+        let ids = savedIds; savedIds = []
+        ids.forEach(remove)
     }
 
     private func find(_ q: String) -> DiaryEntry? { entries.last { engine.shares(q, with: $0.query + " " + $0.name) } }
