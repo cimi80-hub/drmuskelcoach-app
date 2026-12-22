@@ -1,2 +1,7 @@
 "NSHealthShareUsageDescription" = "Dr. Muskel Coach misst während deines Trainings Puls und Kalorien und zeigt sie live auf dem iPhone an.";
 "NSHealthUpdateUsageDescription" = "Dr. Muskel Coach speichert dein Training mit Puls in Apple Health – es zählt auch für deine Aktivitätsringe.";
+"INAlternativeAppNames" = (
+  { "INAlternativeAppName" = "Dr. Muskel Coach"; },
+  { "INAlternativeAppName" = "Muskelcoach"; },
+  { "INAlternativeAppName" = "Dr. Muskelcoach"; }
+);
