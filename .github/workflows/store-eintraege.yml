@@ -52,8 +52,11 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography requests
           "$RUNNER_TEMP/venv/bin/python" scripts/store_pruefen.py "${{ inputs.version }}"
+      - name: Käufe und Abos nachlesen (ändert nichts)
+        if: ${{ !cancelled() && inputs.nur_pruefen }}
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/kaeufe_pruefen.py'
       - name: App-Vorschau-Videos hochladen (falls im Branch vorhanden)
-        if: inputs.version != '' && hashFiles('appstore/previews/*.mp4') != ''
+        if: ${{ !inputs.nur_pruefen && inputs.version != '' && hashFiles('appstore/previews/*.mp4') != '' }}
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/store_video.py "${{ inputs.version }}"'
       - name: Aufräumen
         if: always()
