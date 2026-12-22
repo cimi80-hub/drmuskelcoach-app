@@ -20,6 +20,10 @@ src = grp.new_reference('DrMuskelWatchApp.swift')
 w.source_build_phase.add_file_reference(src)
 assets = grp.new_reference('Assets.xcassets')
 w.resources_build_phase.add_file_reference(assets)
+# Berechtigungstexte auf Deutsch und Englisch
+vg = grp.new_variant_group('InfoPlist.strings')
+%w[de en].each { |l| r = vg.new_reference("#{l}.lproj/InfoPlist.strings"); r.name = l; r.last_known_file_type = 'text.plist.strings' }
+w.resources_build_phase.add_file_reference(vg)
 grp.new_reference('Info.plist')
 grp.new_reference('DrMuskelWatch.entitlements')
 w.build_configurations.each do |c|
