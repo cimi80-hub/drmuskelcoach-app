@@ -45,8 +45,22 @@ jobs:
           if [ -d App.xcworkspace ]; then SRC=(-workspace App.xcworkspace); else SRC=(-project App.xcodeproj); fi
           xcodebuild "${SRC[@]}" -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
-          test "${PIPESTATUS[0]}" = 0
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" 2>&1 && ok=1 || ok=0
+          tail -40 "$RUNNER_TEMP/build.log"
+          echo "== Fehler und Warnungen aus eigenem Code"
+          grep -E "error:|(DrMuskelWatch|WatchBridge)[^ ]*:.*warning:|AppShortcut|Metadata extraction skipped" "$RUNNER_TEMP/build.log" | sort -u | head -60 || true
+          test "$ok" = 1
+
+      - name: Inhalt der Uhr-App prüfen
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"; W="$APP/Watch/DrMuskelWatch.app"
+          ls -R "$W" | head -60
+          test -s "$W/foods.json"
+          test -s "$W/de.lproj/AppShortcuts.strings" && test -s "$W/en.lproj/AppShortcuts.strings"
+          grep -q LogFoodIntent "$W/Metadata.appintents/extract.actionsdata"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("Siri-Sätze:", json.dumps(d.get("autoShortcuts"), ensure_ascii=False)[:1500]); assert d.get("autoShortcuts")' "$W/Metadata.appintents/extract.actionsdata"
+          plutil -extract MCReleaseNotesDE raw "$APP/Info.plist" | head -2
 
       - name: Zusammenfassung
         if: always()
