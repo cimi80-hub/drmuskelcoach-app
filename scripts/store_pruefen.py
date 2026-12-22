@@ -44,6 +44,10 @@ for v in get(f'apps/{APP}/appStoreVersions', limit=5):
         for satz in get(f"appStoreVersionLocalizations/{loc['id']}/appScreenshotSets"):
             bilder = get(f"appScreenshotSets/{satz['id']}/appScreenshots", limit=50)
             print(f"  {sprache} {satz['attributes']['screenshotDisplayType']}: {len(bilder)} Bilder")
+            namen = [b['attributes']['fileName'] for b in bilder]
+            if namen != sorted(namen):
+                fehler += 1
+                print('    Reihenfolge stimmt nicht')
             for b in bilder:
                 name, zustand = b['attributes']['fileName'], b['attributes']['assetDeliveryState']['state']
                 print(f'    {name} {zustand}')

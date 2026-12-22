@@ -14,6 +14,10 @@ on:
         description: 'Nichts hochladen, nur nachlesen, was bei Apple steht (braucht die Version)'
         type: boolean
         default: false
+      nur_fehlende_bilder:
+        description: 'Vorhandene Bilder behalten, nur fehlende ergänzen und sortieren (nach einem Abbruch)'
+        type: boolean
+        default: false
 
 jobs:
   deliver:
@@ -40,7 +44,7 @@ jobs:
           fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" \
             --app_identifier com.drmuskelcoach.app --platform ios \
             --metadata_path appstore/metadata --screenshots_path appstore/screenshots \
-            --skip_binary_upload true --overwrite_screenshots true \
+            --skip_binary_upload true --overwrite_screenshots ${{ !inputs.nur_fehlende_bilder }} \
             --submit_for_review false --automatic_release false \
             --run_precheck_before_submit false --force true ${{ inputs.version && format('--app_version {0}', inputs.version) || '' }}
       - name: Bei Apple nachlesen, was angekommen ist (ändert nichts)
