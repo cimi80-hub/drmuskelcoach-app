@@ -45,6 +45,20 @@ ok("Ergebnis nur mit erledigten Sätzen", its.count == 1 && (its[0]["sets"] as! 
 var p = plan([item("a", 2), item("b", 1)]); p.learn(from: w)
 ok("Plan merkt Gewicht und nächsten Tag", p.next == 1 && p.days[0].items[0].sets[0].kg == 62.5 && p.days[0].items[0].sets[1].kg == 60 && p.days[0].items[0].sets[0].done == nil)
 let raw = try JSONEncoder().encode(w); ok("Speichern und Laden", try JSONDecoder().decode(LocalWorkout.self, from: raw) == w)
+// iPhone weg: Die Uhr übernimmt den Stand vom iPhone
+let phone: [String: Any] = ["live": 123.0, "day": 0, "name": "Tag 1", "t": "Tag 1", "type": "strength", "idx": 0, "items": [
+    ["id": "a", "t": "A", "target": "8", "rest": 90, "hold": false, "walk": false, "ss": false, "skip": false, "sets": [["kg": 60, "reps": 10, "done": true], ["kg": 62.5, "reps": 10, "done": false]]],
+    ["id": "b", "t": "B", "target": "8", "rest": 60, "hold": false, "walk": false, "ss": false, "skip": true, "sets": [["kg": 20, "reps": 8, "done": false]]],
+    ["id": "c", "t": "C", "target": "8", "rest": 60, "hold": false, "walk": false, "ss": false, "skip": false, "sets": [["kg": 30, "reps": 8, "done": false]]]] as [[String: Any]]]
+let h = Handover(phone)!
+w = LocalWorkout(h, rest: nil, now: t0); s = w.state(english: false)
+ok("Übernahme: gleicher Satz", s["k"] as? String == "0:a:1" && s["sl"] as? String == "Satz 2 von 2" && s["kg"] as? Double == 62.5 && h.matches(w), s)
+w.handle(["cmd": "done", "k": "0:a:1"], now: t0)
+ok("Übernahme: nächste Übung, Übersprungenes bleibt weg", w.idx == 2 && w.restEnd == t0.addingTimeInterval(90) && !h.matches(w), w.idx)
+w.handle(["cmd": "jump", "i": 1]); ok("Übersprungene Übung wieder aufnehmen", w.idx == 1 && w.open(1) == 0)
+let y = w.sync(); ok("Abgleich fürs iPhone", JSONSerialization.isValidJSONObject(y) && (y["items"] as! [[String: Any]]).count == 3 && y["live"] as? Double == 123, y)
+ok("Ergebnis kennt das iPhone-Training", w.result(seconds: 60)!.contains("\"live\":123"))
+ok("Kaputter Stand wird abgelehnt", Handover(["live": 1]) == nil && Handover(nil) == nil)
 if CommandLine.arguments.count > 1 {
     let web = try JSONDecoder().decode(WatchPlan.self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
     var x = LocalWorkout(plan: web, day: web.days.first { $0.i == web.next }!, now: t0)

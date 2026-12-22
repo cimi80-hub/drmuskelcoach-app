@@ -11,12 +11,33 @@ struct WatchPlan: Codable, Equatable {
         var hold: Bool           // Sekunden statt Wiederholungen
         var walk: Bool           // Laufband: kg = km/h, reps = Minuten
         var ss: Bool             // Supersatz mit der nächsten Übung
+        var skip: Bool?          // am iPhone übersprungen
         var sets: [SetValue]
     }
     struct Day: Codable, Equatable { var i: Int; var name: String; var t: String; var items: [Item] }
     var type: String             // strength | cali
     var next: Int                // Kennung (i) des nächsten Trainingstags
     var days: [Day]
+}
+
+/// Vollständiger Stand eines am iPhone gestarteten Trainings: Damit macht die Uhr allein weiter, wenn das iPhone nicht antwortet.
+struct Handover: Codable, Equatable {
+    var live: Double             // Kennung des Trainings am iPhone
+    var day: Int
+    var name: String
+    var t: String
+    var type: String
+    var idx: Int
+    var items: [WatchPlan.Item]
+    init?(_ o: Any?) {
+        guard let o, JSONSerialization.isValidJSONObject(o), let raw = try? JSONSerialization.data(withJSONObject: o),
+              let h = try? JSONDecoder().decode(Handover.self, from: raw), h.items.indices.contains(h.idx) else { return nil }
+        self = h
+    }
+    func matches(_ w: LocalWorkout) -> Bool {
+        func plain(_ l: [WatchPlan.Item]) -> [[Double]] { l.map { i in [i.skip == true ? 1 : 0] + i.sets.flatMap { [$0.kg, $0.reps, $0.done == true ? 1 : 0] } } }
+        return live == w.live && idx == w.idx && items.map(\.id) == w.items.map(\.id) && plain(items) == plain(w.items)
+    }
 }
 
 /// Ein Training, das nur auf der Uhr läuft. Regeln wie am iPhone: Satzpause je Übung, Supersatz ohne Pause.
@@ -34,15 +55,21 @@ struct LocalWorkout: Codable, Equatable {
     var lastDone: [Int] = []     // zuletzt abgehakt: Übung, Satz, Übung …
     var active: Double = 0       // Trainingszeit vor einem Neustart der Uhr-App
     var saved = Date()
+    var live: Double?            // vom iPhone übernommen: dessen Kennung
 
     init(plan: WatchPlan, day d: WatchPlan.Day, now: Date = Date()) {
         id = UUID().uuidString; day = d.i; name = d.name; t = d.t; type = plan.type; start = now; items = d.items; saved = now
     }
 
+    init(_ h: Handover, rest: Date?, now: Date = Date()) {
+        id = UUID().uuidString; day = h.day; name = h.name; t = h.t; type = h.type; start = now; items = h.items; saved = now
+        idx = h.idx; restEnd = rest; live = h.live
+    }
+
     var doneSets: Int { items.reduce(0) { $0 + $1.sets.filter { $0.done == true }.count } }
     var allSets: Int { items.reduce(0) { $0 + $1.sets.count } }
-    var finished: Bool { doneSets == allSets }
-    func open(_ i: Int) -> Int? { items.indices.contains(i) ? items[i].sets.firstIndex { $0.done != true } : nil }
+    var finished: Bool { items.indices.allSatisfy { complete($0) } }
+    func open(_ i: Int) -> Int? { items.indices.contains(i) && items[i].skip != true ? items[i].sets.firstIndex { $0.done != true } : nil }
     func complete(_ i: Int) -> Bool { open(i) == nil }
     /// Nächste offene Übung: erst weiter hinten, dann ausgelassene von vorn
     private func nextOpen(after i: Int) -> Int? {
@@ -72,6 +99,7 @@ struct LocalWorkout: Codable, Equatable {
     mutating func handle(_ o: [String: Any], now: Date = Date()) {
         switch o["cmd"] as? String {
         case "done": done(o, now)
+        case "jump": if let i = o["i"] as? Int { jump(i) }
         case "rest":
             if o["v"] as? String == "plus", let r = restEnd { restEnd = r.addingTimeInterval(15) } else { restEnd = nil }
         default: break
@@ -97,7 +125,7 @@ struct LocalWorkout: Codable, Equatable {
     }
 
     /// Andere Übung wählen (Gerät belegt) – die ausgelassene kommt später wieder dran
-    mutating func jump(_ i: Int) { if items.indices.contains(i) { idx = i } }
+    mutating func jump(_ i: Int) { if items.indices.contains(i) { idx = i; if items[i].skip == true { items[i].skip = false } } }
 
     /// Letzten Satz wieder öffnen
     mutating func undo() {
@@ -107,6 +135,12 @@ struct LocalWorkout: Codable, Equatable {
         idx = e; restEnd = nil
     }
 
+    /// Stand fürs iPhone, sobald es wieder da ist
+    func sync() -> [String: Any] {
+        ["cmd": "sync", "live": live ?? 0, "idx": idx, "r": (restEnd?.timeIntervalSince1970 ?? 0) * 1000,
+         "items": items.map { i -> [String: Any] in ["id": i.id, "skip": i.skip == true, "sets": i.sets.map { ["kg": $0.kg, "reps": $0.reps, "done": $0.done == true] as [String: Any] }] }]
+    }
+
     /// Ergebnis fürs iPhone; nil, wenn kein Satz abgehakt wurde
     func result(seconds: Double, now: Date = Date()) -> String? {
         guard doneSets > 0 else { return nil }
@@ -114,8 +148,9 @@ struct LocalWorkout: Codable, Equatable {
             let d = it.sets.filter { $0.done == true }
             return d.isEmpty ? nil : ["id": it.id, "target": it.target, "sets": d.map { ["kg": $0.kg, "reps": $0.reps] }]
         }
-        let o: [String: Any] = ["id": id, "day": day, "name": name, "start": (start.timeIntervalSince1970 * 1000).rounded(),
+        var o: [String: Any] = ["id": id, "day": day, "name": name, "start": (start.timeIntervalSince1970 * 1000).rounded(),
                                 "end": (now.timeIntervalSince1970 * 1000).rounded(), "mins": max(1, (seconds / 60).rounded()), "items": list]
+        if let live { o["live"] = live }
         guard let raw = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return nil }
         return String(data: raw, encoding: .utf8)
     }
