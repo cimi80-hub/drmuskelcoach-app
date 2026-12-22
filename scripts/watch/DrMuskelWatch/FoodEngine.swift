@@ -50,6 +50,7 @@ final class FoodEngine {
     private var vocab: [[Int]] = []
     private var cache: [String: [(Int, Double)]] = [:]
     private let syn: [(Rx, String)]
+    private let prefer: [String: String]
     private let stop: Set<String>
     private let num: [String: Double]
     private let states: [String]
@@ -78,6 +79,7 @@ final class FoodEngine {
                  portions: (r[16] as? [[Any]] ?? []).map { Portion(key: s($0[0]), grams: d($0[1]), label: s($0[2])) })
         }
         syn = (o["syn"] as? [[String]] ?? []).map { (Rx($0[0]), $0[1]) }
+        prefer = o["prefer"] as? [String: String] ?? [:]
         stop = Set(o["stop"] as? [String] ?? [])
         num = (o["num"] as? [String: Any] ?? [:]).mapValues { d($0) }
         states = o["states"] as? [String] ?? []
@@ -227,12 +229,14 @@ final class FoodEngine {
     /// Beste Treffer; bei Reis, Nudeln, Hülsenfrüchten ohne Angabe „roh/gekocht“ gilt gekocht (so landet es meist auf dem Teller)
     func resolve(_ query: String) -> [Food] {
         var found = search(query)
-        if let f = found.first, !hasState(query), "CEHG".contains(f.cat), f.tokens.contains("roh") || f.tokens.contains("reif"),
-           ["reis", "teigwaren", "quinoa", "couscous", "bulgur", "linse", "bohne", "kichererbse", "hirse", "nudeln"].contains(where: { f.norm.contains($0) }) {
-            if let i = search(query + " gekocht").first(where: { c in c.tokens.contains("gekocht") && (c.first == f.first || found.contains { $0.id == c.id }) }) {
-                found.removeAll { $0.id == i.id }
-                found.insert(i, at: 0)
-            }
+        func lead(_ f: Food) { found.removeAll { $0.id == f.id }; found.insert(f, at: 0) }
+        // Name stimmt genau („cooked rice“ → „Reis gekocht“) oder allgemeines Wort mit fester Wahl
+        let whole = expand(query)
+        if let f = found.first(where: { FoodEngine.norm($0.name) == whole }) { lead(f) }
+        if let id = prefer[FoodEngine.norm(query)], let f = food(id) { lead(f); return found }
+        if let f = found.first, case let name = FoodEngine.norm(f.name), !hasState(query), "CEHG".contains(f.cat), f.tokens.contains("roh") || f.tokens.contains("reif"),
+           ["reis", "teigwaren", "quinoa", "couscous", "bulgur", "linse", "bohne", "kichererbse", "hirse", "nudeln"].contains(where: { name.contains($0) }) {
+            if let i = search(query + " gekocht").first(where: { c in c.tokens.contains("gekocht") && (c.first == f.first || found.contains { $0.id == c.id }) }) { lead(i) }
         }
         return found
     }
@@ -383,7 +387,7 @@ final class FoodEngine {
             let state = states.first { (" " + rest + " ").contains(" " + $0 + " ") }
             let onlyState = state != nil && rest == state
             let base = states.reduce(item.query) { Rx("\\b\($1)\\b").replace($0, " ") }
-            let found = onlyState ? search(base + " " + state!) : resolve(rest)
+            let found = resolve(onlyState ? base.trimmingCharacters(in: .whitespaces) + " " + state! : rest)
             if let f = found.first {
                 if !onlyState { item.query = rest }
                 item.food = f; item.alternatives = Array(found.prefix(6))

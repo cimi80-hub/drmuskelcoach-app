@@ -54,7 +54,13 @@ talk("Rückgängig", ["Reis 300 g", "Rückgängig"]) { d, _ in d.entries.isEmpty
 talk("Abbrechen speichert nichts", ["Reis", "Abbrechen"]) { d, r in d.entries.isEmpty && !r[1].question }
 talk("Unbekannt, dann richtig", ["Xqzwvkk 100 g", "Reis 100 g"]) { d, r in r[0].question && d.entries.count == 1 && has(d.entries[0], "reis", 100) }
 talk("Unverständliche Antwort endet", ["Reis", "hmm", "hmm", "hmm"]) { d, r in !r[3].question && d.entries.isEmpty }
-talk("Englisch", ["cooked rice and 150 grams chicken breast", "300 grams"], english: true) { d, r in r[0].text.contains("how many grams") && has(d.entries[0], "reis", 300) && has(d.entries[1], "haehnchen", 150) }
+talk("Englisch", ["cooked rice and 150 grams chicken breast", "300 grams"], english: true) { d, r in r[0].text.contains("how many grams") && !r[0].text.contains("Brown") && has(d.entries[0], "reis", 300) && has(d.entries[1], "haehnchen", 150) }
+talk("Rohreis ist poliert", ["Reis roh 80 g"]) { d, _ in d.entries[0].fid == "bls:C352000" }
+talk("Käse", ["50 g Käse"]) { d, _ in has(d.entries[0], "gouda", 50) }
+talk("Linsen gekocht", ["Linsen 200 g"]) { d, _ in has(d.entries[0], "gekocht", 200) }
+talk("Drei Sachen gemischt", ["Zum Mittagessen Nudeln 250 Gramm, Hackfleisch und ein Glas Orangensaft", "125 Gramm"]) { d, r in r[0].question && !r[1].question && d.entries.count == 3 && has(d.entries[1], "hackfleisch", 125) }
+talk("Protein Shake", ["Protein Shake", "300"]) { d, r in r[0].question && d.entries.count == 1 && d.entries[0].fid.hasPrefix("off:") }
+talk("Hänchen falsch geschrieben", ["Hänchen Brust 150 Gramm"]) { d, _ in has(d.entries[0], "haehnchen brust", 150) }
 talk("Leer", [""]) { d, r in !r[0].question && d.entries.isEmpty }
 
 let t1 = Date(); _ = engine.search("gebratene Zucchinischeiben mit Knoblauch"); print("Suche: \(Int(Date().timeIntervalSince(t1) * 1000)) ms")
