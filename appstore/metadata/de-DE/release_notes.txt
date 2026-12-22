@@ -1,6 +1,6 @@
-Version 1.5 – Mehr Apple Watch ⌚
+Version 1.5 – Apple Watch komplett eingebunden ⌚
+• Lass dein Handy in der Hosentasche: Gewicht und Wiederholungen gibst du im Training direkt an der Uhr ein
 • Ernährung per Sprache: Essen ansagen, die Uhr fragt nach der Menge und trägt es ein – auch mit Siri
-• Gewicht und Wiederholungen direkt auf der Uhr mit der Krone ändern
 • Satzpause auf der Uhr um 15 Sekunden verlängern oder überspringen
 • Training auf der Uhr pausieren und fortsetzen
 • Pulszonen in Farbe

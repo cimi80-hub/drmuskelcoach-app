@@ -1,6 +1,6 @@
-Version 1.5 – More Apple Watch ⌚
+Version 1.5 – Apple Watch fully integrated ⌚
+• Leave your phone in your pocket: enter weight and reps right on your Watch during your workout
 • Log food by voice: say what you ate, the Watch asks for the amount and saves it – with Siri too
-• Change weight and reps on your Watch with the Digital Crown
 • Extend your rest by 15 seconds or skip it on the Watch
 • Pause and resume your workout from the Watch
 • Heart rate zones in colour
