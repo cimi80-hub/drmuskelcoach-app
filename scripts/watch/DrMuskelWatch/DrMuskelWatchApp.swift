@@ -32,6 +32,9 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     @Published var exSub = ""
     @Published var exNext = ""
     @Published var canDone = false
+    /// Alle Übungen des Trainings (von iPhone oder Uhr) – zum Wechseln, wenn ein Gerät besetzt ist
+    @Published private(set) var exercises: [ExerciseRow] = []
+    @Published private(set) var exIndex = 0
     @Published var restEnd: Date?
     // Satz bearbeiten (Gewicht / Wiederholungen)
     @Published var setLabel = ""
@@ -131,7 +134,10 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         apply(w.state(english: english))
         storeLocal()
     }
-    func jump(_ i: Int) { local?.jump(i); showLocal() }
+    func jump(_ x: ExerciseRow) {
+        WKInterfaceDevice.current().play(.click)
+        if local != nil { local?.jump(x.index); showLocal() } else { send(["cmd": "jump", "i": x.index, "id": x.id]) }
+    }
     func undo() { local?.undo(); showLocal() }
     private func deliver(_ w: LocalWorkout, seconds: Double, end: Date) {
         guard let json = w.result(seconds: seconds, now: end) else { return }
@@ -238,7 +244,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     func shownTime(at date: Date) -> TimeInterval { elapsed(at: date) + (local?.active ?? 0) }
 
     private func clearSet() {
-        exTitle = ""; exSub = ""; exNext = ""; setLabel = ""; setKey = ""
+        exTitle = ""; exSub = ""; exNext = ""; setLabel = ""; setKey = ""; exercises = []; exIndex = 0
         canDone = false; editable = false; edited = false
         restEnd = nil; pausedRest = nil
     }
@@ -322,6 +328,10 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         exTitle = o["t"] as? String ?? ""
         exSub = o["s"] as? String ?? ""
         exNext = o["n"] as? String ?? ""
+        exercises = (o["x"] as? [[String: Any]] ?? []).enumerated().map { i, x in
+            ExerciseRow(index: i, id: x["id"] as? String ?? "", title: x["t"] as? String ?? "", done: x["d"] as? Int ?? 0, total: x["n"] as? Int ?? 0)
+        }
+        exIndex = o["xi"] as? Int ?? 0
         canDone = (o["d"] as? Bool) ?? false
         setLabel = o["sl"] as? String ?? ""
         hold = (o["hold"] as? Bool) ?? false
@@ -538,8 +548,8 @@ struct WorkoutView: View {
                         Button(role: .destructive) { askEnd = true } label: { Image(systemName: "xmark") }
                             .tint(.red).accessibilityLabel(wm.tx("Beenden", "End"))
                     }.padding(.top, 6)
-                    if let w = wm.local, !wm.paused {
-                        Button { list = true } label: { Label("\(w.doneSets)/\(w.allSets) " + wm.tx("Sätze", "sets"), systemImage: "list.bullet") }.font(.footnote)
+                    if !wm.exercises.isEmpty, !wm.paused {
+                        Button { list = true } label: { Label("\(wm.exercises.reduce(0) { $0 + $1.done })/\(wm.exercises.reduce(0) { $0 + $1.total }) " + wm.tx("Sätze", "sets"), systemImage: "list.bullet") }.font(.footnote)
                     }
                 }
             }
@@ -659,28 +669,30 @@ struct SetEditor: View {
     }
 }
 
-/// Übungen des Uhr-Trainings: andere Übung wählen (Gerät belegt) oder letzten Satz zurücknehmen
+struct ExerciseRow: Equatable {
+    let index: Int, id: String, title: String, done: Int, total: Int
+}
+
+/// Übungen des Trainings: andere Übung wählen (Gerät belegt) oder letzten Satz zurücknehmen
 struct ExerciseList: View {
     @EnvironmentObject var wm: WorkoutManager
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        if let w = wm.local {
-            List {
-                ForEach(w.items.indices, id: \.self) { i in
-                    Button { wm.jump(i); dismiss() } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(w.items[i].t).font(.footnote).foregroundColor(i == w.idx ? lime : .white)
-                                Text("\(w.items[i].sets.filter { $0.done == true }.count)/\(w.items[i].sets.count) " + wm.tx("Sätze", "sets")).font(.caption2).foregroundColor(.gray)
-                            }
-                            Spacer()
-                            if w.complete(i) { Image(systemName: "checkmark").foregroundColor(lime) }
+        List {
+            ForEach(wm.exercises, id: \.index) { x in
+                Button { wm.jump(x); dismiss() } label: {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(x.title).font(.footnote).foregroundColor(x.index == wm.exIndex ? lime : .white)
+                            Text("\(x.done)/\(x.total) " + wm.tx("Sätze", "sets")).font(.caption2).foregroundColor(.gray)
                         }
+                        Spacer()
+                        if x.done == x.total { Image(systemName: "checkmark").foregroundColor(lime) }
                     }
                 }
-                if w.doneSets > 0 {
-                    Button { wm.undo(); dismiss() } label: { Label(wm.tx("Letzten Satz zurück", "Undo last set"), systemImage: "arrow.uturn.backward") }
-                }
+            }
+            if let w = wm.local, w.doneSets > 0 {
+                Button { wm.undo(); dismiss() } label: { Label(wm.tx("Letzten Satz zurück", "Undo last set"), systemImage: "arrow.uturn.backward") }
             }
         }
     }

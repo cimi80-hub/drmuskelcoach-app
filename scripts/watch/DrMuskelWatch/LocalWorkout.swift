@@ -54,7 +54,8 @@ struct LocalWorkout: Codable, Equatable {
         func num(_ v: Double) -> String { let s = v == v.rounded() ? String(Int(v)) : String(format: "%g", v); return english ? s : s.replacingOccurrences(of: ".", with: ",") }
         guard items.indices.contains(idx) else { return [:] }
         let it = items[idx], set = english ? "Set" : "Satz"
-        var o: [String: Any] = ["t": it.t, "d": false, "k": ""]
+        var o: [String: Any] = ["t": it.t, "d": false, "k": "", "xi": idx]
+        o["x"] = items.map { x -> [String: Any] in ["id": x.id, "t": x.t, "d": x.sets.filter { $0.done == true }.count, "n": x.sets.count] }
         if let r = restEnd { o["r"] = r.timeIntervalSince1970 * 1000 }
         if let n = nextOpen(after: idx) { o["n"] = items[n].t }
         guard let i = open(idx) else {
