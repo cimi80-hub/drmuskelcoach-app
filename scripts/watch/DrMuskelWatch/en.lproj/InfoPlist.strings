@@ -1,8 +1,7 @@
 "NSHealthShareUsageDescription" = "Dr. Muskel Coach measures heart rate and calories during your workout and shows them live on the iPhone.";
 "NSHealthUpdateUsageDescription" = "Dr. Muskel Coach saves your workout with heart rate to Apple Health – it also counts toward your Activity rings.";
 "NSMicrophoneUsageDescription" = "In Nutrition, the watch listens to your answer and logs your food. Your iPhone turns it into text and the recording is then deleted.";
-"INAlternativeAppNames" = (
-  { "INAlternativeAppName" = "Muskel Coach"; },
-  { "INAlternativeAppName" = "Muskelcoach"; },
-  { "INAlternativeAppName" = "Dr. Muskelcoach"; }
-);
+/* Zweitnamen für Siri: Schlüssel ist der Eintrag aus INAlternativeAppNames in der Info.plist */
+"Muskel Coach" = "Muskel Coach";
+"Muskelcoach" = "Muskelcoach";
+"Dr. Muskelcoach" = "Dr. Muskelcoach";

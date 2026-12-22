@@ -7,8 +7,7 @@
 "NSLocationWhenInUseUsageDescription" = "When running, walking or cycling, Dr. Muskel Coach records your route via GPS. The route stays on your iPhone.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "So your route keeps recording while the screen is locked, as long as you have started a recording. The route stays on your iPhone.";
 "NSSpeechRecognitionUsageDescription" = "Your question to the coach and your meals from Apple Watch are converted to text using speech recognition.";
-"INAlternativeAppNames" = (
-  { "INAlternativeAppName" = "Muskel Coach"; },
-  { "INAlternativeAppName" = "Muskelcoach"; },
-  { "INAlternativeAppName" = "Dr. Muskelcoach"; }
-);
+/* Zweitnamen für Siri: Schlüssel ist der Eintrag aus INAlternativeAppNames in der Info.plist */
+"Muskel Coach" = "Muskel Coach";
+"Muskelcoach" = "Muskelcoach";
+"Dr. Muskelcoach" = "Dr. Muskelcoach";
