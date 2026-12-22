@@ -14,7 +14,7 @@ func tick(_ w: inout LocalWorkout, _ x: [String: Any] = [:], at: Date = t0) {
 }
 var w = new([item("a", 2), item("b", 1)])
 var s = w.state(english: false)
-ok("Startzustand", s["t"] as? String == "A" && s["sl"] as? String == "Satz 1/2" && s["kg"] as? Double == 60 && s["n"] as? String == "B" && s["r"] == nil, s)
+ok("Startzustand", s["t"] as? String == "A" && s["sl"] as? String == "Satz 1 von 2" && s["kg"] as? Double == 60 && s["n"] as? String == "B" && s["r"] == nil, s)
 let first = s["k"]
 tick(&w, ["kg": 62.5, "reps": 9.0])
 ok("Satz fertig mit Änderung", w.items[0].sets[0] == P.SetValue(kg: 62.5, reps: 9, done: true) && w.restEnd == t0.addingTimeInterval(90))
@@ -34,7 +34,7 @@ w = new([item("a", 1), item("b", 1), item("c", 1)])
 w.jump(2); tick(&w); ok("Ausgelassene Übung kommt zurück", w.idx == 0)
 w = new([item("a", 3), item("b", 2)]); tick(&w); w.jump(1); tick(&w); w.jump(0); s = w.state(english: false)
 let rows = s["x"] as? [[String: Any]] ?? []
-ok("Gerät besetzt: wechseln und bei Satz 2 weiter", s["sl"] as? String == "Satz 2/3" && s["xi"] as? Int == 0 && rows.map { $0["d"] as? Int } == [1, 1] && rows.map { $0["n"] as? Int } == [3, 2], s)
+ok("Gerät besetzt: wechseln und bei Satz 2 weiter", s["sl"] as? String == "Satz 2 von 3" && s["xi"] as? Int == 0 && rows.map { $0["d"] as? Int } == [1, 1] && rows.map { $0["n"] as? Int } == [3, 2], s)
 w = new([item("laufband", 1, kg: 4, walk: true), item("a", 1)])
 s = w.state(english: false); ok("Laufband", s["s"] as? String == "4 km/h · 10 Min" && s["kg"] == nil, s)
 tick(&w); ok("Laufband ohne Satzpause", w.idx == 1 && w.restEnd == nil)
