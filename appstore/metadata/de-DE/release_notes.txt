@@ -1,9 +1,8 @@
-Version 1.4 – Jetzt mit Apple Watch ⌚
-• Training am iPhone starten – die Apple Watch startet automatisch mit
-• Puls live im Sekundentakt auf der Uhr und auf dem iPhone
-• Übung, Satz und Gewicht auf der Uhr – Satz direkt am Handgelenk abhaken
-• Pausen-Timer mit Vibration
-• Laufen & Radfahren mit Strecke, Tempo und Puls auf der Uhr
-• Trainings in Apple Health – füllen deine Aktivitätsringe
-• Neu: „Live heute“ mit Schritten, aktiven Kalorien, Puls und deinen übrigen Kalorien
-• Kein Konto mehr nötig – Test und Abo laufen direkt über deine Apple-ID
+Version 1.5 – Apple Watch komplett eingebunden ⌚
+• Lass dein Handy in der Hosentasche: Gewicht und Wiederholungen gibst du im Training direkt an der Uhr ein
+• Ernährung per Sprache: Essen ansagen, die Uhr fragt nach der Menge und trägt es ein – auch mit Siri
+• Satzpause auf der Uhr um 15 Sekunden verlängern oder überspringen
+• Training auf der Uhr pausieren und fortsetzen
+• Pulszonen in Farbe
+• Zusammenfassung nach dem Training mit Dauer, Kalorien und Durchschnittspuls
+• Die Watch-App gibt es jetzt auch auf Englisch

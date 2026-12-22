@@ -1,0 +1,67 @@
+import Foundation
+// Test der Uhr-Ernährung unter Linux: swiftc FoodEngine.swift main.swift && ./test <foods.json> <fixtures.json>
+let args = CommandLine.arguments
+let t0 = Date()
+let engine = try FoodEngine(data: Data(contentsOf: URL(fileURLWithPath: args[1])))
+print("geladen in \(Int(Date().timeIntervalSince(t0) * 1000)) ms, \(engine.foods.count) Lebensmittel")
+var bad = 0
+func ok(_ n: String, _ c: Bool, _ x: @autoclosure () -> String = "") { if !c { bad += 1 }; print((c ? "OK   " : "FAIL ") + n + (c ? "" : "  → " + x())) }
+
+let fx = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: args[2]))) as! [[Any]]
+for f in fx {
+    let q = f[0] as! String, want = f[1] as! [String], got = engine.search(q, limit: 3).map { $0.id }
+    ok("Suche wie Webseite: \(q)", got.first == want.first, "\(got) statt \(want)")
+}
+
+func dialog(_ english: Bool = false) -> FoodDialog {
+    engine.usage = [:]
+    let d = FoodDialog(engine: engine); d.english = english
+    d.now = { Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12, minute: 30))! }
+    return d
+}
+func talk(_ name: String, _ says: [String], english: Bool = false, _ check: (FoodDialog, [DialogReply]) -> Bool) {
+    let d = dialog(english), r = says.map { d.handle($0) }
+    ok(name, check(d, r), zip(says, r).map { "\n      „\($0)“ → \($1.text)" }.joined() + "\n      " + d.entries.map { "\($0.name) \($0.grams) \($0.meal)" }.joined(separator: " | "))
+    if CommandLine.arguments.contains("-v") { for (a, b) in zip(says, r) { print("        „\(a)“ → \(b.text)") } }
+}
+func has(_ e: DiaryEntry, _ n: String, _ g: Double) -> Bool { FoodEngine.norm(e.name).contains(n) && abs(e.grams - g) < 0.5 }
+
+talk("Beispiel: Reis, dann Menge", ["Ich habe Reis gekocht", "300 g"]) { d, r in r[0].question && r[0].text.contains("Wie viel Gramm") && !r[1].question && d.entries.count == 1 && has(d.entries[0], "reis gekocht", 300) && d.entries[0].meal == "mittag" }
+talk("Alles in einem Satz", ["Reis gekocht 300 Gramm und Hähnchenbrust 150 Gramm"]) { d, r in d.entries.count == 2 && has(d.entries[0], "reis gekocht", 300) && has(d.entries[1], "haehnchen brust", 150) }
+talk("Diktat ohne Komma", ["Reis gekocht 300 g Hähnchenbrust 150 g"]) { d, _ in d.entries.count == 2 && has(d.entries[0], "reis", 300) && has(d.entries[1], "haehnchen", 150) }
+talk("Menge vorn ohne Komma", ["300 g Reis 150 g Hähnchenbrust"]) { d, _ in d.entries.count == 2 && has(d.entries[0], "gekocht", 300) && has(d.entries[1], "haehnchen", 150) }
+talk("Zwei Rückfragen", ["Reis und Hähnchenbrust", "300", "150 Gramm."]) { d, r in r[0].question && r[1].question && !r[2].question && d.entries.count == 2 && has(d.entries[0], "gekocht", 300) && has(d.entries[1], "haehnchen", 150) }
+talk("Nur eine Menge fehlt", ["Reis 300 g und Hähnchenbrust", "zweihundertfünfzig Gramm"]) { d, _ in has(d.entries[0], "reis", 300) && has(d.entries[1], "haehnchen", 250) }
+talk("Zahl ohne Einheit = Gramm", ["Reis gekocht 300"]) { d, _ in has(d.entries[0], "reis", 300) }
+talk("Reis ohne Angabe = gekocht", ["Reis 200 g"]) { d, _ in has(d.entries[0], "gekocht", 200) }
+talk("Antwort mit roh", ["Reis", "100 Gramm roh"]) { d, _ in has(d.entries[0], "roh", 100) }
+talk("Nudeln = gekocht", ["Nudeln 250 g"]) { d, _ in has(d.entries[0], "gekocht", 250) }
+talk("Anderes Lebensmittel als Antwort", ["Reis", "Nein, Kartoffeln", "250 g"]) { d, r in r[1].question && has(d.entries[0], "kartoffel", 250) }
+talk("Stückzahl", ["zwei Eier und eine Banane"]) { d, _ in d.entries.count == 2 && has(d.entries[0], "ei", 110) && has(d.entries[1], "banane", 120) && d.entries[0].estimated }
+talk("Glas Milch", ["ein Glas Milch"]) { d, _ in has(d.entries[0], "milch", 200) }
+talk("Snack", ["Snack 30 g Mandeln"]) { d, _ in has(d.entries[0], "mandel", 30) && d.entries[0].meal == "snack" }
+talk("Frühstück", ["Zum Frühstück 80 g Haferflocken"]) { d, _ in has(d.entries[0], "hafer", 80) && d.entries[0].meal == "fruehstueck" }
+talk("Gestern", ["Gestern 200 g Skyr"]) { d, _ in d.entries[0].date == "2026-12-21" }
+talk("Kommazahl", ["0,5 Liter Milch"]) { d, _ in has(d.entries[0], "milch", 500) }
+talk("Wasser", ["Wasser", "500 ml"]) { d, r in r[0].question && d.entries[0].water && d.entries[0].grams == 500 }
+talk("Korrektur Menge", ["Reis gekocht 300 g und Hähnchenbrust 150 g", "Korrektur Reis 250 Gramm"]) { d, _ in d.entries.count == 2 && has(d.entries[0], "reis gekocht", 250) && has(d.entries[1], "haehnchen", 150) && d.entries[0].rev == 2 }
+talk("Korrektur nur Zahl", ["Reis 300 g", "Nein, 200 Gramm"]) { d, _ in d.entries.count == 1 && has(d.entries[0], "reis", 200) }
+talk("Korrektur in zwei Schritten", ["Reis 300 g", "Korrigieren", "Reis 180 Gramm"]) { d, r in r[1].question && has(d.entries[0], "reis", 180) }
+talk("Korrektur Lebensmittel", ["Reis 300 g", "Falsch, Kartoffeln"]) { d, _ in d.entries.count == 1 && has(d.entries[0], "kartoffel", 300) }
+talk("Korrektur roh", ["Reis 100 g", "Korrektur Reis roh"]) { d, _ in d.entries.count == 1 && has(d.entries[0], "roh", 100) }
+talk("Löschen gezielt", ["Reis 300 g und Hähnchenbrust 150 g", "Lösche Reis"]) { d, _ in d.entries.count == 1 && has(d.entries[0], "haehnchen", 150) }
+talk("Rückgängig", ["Reis 300 g", "Rückgängig"]) { d, _ in d.entries.isEmpty }
+talk("Abbrechen speichert nichts", ["Reis", "Abbrechen"]) { d, r in d.entries.isEmpty && !r[1].question }
+talk("Unbekannt, dann richtig", ["Xqzwvkk 100 g", "Reis 100 g"]) { d, r in r[0].question && d.entries.count == 1 && has(d.entries[0], "reis", 100) }
+talk("Unverständliche Antwort endet", ["Reis", "hmm", "hmm", "hmm"]) { d, r in !r[3].question && d.entries.isEmpty }
+talk("Englisch", ["cooked rice and 150 grams chicken breast", "300 grams"], english: true) { d, r in r[0].text.contains("how many grams") && !r[0].text.contains("Brown") && has(d.entries[0], "reis", 300) && has(d.entries[1], "haehnchen", 150) }
+talk("Rohreis ist poliert", ["Reis roh 80 g"]) { d, _ in d.entries[0].fid == "bls:C352000" }
+talk("Käse", ["50 g Käse"]) { d, _ in has(d.entries[0], "gouda", 50) }
+talk("Linsen gekocht", ["Linsen 200 g"]) { d, _ in has(d.entries[0], "gekocht", 200) }
+talk("Drei Sachen gemischt", ["Zum Mittagessen Nudeln 250 Gramm, Hackfleisch und ein Glas Orangensaft", "125 Gramm"]) { d, r in r[0].question && !r[1].question && d.entries.count == 3 && has(d.entries[1], "hackfleisch", 125) }
+talk("Protein Shake", ["Protein Shake", "30"]) { d, r in r[0].text.contains("Pulver") && d.entries.count == 1 && d.entries[0].fid.hasPrefix("off:") }
+talk("Hänchen falsch geschrieben", ["Hänchen Brust 150 Gramm"]) { d, _ in has(d.entries[0], "haehnchen brust", 150) }
+talk("Leer", [""]) { d, r in !r[0].question && d.entries.isEmpty }
+
+let t1 = Date(); _ = engine.search("gebratene Zucchinischeiben mit Knoblauch"); print("Suche: \(Int(Date().timeIntervalSince(t1) * 1000)) ms")
+print(bad == 0 ? "ALLES OK" : "\(bad) FEHLER"); exit(bad == 0 ? 0 : 1)

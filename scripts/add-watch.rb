@@ -16,10 +16,16 @@ if proj.targets.any? { |t| t.name == 'DrMuskelWatch' }
 end
 w = proj.new_target(:application, 'DrMuskelWatch', :watchos, '10.0', nil, :swift)
 grp = proj.main_group.new_group('DrMuskelWatch', 'DrMuskelWatch')
-src = grp.new_reference('DrMuskelWatchApp.swift')
-w.source_build_phase.add_file_reference(src)
+Dir.glob("#{SRC}/*.swift").sort.each { |f| w.source_build_phase.add_file_reference(grp.new_reference(File.basename(f))) }
+w.resources_build_phase.add_file_reference(grp.new_reference('foods.json'))
 assets = grp.new_reference('Assets.xcassets')
 w.resources_build_phase.add_file_reference(assets)
+# Berechtigungstexte, Siri-Sätze auf Deutsch und Englisch
+%w[InfoPlist Localizable AppShortcuts].each do |t|
+  vg = grp.new_variant_group("#{t}.strings")
+  %w[de en].each { |l| r = vg.new_reference("#{l}.lproj/#{t}.strings"); r.name = l; r.last_known_file_type = 'text.plist.strings' }
+  w.resources_build_phase.add_file_reference(vg)
+end
 grp.new_reference('Info.plist')
 grp.new_reference('DrMuskelWatch.entitlements')
 w.build_configurations.each do |c|

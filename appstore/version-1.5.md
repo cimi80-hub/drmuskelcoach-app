@@ -1,0 +1,37 @@
+# Version 1.5 – Apple Watch erweitert
+
+## Neuerungen (Deutsch)
+Version 1.5 – Apple Watch komplett eingebunden ⌚
+• Lass dein Handy in der Hosentasche: Gewicht und Wiederholungen gibst du im Training direkt an der Uhr ein
+• Ernährung per Sprache: Essen ansagen, die Uhr fragt nach der Menge und trägt es ein – auch mit Siri
+• Satzpause auf der Uhr um 15 Sekunden verlängern oder überspringen
+• Training auf der Uhr pausieren und fortsetzen
+• Pulszonen in Farbe
+• Zusammenfassung nach dem Training mit Dauer, Kalorien und Durchschnittspuls
+• Die Watch-App gibt es jetzt auch auf Englisch
+
+## What's New (English)
+Version 1.5 – Apple Watch fully integrated ⌚
+• Leave your phone in your pocket: enter weight and reps right on your Watch during your workout
+• Log food by voice: say what you ate, the Watch asks for the amount and saves it – with Siri too
+• Extend your rest by 15 seconds or skip it on the Watch
+• Pause and resume your workout from the Watch
+• Heart rate zones in colour
+• Workout summary with duration, calories and average heart rate
+• The Watch app is now available in English too
+
+## Test auf der Uhr (TestFlight)
+1. Training am iPhone starten → Uhr startet mit, Sprache wie in der App
+2. Gewicht antippen, Krone drehen, „Satz fertig“ → iPhone zeigt das neue Gewicht und hakt ab
+3. Satzpause: +15 s und Überspringen → iPhone-Timer zieht mit
+4. Pausieren/Fortsetzen auf der Uhr und am iPhone → Zeit bleibt auf beiden stehen
+5. Dasselbe mit gesperrtem iPhone versuchen
+6. Beenden → Nachfrage, danach Zusammenfassung; Training in Apple Health vorhanden
+7. Laufen starten, auf der Uhr pausieren → Strecke pausiert auch am iPhone
+8. iPhone-App einmal öffnen, dann auf der Uhr „Ernährung“ → „Reis gekocht“ sagen → Frage nach Gramm → „300 Gramm“
+9. „Korrektur Reis 250 Gramm“ und „Lösche Reis“ sagen; Eintrag antippen und mit der Krone ändern
+10. Lautlos an und aus: Frage steht immer da, vorgelesen wird nur mit Ton
+11. „Hey Siri, Ernährung in Muskel Coach“ → ganzes Gespräch mit Siri
+12. Einträge erscheinen im Tagebuch am iPhone (auch wenn es vorher nicht dabei war)
+
+Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).
