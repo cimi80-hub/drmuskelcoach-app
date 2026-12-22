@@ -3,7 +3,7 @@
 # Aufruf: aufnehmen.sh <Zielordner>. Vorhandene Bilder bleiben; für neue Aufnahmen die alten vorher löschen.
 # Die App-Quellen bleiben unverändert, gebaut wird aus einer Kopie.
 set -euo pipefail
-OUT=$1; HIER=$(cd "$(dirname "$0")" && pwd); QUELLE="$HIER/../../scripts/watch/DrMuskelWatch"
+OUT=$1; HIER=$(cd "$(dirname "$0")" && pwd); QUELLE=${UHR_QUELLE:-"$HIER/../../scripts/watch/DrMuskelWatch"}   # UHR_QUELLE: Quellen eines anderen Branches
 T=$(mktemp -d); APP="$T/Demo.app"; ID=com.drmuskelcoach.uhraufnahmen
 mkdir -p "$OUT" "$APP"; cp "$QUELLE"/*.swift "$HIER/Demo.swift" "$T/"
 # Für Beispieldaten öffnen: Startpunkt, Trainingsstand, Zeit, Unterseite der Ernährung
@@ -22,19 +22,22 @@ cat > "$APP/Info.plist" <<P
 <key>MinimumOSVersion</key><string>10.0</string><key>UIDeviceFamily</key><array><integer>4</integer></array>
 <key>CFBundleSupportedPlatforms</key><array><string>WatchSimulator</string></array>
 <key>WKApplication</key><true/><key>WKWatchOnly</key><true/>
-<key>NSHealthShareUsageDescription</key><string>Demo</string><key>NSHealthUpdateUsageDescription</key><string>Demo</string>
+<key>NSMicrophoneUsageDescription</key><string>Demo</string><key>NSHealthShareUsageDescription</key><string>Demo</string><key>NSHealthUpdateUsageDescription</key><string>Demo</string>
 </dict></plist>
 P
 codesign -s - -f "$APP"
 xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -i ultra
 RT=$(xcrun simctl list runtimes | grep -i watchos | tail -1 | sed 's/.* - //')
 [ -n "$RT" ] || { echo "Keine watchOS-Laufzeit"; exit 1; }
-for N in "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"; do
-  DEV=$(xcrun simctl create Uhr "$N" "$RT" 2>/dev/null) && break || DEV=""
-done
-[ -n "$DEV" ]; echo "Gerät: $N, $RT"
-xcrun simctl bootstatus "$DEV" -b
-xcrun simctl install "$DEV" "$APP"
+geraet() { # erstes verfügbares Modell starten
+  DEV=""
+  for N in "$@"; do DEV=$(xcrun simctl create Uhr "$N" "$RT" 2>/dev/null) && break || DEV=""; done
+  [ -n "$DEV" ] || { echo "Keines dieser Modelle verfügbar: $*"; return 1; }
+  echo "Gerät: $N, $RT"
+  xcrun simctl bootstatus "$DEV" -b
+  xcrun simctl install "$DEV" "$APP"
+}
+geraet "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"
 bild() { # Name Szene Sprache Wert
   [ ! -f "$OUT/$3_$1.png" ] || return 0
   sudo date "$(date +%m%d)1009.10" >/dev/null || true
@@ -52,4 +55,11 @@ for L in de en; do
   for G in 250 255 260 265 270 275 280 285 290 295 300; do bild "menge_$G" essen-menge $L $G 5; done
   bild gespeichert essen-gespeichert $L 300 6; bild heute essen-heute $L 0 6
 done
-ls "$OUT" | wc -l
+# Kleinste Uhr: Passt das Wichtigste ohne Scrollen? Nur zum Prüfen, nicht für den App Store.
+xcrun simctl shutdown "$DEV"
+OUT="$OUT/klein"; mkdir -p "$OUT"
+geraet "Apple Watch SE 3 (40mm)" "Apple Watch SE (40mm) (2nd generation)" "Apple Watch Series 11 (42mm)" "Apple Watch Series 10 (42mm)"
+echo "$N" > "$OUT/modell.txt"
+bild aufwaermen start de 0 15; rm -f "$OUT/de_aufwaermen.png"
+for L in de en; do bild satz satz $L 0; bild satz2 satz2 $L 0; bild pause pause $L 88; bild essen essen $L 0 6; bild menge essen-menge $L 300 5; done
+ls "$OUT"

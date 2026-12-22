@@ -18,8 +18,16 @@ jobs:
   aufnehmen:
     runs-on: macos-latest
     timeout-minutes: 30
+    env:
+      QUELLE_BRANCH: claude/project-thread-rau9y5   # PR 46, danach leeren
     steps:
       - uses: actions/checkout@v4
+      - name: Quellen der Uhr-App aus einem anderen Branch holen
+        if: env.QUELLE_BRANCH != ''
+        run: |
+          git fetch --depth 1 origin "$QUELLE_BRANCH"
+          mkdir -p "$RUNNER_TEMP/quelle"; git archive FETCH_HEAD scripts/watch/DrMuskelWatch | tar -x -C "$RUNNER_TEMP/quelle"
+          echo "UHR_QUELLE=$RUNNER_TEMP/quelle/scripts/watch/DrMuskelWatch" >> "$GITHUB_ENV"
       - name: Aufnehmen
         run: |
           tools/uhr-aufnahmen/aufnehmen.sh "$PWD/appstore/uhr-aufnahmen" 2>&1 | tee "$RUNNER_TEMP/log.txt"

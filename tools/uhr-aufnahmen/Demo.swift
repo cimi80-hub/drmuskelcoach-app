@@ -15,6 +15,7 @@ struct DemoApp: App {
         d.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "")
         d.set(demoEnglish ? "en" : "de", forKey: "lang")
         d.set(false, forKey: "foodVoice")
+        d.set(false, forKey: "foodAuto")   // sonst hört die Ernährung beim Öffnen von selbst zu
         d.set(true, forKey: "foodAllowed")
     }
     var body: some Scene { WindowGroup { DemoView().environmentObject(WorkoutManager.shared) } }
