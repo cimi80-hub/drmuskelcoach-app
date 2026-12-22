@@ -39,7 +39,8 @@ struct FoodShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: LogFoodIntent(),
                     phrases: ["Ernährung in \(.applicationName)", "Ernährung \(.applicationName)", "\(.applicationName) Ernährung",
-                              "Essen eintragen in \(.applicationName)", "Mahlzeit eintragen in \(.applicationName)"],
+                              "Essen eintragen in \(.applicationName)", "Mahlzeit eintragen in \(.applicationName)",
+                              "Ernährung mit \(.applicationName)", "Essen in \(.applicationName)", "Essen mit \(.applicationName)", "\(.applicationName) Essen"],
                     shortTitle: "Ernährung", systemImageName: "fork.knife")
     }
 }

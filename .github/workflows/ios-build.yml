@@ -62,6 +62,10 @@ jobs:
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("Siri-Sätze:", json.dumps(d.get("autoShortcuts"), ensure_ascii=False)[:1500]); assert d.get("autoShortcuts")' "$W/Metadata.appintents/extract.actionsdata"
           echo "== Siri-Sprachdaten"; find "$APP" -path "*Metadata.appintents*" -type f | sed "s|$APP/||"
           grep -E "nltrainingprocessor.*(error|warning|Skipping|AppShortcuts)" "$RUNNER_TEMP/build.log" | cut -c1-250 | sort -u || true
+          echo "== Siri-Namen je Sprache"; grep -oE "Application name '.*" "$RUNNER_TEMP/build.log" | sort -u || true
+          # Uhr und iPhone müssen dieselben Zweitnamen tragen (Vorgabe von Apple), auch in den Sprachdateien
+          test "$(plutil -extract INAlternativeAppNames json -o - "$W/Info.plist")" = "$(plutil -extract INAlternativeAppNames json -o - "$APP/Info.plist")"
+          for f in {"$APP","$W"}/{de,en}.lproj/InfoPlist.strings; do plutil -extract Muskelcoach raw "$f"; done
           echo "== Siri auf dem iPhone"
           test -s "$APP/foods.json" && test -s "$APP/de.lproj/AppShortcuts.strings" && test -s "$APP/de.lproj/InfoPlist.strings"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=json.dumps(d.get("autoShortcuts"), ensure_ascii=False); print("Siri-Sätze iPhone:", s[:300]); assert "LogFoodIntent" in s' "$APP/Metadata.appintents/extract.actionsdata"
