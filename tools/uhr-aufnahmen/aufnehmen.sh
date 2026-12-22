@@ -47,7 +47,7 @@ bild aufwaermen start de 0 15; rm -f "$OUT/de_aufwaermen.png"
 for L in de en; do
   bild start start $L 0 6
   for K in 62.5 63 63.5 64 64.5 65; do bild "gewicht_$K" gewicht $L $K; done
-  bild satz satz $L 0; bild satz2 satz2 $L 0; for A in 40 55 70; do bild "satz-unten_$A" satz-unten $L $A; done; bild pause pause $L 88; bild liste liste $L 0; bild fertig fertig $L 0
+  bild satz satz $L 0; bild satz2 satz2 $L 0; bild pause pause $L 88; bild liste liste $L 0; bild fertig fertig $L 0
   bild essen essen $L 0 6
   for G in 250 255 260 265 270 275 280 285 290 295 300; do bild "menge_$G" essen-menge $L $G 5; done
   bild gespeichert essen-gespeichert $L 300 6; bild heute essen-heute $L 0 6

@@ -11,9 +11,9 @@ const S=l=>[
  {t:x(l,['Lass dein Handy','im Spind'],['Leave your phone','in the locker']),s:x(l,'Starte dein Training nur mit deiner Apple Watch – ganz ohne Handy','Start your workout with just your Apple Watch – no phone needed'),
   b:bild('hammer-curls.jpg',x(l,'Hammercurls','Hammer curls'))+uhr(l,'start',690,300,1510)+`<div class=hint style="right:50px;top:1340px">🔒 ${x(l,'Handy im Spind','Phone in the locker')}</div>`,
   p:x(l,['⌚ Nur mit der Uhr','❤️ Pulszonen','🏋️ Dein Plan'],['⌚ Just your watch','❤️ HR zones','🏋️ Your plan'])},
- {t:x(l,['Satz fertig?','Einmal tippen.'],['Set done?','Just one tap.']),s:x(l,'Gewicht mit der Krone ändern, Satz abhaken – die Pause startet von selbst','Change the weight with the crown, tick off your set – rest starts by itself'),
-  b:bild('w/bankdruecken.jpg',x(l,'Bankdrücken','Bench press'),800,860,38)+uhr(l,fs.existsSync(`${U}${l}_satz-unten.png`)?'satz-unten':'satz',600,60,1420,-4,3)+uhr(l,'pause',500,730,1800,5,2),
-  p:x(l,['✓ Satz fertig','⏱️ Satzpause','❤️ Puls live'],['✓ Set done','⏱️ Rest timer','❤️ Live HR'])},
+ {t:x(l,['Mehr Gewicht?','Krone drehen.'],['More weight?','Turn the crown.']),s:x(l,'Gewicht direkt an der Uhr ändern, Satz abhaken – die Pause startet von selbst','Change the weight on your watch, tick off your set – rest starts by itself'),
+  b:bild('w/bankdruecken.jpg',x(l,'Bankdrücken','Bench press'),800,860,38)+uhr(l,'gewicht_65',600,60,1420,-4,3)+uhr(l,'pause',500,730,1800,5,2),
+  p:x(l,['🏋️ Satz für Satz','⏱️ Satzpause','❤️ Puls live'],['🏋️ Set by set','⏱️ Rest timer','❤️ Live HR'])},
  {t:x(l,['Essen eintragen','am Handgelenk'],['Log your food','on your wrist']),s:x(l,'Lebensmittel antippen, Menge mit der Krone einstellen, speichern','Tap a food, set the amount with the crown, save'),
   b:uhr(l,'essen',480,60,850,-5,1)+uhr(l,'menge_300',640,325,1290,0,3)+uhr(l,'gespeichert',480,750,1890,5,2)+`<div class=st style="left:560px;top:930px"><b>1</b>${x(l,'Antippen','Tap')}</div><div class=st style="left:60px;top:2060px"><b>3</b>${x(l,'Gespeichert','Saved')}</div><div class=st style="left:800px;top:1090px"><b>2</b>${x(l,'Krone drehen','Turn crown')}</div>`,
   p:x(l,['👆 Antippen','🎙️ Oder sprechen','📖 Im Tagebuch'],['👆 Tap','🎙️ Or speak','📖 In your diary'])}];
