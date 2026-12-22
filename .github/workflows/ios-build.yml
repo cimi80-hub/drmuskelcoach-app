@@ -49,7 +49,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" 2>&1 && ok=1 || ok=0
           tail -40 "$RUNNER_TEMP/build.log"
           echo "== Fehler und Warnungen aus eigenem Code"
-          grep -E "error:|(DrMuskelWatch|WatchBridge)[^ ]*:.*warning:|AppShortcut|Metadata extraction skipped" "$RUNNER_TEMP/build.log" | sort -u | head -60 || true
+          grep -E "error:|(DrMuskelWatch|WatchBridge|SiriFood)[^ ]*:.*warning:|AppShortcut|Metadata extraction skipped" "$RUNNER_TEMP/build.log" | sort -u | head -60 || true
           test "$ok" = 1
 
       - name: Inhalt der Uhr-App prüfen
@@ -60,6 +60,10 @@ jobs:
           test -s "$W/de.lproj/AppShortcuts.strings" && test -s "$W/en.lproj/AppShortcuts.strings"
           grep -q LogFoodIntent "$W/Metadata.appintents/extract.actionsdata"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("Siri-Sätze:", json.dumps(d.get("autoShortcuts"), ensure_ascii=False)[:1500]); assert d.get("autoShortcuts")' "$W/Metadata.appintents/extract.actionsdata"
+          echo "== Siri auf dem iPhone"
+          test -s "$APP/foods.json" && test -s "$APP/de.lproj/AppShortcuts.strings" && test -s "$APP/de.lproj/InfoPlist.strings"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=json.dumps(d.get("autoShortcuts"), ensure_ascii=False); print("Siri-Sätze iPhone:", s[:300]); assert "LogFoodIntent" in s' "$APP/Metadata.appintents/extract.actionsdata"
+          plutil -extract INAlternativeAppNames json -o - "$APP/Info.plist"; echo
           plutil -extract MCReleaseNotesDE raw "$APP/Info.plist" | head -2
 
       - name: Zusammenfassung

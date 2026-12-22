@@ -8,6 +8,8 @@ pb() { /usr/libexec/PlistBuddy -c "$1" "$PL" 2>/dev/null || true; }
 set_str() { pb "Delete :$1"; /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$PL"; }
 
 set_str CFBundleDisplayName "Dr. Muskel Coach"
+# Weitere Namen, unter denen Siri die App versteht
+plutil -replace INAlternativeAppNames -json '[{"INAlternativeAppName":"Muskel Coach"},{"INAlternativeAppName":"Doktor Muskel Coach"}]' "$PL"
 set_str NSHealthShareUsageDescription "Dr. Muskel Coach liest deine Schritte aus Apple Health, um sie in deinem Tagesfortschritt anzuzeigen."
 set_str NSHealthUpdateUsageDescription "Dr. Muskel Coach speichert deine abgeschlossenen Trainings, Läufe und Radtouren in Apple Health – so zählen sie auch für deine Aktivitätsringe auf der Apple Watch."
 set_str NSCameraUsageDescription "Die Kamera wird für den Essens-Scan und Fortschrittsfotos genutzt."
@@ -57,6 +59,7 @@ cp scripts/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
 gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document >/dev/null || gem install --user-install xcodeproj --no-document >/dev/null
 ruby scripts/add-privacy.rb
 ruby scripts/add-lproj.rb
+ruby scripts/add-siri.rb
 python3 scripts/patch-speech.py
 python3 scripts/patch-health.py
 ruby scripts/add-watch.rb
