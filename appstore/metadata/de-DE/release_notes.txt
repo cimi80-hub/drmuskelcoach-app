@@ -1,5 +1,5 @@
-Version 1.5.1 – Sprache und Uhr verbessert
+Version 1.5.2 – Sprache und Uhr verbessert
 • Spracheingabe am iPhone verbessert
 • Der Coach sagt jetzt das Ende jeder Satzpause an
 • Apple Watch: Gewicht in größeren Schritten einstellen und zur vorherigen Übung zurück
-• Neues App-Icon auf iPhone und Apple Watch
+• Apple Watch: mehr Lebensmittel zur Auswahl, darunter neue Produkte von McDonald’s
