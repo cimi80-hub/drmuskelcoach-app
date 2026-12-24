@@ -1,2 +1,5 @@
-Version 1.5.1 – New icon
-• Dr. Muskel Coach has a new app icon on iPhone and Apple Watch
+Version 1.5.1 – Better voice and watch
+• Improved voice input on iPhone
+• The coach now announces the end of every rest between sets
+• Apple Watch: adjust weight in larger steps and go back to the previous exercise
+• New app icon on iPhone and Apple Watch
