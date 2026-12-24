@@ -635,7 +635,7 @@ struct WorkoutView: View {
                     if !wm.exercises.isEmpty, !wm.paused {
                         Button { list = true } label: { Label(wm.tx("Übung wechseln", "Switch exercise"), systemImage: "list.bullet") }.font(.footnote)
                     }
-                }.padding(.bottom, 20)
+                }.padding(.bottom, 20).padding(.top, -8)   // Platz, den die Leiste mit dem Zurück-Pfeil kostet
             }
             // Fest am unteren Rand: ohne Scrollen erreichbar, auf jeder Uhrgröße
             .safeAreaInset(edge: .bottom, spacing: 4) {
@@ -675,7 +675,7 @@ struct WorkoutView: View {
 
     private func bottomButton(_ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
+            Label(title, systemImage: icon).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 8)
                 .font(.system(size: 17, weight: .semibold, design: .rounded)).foregroundColor(.black)
                 .frame(maxWidth: .infinity, minHeight: 38)
                 .background(Capsule().fill(lime))
@@ -726,7 +726,13 @@ struct WorkoutView: View {
         exerciseName(wm.exTitle.isEmpty ? wm.title : wm.exTitle)
         if wm.editable { setButton } else { setLine }
         if wm.exerciseDone {
-            Button { wm.reopen() } label: { Label(wm.tx("Satz wieder öffnen", "Reopen last set"), systemImage: "arrow.uturn.backward").lineLimit(1).minimumScaleFactor(0.7) }.font(.footnote)
+            Button { wm.reopen() } label: {
+                Label(wm.tx("Satz wieder öffnen", "Reopen last set"), systemImage: "arrow.uturn.backward")
+                    .font(.footnote).lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 32)
+                    .background(Capsule().fill(Color.white.opacity(0.2)))
+            }
+            .buttonStyle(.plain)
         }
     }
 

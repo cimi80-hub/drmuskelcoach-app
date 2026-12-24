@@ -9,6 +9,7 @@ mkdir -p "$OUT" "$APP"; cp "$QUELLE"/*.swift "$HIER/Demo.swift" "$T/"
 # Für Beispieldaten öffnen: Startpunkt, Trainingsstand, Zeit, Unterseite der Ernährung
 perl -0pi -e 's/\@main\n//; s/private func apply\(_ o/func apply(_ o/; s/\@Published private\(set\) var local:/\@Published var local:/; s/builder\?\.elapsedTime\(at: date\) \?\? 0 \}/demoSeconds }/' "$T/DrMuskelWatchApp.swift"
 perl -0pi -e 's/\@State private var path: \[FoodRoute\] = \[\]/\@State private var path: [FoodRoute] = demoPath/' "$T/FoodView.swift"
+perl -0pi -e 's/(\.padding\(\.top, -8\)[^\n]*\n            \})/$1.defaultScrollAnchor(demoScene == "unten" ? .bottom : .top)/' "$T/DrMuskelWatchApp.swift"   # Szene „unten“: Knöpfe am Ende der Ansicht
 grep -q 'demoSeconds }' "$T/DrMuskelWatchApp.swift"; grep -q '= demoPath' "$T/FoodView.swift"
 SDK=$(xcrun --sdk watchsimulator --show-sdk-path)
 xcrun --sdk watchsimulator swiftc -swift-version 5 -O -parse-as-library -target "$(uname -m)-apple-watchos10.0-simulator" -sdk "$SDK" "$T"/*.swift -o "$APP/Demo"
@@ -51,7 +52,7 @@ pruefen-*) # Passt das Wichtigste ohne Scrollen? Nur zum Prüfen, nicht für den
   else geraet "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"; fi
   OUT="$OUT/$2"; mkdir -p "$OUT"; echo "$N" > "$OUT/modell.txt"
   bild aufwaermen start de 0 15; rm -f "$OUT/de_aufwaermen.png"
-  for L in de en; do bild satz satz $L 0; bild satz2 satz2 $L 0; bild pause pause $L 88; bild satz-lang satz-lang $L 0; bild zurueck zurueck $L 0; bild alles-fertig alles-fertig $L 0; done
+  for L in de en; do bild satz satz $L 0; bild satz2 satz2 $L 0; bild pause pause $L 88; bild satz-lang satz-lang $L 0; bild zurueck zurueck $L 0; bild alles-fertig alles-fertig $L 0; bild unten unten $L 0; done
   ls "$OUT"; exit 0;;
 esac
 geraet "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"
