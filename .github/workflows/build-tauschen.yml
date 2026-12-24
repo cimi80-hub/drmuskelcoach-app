@@ -8,11 +8,15 @@ on:
       version:
         description: 'App-Version'
         required: true
-        default: '1.5.1'
+        default: '1.5.2'
       build:
         description: 'Build-Nummer aus TestFlight'
         required: true
-        default: '31'
+        default: '32'
+      von:
+        description: 'Bisherige Nummer, falls die Version umbenannt werden soll (z. B. 1.5.1), sonst leer'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -27,8 +31,9 @@ jobs:
       KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       VERSION: ${{ inputs.version }}
       BUILD: ${{ inputs.build }}
+      VON: ${{ inputs.von }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet pyjwt cryptography
       - run: python3 scripts/test_build_tauschen.py
-      - run: python3 scripts/build_tauschen.py "$VERSION" "$BUILD"
+      - run: python3 scripts/build_tauschen.py "$VERSION" "$BUILD" "$VON"
