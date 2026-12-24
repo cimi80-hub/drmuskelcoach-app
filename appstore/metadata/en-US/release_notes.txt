@@ -1,5 +1,5 @@
-Version 1.5.1 – Better voice and watch
+Version 1.5.2 – Better voice and watch
 • Improved voice input on iPhone
 • The coach now announces the end of every rest between sets
 • Apple Watch: adjust weight in larger steps and go back to the previous exercise
-• New app icon on iPhone and Apple Watch
+• Apple Watch: more foods to choose from, including new McDonald’s items
