@@ -1,0 +1,34 @@
+name: Build im App Store tauschen
+
+# Hängt einen Build an eine Version und trägt die Neuigkeiten (DE + EN) ein. Reicht NICHT zur Prüfung ein.
+# Bricht ab, solange die Version in Prüfung ist: vorher in App Store Connect zurückziehen.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'App-Version'
+        required: true
+        default: '1.5.1'
+      build:
+        description: 'Build-Nummer aus TestFlight'
+        required: true
+        default: '31'
+
+permissions:
+  contents: read
+
+jobs:
+  tauschen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      VERSION: ${{ inputs.version }}
+      BUILD: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - run: python3 scripts/test_build_tauschen.py
+      - run: python3 scripts/build_tauschen.py "$VERSION" "$BUILD"
