@@ -51,7 +51,7 @@ pruefen-*) # Passt das Wichtigste ohne Scrollen? Nur zum Prüfen, nicht für den
   else geraet "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"; fi
   OUT="$OUT/$2"; mkdir -p "$OUT"; echo "$N" > "$OUT/modell.txt"
   bild aufwaermen start de 0 15; rm -f "$OUT/de_aufwaermen.png"
-  for L in de en; do bild satz satz $L 0; bild satz2 satz2 $L 0; bild pause pause $L 88; bild satz-lang satz-lang $L 0; done
+  for L in de en; do bild satz satz $L 0; bild satz2 satz2 $L 0; bild pause pause $L 88; bild satz-lang satz-lang $L 0; bild zurueck zurueck $L 0; bild alles-fertig alles-fertig $L 0; done
   ls "$OUT"; exit 0;;
 esac
 geraet "Apple Watch Ultra 3 (49mm)" "Apple Watch Ultra 2 (49mm)"

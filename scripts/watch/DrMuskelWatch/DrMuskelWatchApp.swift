@@ -7,7 +7,8 @@ import WatchKit
 /// Nachrichten vom iPhone (JSON): t/s/n = Übung/Unterzeile/nächste Übung, d = Satz offen, r = Pausenende (ms),
 /// k = Satz-Kennung, sl = „Satz 2/4“, kg/reps/hold = Werte des Satzes, l = Sprache, mx = Maximalpuls, cmd = pause|resume.
 /// Ohne iPhone in der Nähe führt `LocalWorkout` das Training (auch ein am iPhone gestartetes, sobald es nicht mehr antwortet); es liefert denselben Trainingsstand und versteht dieselben Befehle.
-/// Nachrichten ans iPhone: hr/kcal/t oder cmd = done (k, kg, reps) | rest (v: plus|skip) | pause | resume.
+/// step = Gewichtsschritt der Krone in kg.
+/// Nachrichten ans iPhone: hr/kcal/t oder cmd = done (k, kg, reps) | jump (i, id) | reopen (id) | rest (v: plus|skip) | pause | resume.
 struct WorkoutSummary {
     let title: String
     let seconds: TimeInterval
@@ -44,6 +45,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     @Published var hold = false
     @Published var kg: Double = 0
     @Published var reps: Double = 0
+    private var kgStep = 5.0
     @Published var paused = false
     @Published var summary: WorkoutSummary?
     @Published var english: Bool
@@ -181,6 +183,28 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     func jump(_ x: ExerciseRow) {
         WKInterfaceDevice.current().play(.click)
         send(["cmd": "jump", "i": x.index, "id": x.id])
+    }
+    private func skipped(_ i: Int) -> Bool {
+        let l = local?.items ?? handover?.items ?? []
+        return l.indices.contains(i) && l[i].skip == true
+    }
+    var previousExercise: ExerciseRow? { exercises.prefix(exIndex).last { !skipped($0.index) } }
+    /// Nächste offene Übung: erst weiter hinten, dann ausgelassene von vorn
+    var nextExercise: ExerciseRow? {
+        (Array(exercises.dropFirst(exIndex + 1)) + Array(exercises.prefix(exIndex))).first { $0.done < $0.total && !skipped($0.index) }
+    }
+    var exerciseDone: Bool { exercises.indices.contains(exIndex) && exercises[exIndex].done == exercises[exIndex].total }
+    var allDone: Bool { exerciseDone && nextExercise == nil }
+    /// Eine Übung zurück; eine laufende Satzpause endet dabei, sonst würde sie die Übung verdecken
+    func back() {
+        guard let x = previousExercise else { return }
+        if restEnd != nil { skipRest() }
+        jump(x)
+    }
+    func reopen() {
+        guard exerciseDone else { return }
+        WKInterfaceDevice.current().play(.click)
+        send(["cmd": "reopen", "id": exercises[exIndex].id])
     }
     func undo() { local?.undo(); showLocal(); syncPhone() }
     private func deliver(_ w: LocalWorkout, seconds: Double, end: Date) {
@@ -396,6 +420,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         if key != setKey { setKey = key; edited = false }
         if let k = o["kg"] as? Double, let r = o["reps"] as? Double {
             editable = true
+            kgStep = o["step"] as? Double ?? 5
             if !edited { kg = k; reps = r }
         } else { editable = false }
         // Während „Pausiert“ bleibt die Restzeit eingefroren
@@ -408,7 +433,7 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     }
 
     // MARK: Satz
-    func changeKg(_ steps: Int) { kg = min(999, max(0, kg + Double(steps) * 0.5)); edited = true }
+    func changeKg(_ steps: Int) { kg = turned(kg, by: steps, step: kgStep); edited = true }
     func changeReps(_ steps: Int) { reps = min(999, max(0, reps + Double(steps))); edited = true }
 
     /// Satz auf der Uhr abhaken → iPhone hakt mit
@@ -576,6 +601,7 @@ struct WorkoutView: View {
     @State private var list = false
 
     var body: some View {
+        NavigationStack {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             ScrollView {
                 VStack(spacing: 3) {
@@ -598,8 +624,13 @@ struct WorkoutView: View {
                             Button { wm.togglePause() } label: { Image(systemName: "pause.fill") }
                                 .tint(.yellow).accessibilityLabel(wm.tx("Training pausieren", "Pause workout"))
                         }
-                        Button(role: .destructive) { askEnd = true } label: { Image(systemName: "xmark") }
-                            .tint(.red).accessibilityLabel(wm.tx("Beenden", "End"))
+                        if wm.exercises.isEmpty {
+                            Button(role: .destructive) { askEnd = true } label: { Image(systemName: "xmark") }
+                                .tint(.red).accessibilityLabel(wm.tx("Beenden", "End"))
+                        } else if wm.paused || !wm.allDone {
+                            Button { askEnd = true } label: { Label(wm.tx("Fertig", "Finish"), systemImage: "trophy.fill").lineLimit(1).minimumScaleFactor(0.6) }
+                                .tint(lime).accessibilityLabel(wm.tx("Training beenden", "End workout"))
+                        }
                     }.padding(.top, 6)
                     if !wm.exercises.isEmpty, !wm.paused {
                         Button { list = true } label: { Label(wm.tx("Übung wechseln", "Switch exercise"), systemImage: "list.bullet") }.font(.footnote)
@@ -608,14 +639,29 @@ struct WorkoutView: View {
             }
             // Fest am unteren Rand: ohne Scrollen erreichbar, auf jeder Uhrgröße
             .safeAreaInset(edge: .bottom, spacing: 4) {
-                if !wm.paused, wm.canDone, (wm.restEnd ?? .distantPast) <= ctx.date { doneButton }
+                if !wm.paused {
+                    if wm.allDone { bottomButton(wm.tx("Training fertig", "Finish workout"), "trophy.fill") { askEnd = true } }
+                    else if (wm.restEnd ?? .distantPast) <= ctx.date {
+                        if wm.canDone { bottomButton(wm.tx("Satz fertig", "Set done"), "checkmark") { wm.setDone() } }
+                        else if wm.exerciseDone, let n = wm.nextExercise { bottomButton(wm.tx("Weiter", "Next"), "chevron.right") { wm.jump(n) } }
+                    }
+                }
             }
             .ignoresSafeArea(edges: .bottom)   // der Streifen unter dem Knopf wird für Gewicht und Puls gebraucht
+        }
+        .toolbar {
+            if !wm.paused, wm.previousExercise != nil {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { wm.back() } label: { Image(systemName: "chevron.left") }
+                        .accessibilityLabel(wm.tx("Zurück zur vorherigen Übung", "Back to previous exercise"))
+                }
+            }
+        }
         }
         .sheet(isPresented: $editing) { SetEditor() }
         .sheet(isPresented: $list) { ExerciseList() }
         .confirmationDialog(wm.local != nil || wm.handover != nil ? wm.tx("Training beenden?", "End workout?") : wm.tx("Messung beenden?", "End tracking?"), isPresented: $askEnd, titleVisibility: .visible) {
-            Button(wm.tx("Beenden", "End"), role: .destructive) { wm.finishHere() }
+            Button(wm.allDone ? wm.tx("Fertig 🏆", "Finish 🏆") : wm.tx("Beenden", "End"), role: wm.allDone ? nil : .destructive) { wm.finishHere() }
             Button(wm.tx("Weiter trainieren", "Keep going"), role: .cancel) {}
         } message: {
             if wm.local != nil || wm.handover != nil {
@@ -627,9 +673,9 @@ struct WorkoutView: View {
         }
     }
 
-    private var doneButton: some View {
-        Button { wm.setDone() } label: {
-            Label(wm.tx("Satz fertig", "Set done"), systemImage: "checkmark")
+    private func bottomButton(_ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
                 .font(.system(size: 17, weight: .semibold, design: .rounded)).foregroundColor(.black)
                 .frame(maxWidth: .infinity, minHeight: 38)
                 .background(Capsule().fill(lime))
@@ -679,6 +725,9 @@ struct WorkoutView: View {
         }
         exerciseName(wm.exTitle.isEmpty ? wm.title : wm.exTitle)
         if wm.editable { setButton } else { setLine }
+        if wm.exerciseDone {
+            Button { wm.reopen() } label: { Label(wm.tx("Satz wieder öffnen", "Reopen last set"), systemImage: "arrow.uturn.backward").lineLimit(1).minimumScaleFactor(0.7) }.font(.footnote)
+        }
     }
 
     /// „Übung 2/9 · Satz 2/4“
@@ -780,7 +829,7 @@ struct SetEditor: View {
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(focus == f ? lime : .clear, lineWidth: 2))
         .focusable()
         .focused($focus, equals: f)
-        .digitalCrownRotation(crown, from: -100000, through: 100000, by: 1, sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
+        .digitalCrownRotation(crown, from: -100000, through: 100000, by: 1, sensitivity: f == .kg ? .low : .medium, isContinuous: false, isHapticFeedbackEnabled: true)
         .onTapGesture { focus = f }
     }
 }
