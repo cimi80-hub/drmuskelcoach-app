@@ -37,13 +37,6 @@ s=s.replace(old,'''            if let engine = self.audioEngine, engine.isRunnin
 n=s.count('self.notifyListeners("listeningState", data: ["status": "stopped"])\n                        self.recognitionTask = nil')
 s=s.replace('self.notifyListeners("listeningState", data: ["status": "stopped"])\n                        self.recognitionTask = nil','self.notifyListeners("listeningState", data: ["status": "stopped"])\n                        self.mcRestoreAudio()\n                        self.recognitionTask = nil')
 s=s.replace('                    self.notifyListeners("listeningState", data: ["status": "stopped"])\n                    call.reject(error!.localizedDescription)','                    self.notifyListeners("listeningState", data: ["status": "stopped"])\n                    self.mcRestoreAudio()\n                    call.reject(error!.localizedDescription)')
-# Störgeräusche (z. B. Fernseher) unterdrücken: Apples Sprach-Verarbeitung (Echo- und Rauschunterdrückung) einschalten
-s=s.replace('try audioSession.setMode(AVAudioSession.Mode.default)','try audioSession.setMode(AVAudioSession.Mode.voiceChat)',1)
-old='''            let inputNode: AVAudioInputNode = self.audioEngine!.inputNode
-            let format: AVAudioFormat = inputNode.outputFormat(forBus: 0)'''
-assert old in s
-s=s.replace(old,'''            let inputNode: AVAudioInputNode = self.audioEngine!.inputNode
-            if #available(iOS 13.0, *) { try? inputNode.setVoiceProcessingEnabled(true) }
-            let format: AVAudioFormat = inputNode.outputFormat(forBus: 0)''',1)
+# Kein Voice Processing (Rauschunterdrückung) am inputNode: damit blieb die Spracheingabe in der iPhone-App taub, in der Web-App ging sie
 s=s.replace('self.recognitionRequest?.shouldReportPartialResults = partialResults','self.recognitionRequest?.shouldReportPartialResults = partialResults\n            self.recognitionRequest?.taskHint = .dictation',1)
 open(p,'w').write(s); print('Spracherkennung gepatcht', n, s.count('mcRestoreAudio()'))
