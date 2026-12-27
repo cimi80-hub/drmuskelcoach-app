@@ -1,4 +1,5 @@
-Version 1.5.3 – Mehr Sprachen, einfacheres Tagebuch
-• Neue Sprachen: Spanisch, Türkisch, Französisch, Italienisch, Polnisch und Russisch in den Einstellungen wählbar
-• Einträge löschen: im Ernährungstagebuch einfach nach links wischen
-• Doppelte Produkte: Steht ein Lebensmittel an dem Tag schon im Tagebuch, fragt die App nach
+Version 1.5.4 – Widgets für dein iPhone
+• Foodtracker auf dem Homescreen: Tippe auf „Sprache“ und sag einfach, was du gegessen hast
+• Schnell eintragen: Lebensmittel, die du oft isst, direkt im Widget antippen, ohne die App zu öffnen
+• Dein Tag im Blick: Kalorien, Eiweiß und Training als Widget, auch für den Sperrbildschirm
+Widgets brauchen iOS 17 oder neuer.
