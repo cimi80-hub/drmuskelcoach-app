@@ -1,5 +1,4 @@
-Version 1.5.2 – Better voice and watch
-• Improved voice input on iPhone
-• The coach now announces the end of every rest between sets
-• Apple Watch: adjust weight in larger steps and go back to the previous exercise
-• Apple Watch: more foods to choose from, including new McDonald’s items
+Version 1.5.3 – More languages, easier diary
+• New languages: Spanish, Turkish, French, Italian, Polish and Russian, available in the settings
+• Delete entries: just swipe left in your food diary
+• Duplicate foods: if a food is already in your diary that day, the app asks first
