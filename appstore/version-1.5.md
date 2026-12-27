@@ -53,3 +53,11 @@ Version 1.5 – Apple Watch fully integrated ⌚
 28. Siri auf Uhr und iPhone: „Ernährung in Muskel Coach“, „Essen in Muskelcoach“, „Muskelcoach Essen“. Fragt die Uhr nach Kurzbefehlen mit Siri, zustimmen
 
 Hinweis: Pulszonen brauchen das Alter im Profil (geschätzter Maximalpuls = 220 − Alter).
+
+## Neu in 1.5.2 – Test auf iPhone und Uhr (TestFlight)
+1. iPhone, Coach: Mikrofon antippen und eine Frage sprechen → der Text erscheint. Einmal mit laufendem Fernseher oder Musik wiederholen
+2. Training am iPhone, Satz abhaken, Pause ablaufen lassen → der Coach sagt das Ende an, auch wenn der Satz von der Uhr kam
+3. Uhr-Training: Gewicht mit der Krone ändert sich in 5-kg-Schritten, bei Hanteln in 2,5 kg
+4. Uhr-Training: Pfeil oben links führt zur vorherigen Übung, der Pokal beendet das Training erst nach Rückfrage
+5. Uhr-Ernährung: „Big Rösti“ suchen oder sprechen → McDonald’s-Produkt erscheint und lässt sich speichern
+6. Das Neuigkeiten-Fenster zeigt nach dem Update „Version 1.5.2“

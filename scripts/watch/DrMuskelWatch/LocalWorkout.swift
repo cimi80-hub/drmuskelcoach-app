@@ -12,6 +12,7 @@ struct WatchPlan: Codable, Equatable {
         var walk: Bool           // Laufband: kg = km/h, reps = Minuten
         var ss: Bool             // Supersatz mit der nächsten Übung
         var skip: Bool?          // am iPhone übersprungen
+        var step: Double?        // Gewichtsschritt der Krone in kg (Hanteln 2,5, sonst 5)
         var sets: [SetValue]
     }
     struct Day: Codable, Equatable { var i: Int; var name: String; var t: String; var items: [Item] }
@@ -86,13 +87,13 @@ struct LocalWorkout: Codable, Equatable {
         if let r = restEnd { o["r"] = r.timeIntervalSince1970 * 1000 }
         if let n = nextOpen(after: idx) { o["n"] = items[n].t }
         guard let i = open(idx) else {
-            o["s"] = finished ? (english ? "All done – end your workout 🏁" : "Alles geschafft – Training beenden 🏁") : (english ? "Exercise done ✓" : "Übung fertig ✓")
+            o["s"] = finished ? (english ? "All done 🏁" : "Alles geschafft 🏁") : (english ? "Exercise done ✓" : "Übung fertig ✓")
             return o
         }
         let s = it.sets[i]
         o["d"] = true; o["k"] = key(i); o["hold"] = it.hold
         if it.walk { o["s"] = "\(num(s.kg)) km/h · \(num(s.reps)) \(english ? "min" : "Min")" }
-        else { o["sl"] = "\(set) \(i + 1) \(english ? "of" : "von") \(it.sets.count)"; o["kg"] = s.kg; o["reps"] = s.reps }
+        else { o["sl"] = "\(set) \(i + 1) \(english ? "of" : "von") \(it.sets.count)"; o["kg"] = s.kg; o["reps"] = s.reps; o["step"] = it.step }
         return o
     }
 
@@ -100,6 +101,7 @@ struct LocalWorkout: Codable, Equatable {
         switch o["cmd"] as? String {
         case "done": done(o, now)
         case "jump": if let i = o["i"] as? Int { jump(i) }
+        case "reopen": reopen()
         case "rest":
             if o["v"] as? String == "plus", let r = restEnd { restEnd = r.addingTimeInterval(15) } else { restEnd = nil }
         default: break
@@ -126,6 +128,14 @@ struct LocalWorkout: Codable, Equatable {
 
     /// Andere Übung wählen (Gerät belegt) – die ausgelassene kommt später wieder dran
     mutating func jump(_ i: Int) { if items.indices.contains(i) { idx = i; if items[i].skip == true { items[i].skip = false } } }
+
+    /// Letzten Satz der gewählten, schon fertigen Übung wieder öffnen (aus Versehen abgehakt)
+    private mutating func reopen() {
+        guard items.indices.contains(idx), complete(idx), let s = items[idx].sets.lastIndex(where: { $0.done == true }) else { return }
+        items[idx].sets[s].done = false
+        restEnd = nil
+        if let p = stride(from: lastDone.count - 2, through: 0, by: -2).first(where: { lastDone[$0] == idx && lastDone[$0 + 1] == s }) { lastDone.removeSubrange(p...p + 1) }
+    }
 
     /// Letzten Satz wieder öffnen
     mutating func undo() {
@@ -154,6 +164,12 @@ struct LocalWorkout: Codable, Equatable {
         guard let raw = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return nil }
         return String(data: raw, encoding: .utf8)
     }
+}
+
+/// Gewicht mit der Krone: immer auf den nächsten glatten Schritt, z. B. 62,5 → 65 oder 60 bei 5 kg
+func turned(_ kg: Double, by steps: Int, step: Double) -> Double {
+    let n = kg / step
+    return min(999, max(0, ((steps > 0 ? n.rounded(.down) : n.rounded(.up)) + Double(steps)) * step))
 }
 
 extension WatchPlan {
