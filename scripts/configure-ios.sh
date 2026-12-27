@@ -36,6 +36,7 @@ cat > "$APP/App.entitlements" <<'EOF'
   <key>com.apple.developer.healthkit</key><true/>
   <key>com.apple.developer.healthkit.access</key><array/>
   <key>com.apple.developer.associated-domains</key><array><string>webcredentials:drmuskelcoach.com</string></array>
+  <key>com.apple.security.application-groups</key><array><string>group.com.drmuskelcoach.app</string></array>
 </dict></plist>
 EOF
 PBX=ios/App/App.xcodeproj/project.pbxproj
@@ -63,4 +64,5 @@ ruby scripts/add-siri.rb
 python3 scripts/patch-speech.py
 python3 scripts/patch-health.py
 ruby scripts/add-watch.rb
+ruby scripts/add-widget.rb
 echo "iOS-Projekt eingerichtet"

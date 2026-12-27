@@ -1,0 +1,30 @@
+name: Widget prüfen
+
+# Prüft den Tageswechsel im Widget und nimmt die Ansichten im Simulator auf (Ergebnis als Artefakt). Lädt nichts bei Apple hoch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'scripts/widget/**'
+      - 'tools/widget-bilder/**'
+      - '.github/workflows/widget-pruefen.yml'
+concurrency:
+  group: widget-pruefen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruefen:
+    runs-on: macos-26-intel   # macos-latest ist oft ausgebucht
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tageswechsel
+        run: |
+          swiftc -parse-as-library scripts/widget/WidgetData.swift tools/widget-bilder/pruefen.swift -o "$RUNNER_TEMP/pruefen"
+          TZ=Europe/Berlin "$RUNNER_TEMP/pruefen"
+      - name: Ansichten aufnehmen
+        run: tools/widget-bilder/aufnehmen.sh "$RUNNER_TEMP/bilder"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: widget-bilder
+          path: ${{ runner.temp }}/bilder
