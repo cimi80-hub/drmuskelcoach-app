@@ -28,6 +28,9 @@ pb "Delete :ITSAppUsesNonExemptEncryption"
 plutil -replace MCReleaseNotesDE -string "$(cat appstore/metadata/de-DE/release_notes.txt)" "$PL"
 plutil -replace MCReleaseNotesEN -string "$(cat appstore/metadata/en-US/release_notes.txt)" "$PL"
 
+# Gemeinsamer Speicher mit dem Widget (SharedStore.swift); die Team-Kennung setzt Xcode beim Bauen ein
+set_str MCSharedGroup '$(AppIdentifierPrefix)com.drmuskelcoach.app.shared'
+
 # HealthKit-Berechtigung (wird beim signierten Build wirksam)
 cat > "$APP/App.entitlements" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -36,7 +39,7 @@ cat > "$APP/App.entitlements" <<'EOF'
   <key>com.apple.developer.healthkit</key><true/>
   <key>com.apple.developer.healthkit.access</key><array/>
   <key>com.apple.developer.associated-domains</key><array><string>webcredentials:drmuskelcoach.com</string></array>
-  <key>com.apple.security.application-groups</key><array><string>group.com.drmuskelcoach.app</string></array>
+  <key>keychain-access-groups</key><array><string>$(AppIdentifierPrefix)com.drmuskelcoach.app</string><string>$(AppIdentifierPrefix)com.drmuskelcoach.app.shared</string></array>
 </dict></plist>
 EOF
 PBX=ios/App/App.xcodeproj/project.pbxproj

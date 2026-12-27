@@ -9,6 +9,7 @@ require 'fileutils'
 SRC = 'scripts/widget'
 DST = 'ios/App/DrMuskelWidget'
 FileUtils.rm_rf(DST); FileUtils.cp_r(SRC, DST)
+FileUtils.cp('plugins/watch-bridge/ios/Sources/WatchBridgePlugin/SharedStore.swift', DST)   # gemeinsamer Speicher, gleicher Code wie in der App
 proj = Xcodeproj::Project.open('ios/App/App.xcodeproj')
 app = proj.targets.find { |t| t.name == 'App' } or abort 'Target App fehlt'
 if proj.targets.any? { |t| t.name == 'DrMuskelWidget' }
@@ -16,7 +17,7 @@ if proj.targets.any? { |t| t.name == 'DrMuskelWidget' }
 end
 w = proj.new_target(:app_extension, 'DrMuskelWidget', :ios, '17.0', nil, :swift)
 grp = proj.main_group.new_group('DrMuskelWidget', 'DrMuskelWidget')
-Dir.glob("#{SRC}/*.swift").sort.each { |f| w.source_build_phase.add_file_reference(grp.new_reference(File.basename(f))) }
+Dir.glob("#{DST}/*.swift").sort.each { |f| w.source_build_phase.add_file_reference(grp.new_reference(File.basename(f))) }
 %w[Assets.xcassets PrivacyInfo.xcprivacy].each { |f| w.resources_build_phase.add_file_reference(grp.new_reference(f)) }
 vg = grp.new_variant_group('Localizable.strings')
 %w[de en].each { |l| r = vg.new_reference("#{l}.lproj/Localizable.strings"); r.name = l; r.last_known_file_type = 'text.plist.strings' }

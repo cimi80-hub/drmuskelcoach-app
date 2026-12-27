@@ -7,6 +7,7 @@ on:
     branches: ['claude/**']
     paths:
       - 'scripts/widget/**'
+      - 'plugins/watch-bridge/ios/Sources/WatchBridgePlugin/SharedStore.swift'
       - 'tools/widget-bilder/**'
       - '!tools/widget-bilder/bilder/**'
       - '.github/workflows/widget-pruefen.yml'
@@ -23,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tageswechsel
         run: |
-          swiftc -parse-as-library scripts/widget/WidgetData.swift tools/widget-bilder/pruefen.swift -o "$RUNNER_TEMP/pruefen"
+          swiftc -parse-as-library plugins/watch-bridge/ios/Sources/WatchBridgePlugin/SharedStore.swift scripts/widget/WidgetData.swift tools/widget-bilder/pruefen.swift -o "$RUNNER_TEMP/pruefen"
           TZ=Europe/Berlin "$RUNNER_TEMP/pruefen"
       - name: Ansichten aufnehmen
         run: tools/widget-bilder/aufnehmen.sh "$PWD/tools/widget-bilder/bilder"

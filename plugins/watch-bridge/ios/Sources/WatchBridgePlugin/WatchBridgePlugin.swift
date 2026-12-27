@@ -113,17 +113,18 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     }
 
     // MARK: Widget auf dem Homescreen (scripts/widget)
-    private static let shared = UserDefaults(suiteName: "group.com.drmuskelcoach.app"), widgetInbox = "inbox."
     private var link: (target: String, at: Date)?
 
     /// Stand für das Widget ablegen und es neu zeichnen lassen, wenn sich etwas geändert hat
     @objc func widget(_ call: CAPPluginCall) {
-        guard let json = call.getString("json"), let d = Self.shared else { call.reject("widget"); return }
-        if d.string(forKey: "widget") != json {
-            d.set(json, forKey: "widget")
-            WidgetCenter.shared.reloadAllTimelines()
+        guard let json = call.getString("json") else { call.reject("widget"); return }
+        inboxQueue.async {
+            if SharedStore.get("widget") != json {
+                guard SharedStore.set("widget", json) else { call.reject("store"); return }
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+            call.resolve()
         }
-        call.resolve()
     }
     /// Wohin das Widget führen soll. Gilt einmal und nur kurz, damit die App nicht viel später noch springt.
     @objc func widgetLink(_ call: CAPPluginCall) {
@@ -154,9 +155,7 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         try? WCSession.default.updateApplicationContext(c)
     }
     /// Uhr, Siri und Widget. Das Widget legt jeden Eintrag unter einem eigenen Schlüssel ab (QuickEntry in scripts/widget).
-    private func widgetEntries() -> [String: String] {
-        (Self.shared?.dictionaryRepresentation() ?? [:]).filter { $0.key.hasPrefix(Self.widgetInbox) }.compactMapValues { $0 as? String }
-    }
+    private func widgetEntries() -> [String: String] { SharedStore.all(prefix: "inbox.") }
     @objc func foodInbox(_ call: CAPPluginCall) {
         inboxQueue.async { call.resolve(["entries": (UserDefaults.standard.stringArray(forKey: Self.foodKey) ?? []) + self.widgetEntries().values]) }
     }
@@ -164,7 +163,7 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         let done = Set((call.getArray("entries") ?? []).compactMap { $0 as? String })
         inboxQueue.async {
             let mine = self.widgetEntries().filter { done.contains($0.value) }
-            for k in mine.keys { Self.shared?.removeObject(forKey: k) }
+            for k in mine.keys { SharedStore.remove(k) }
             if !mine.isEmpty { WidgetCenter.shared.reloadAllTimelines() }
         }
         ack(call, Self.foodKey)

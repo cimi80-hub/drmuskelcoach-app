@@ -4,8 +4,14 @@ set -euo pipefail
 OUT=$1; HIER=$(cd "$(dirname "$0")" && pwd); QUELLE="$HIER/../../scripts/widget"
 T=$(mktemp -d); APP="$T/Demo.app"; ID=com.drmuskelcoach.widgetbilder
 mkdir -p "$OUT" "$APP"
+cat > "$T/rechte.plist" <<P
+<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>
+<key>application-identifier</key><string>TEST.$ID</string><key>keychain-access-groups</key><array><string>TEST.$ID</string></array>
+</dict></plist>
+P
 xcrun --sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
-  "$QUELLE/WidgetData.swift" "$QUELLE/WidgetViews.swift" "$QUELLE/WidgetIntents.swift" "$HIER/Demo.swift" -o "$APP/Demo"
+  "$QUELLE/WidgetData.swift" "$QUELLE/WidgetViews.swift" "$QUELLE/WidgetIntents.swift" "$HIER/../../plugins/watch-bridge/ios/Sources/WatchBridgePlugin/SharedStore.swift" "$HIER/Demo.swift" \
+  -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker "$T/rechte.plist" -o "$APP/Demo"
 xcrun actool "$QUELLE/Assets.xcassets" --compile "$APP" --platform iphonesimulator --minimum-deployment-target 17.0 >/dev/null
 cp -R "$QUELLE"/*.lproj "$APP/"
 cat > "$APP/Info.plist" <<P

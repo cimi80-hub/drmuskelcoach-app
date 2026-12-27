@@ -34,6 +34,17 @@ func demo() -> [DayState] {
 @main
 struct DemoApp: App { var body: some Scene { WindowGroup { DemoView().environment(\.locale, Locale(identifier: "de")) } } }
 
+/// Speichert, liest und löscht im echten Schlüsselbund des Simulators
+let store: String = {
+    let q = WidgetData.Quick(fid: "x", name: "Skyr", amount: "250 g", grams: 250, unit: "g", kcal100: 60, p100: 10)
+    QuickEntry.all().forEach { $0.remove() }
+    QuickEntry(q, at: Date(timeIntervalSince1970: 1)).save(); QuickEntry(q, at: Date(timeIntervalSince1970: 2)).save()
+    let a = QuickEntry.all(); a.last?.remove(); let b = QuickEntry.all(); b.forEach { $0.remove() }
+    SharedStore.set("widget", "1"); SharedStore.set("widget", "2"); let w = SharedStore.get("widget"); SharedStore.remove("widget")
+    let ok = a.count == 2 && b.count == 1 && b[0].ts == 1000 && w == "2" && QuickEntry.all().isEmpty
+    return ok ? "Speicher ✓" : "Speicher FEHLER \(a.count) \(b.count) \(w ?? "-")"
+}()
+
 struct DemoView: View {
     var body: some View {
         let d = demo()
@@ -44,6 +55,7 @@ struct DemoView: View {
             HStack(spacing: 20) {
                 FoodCircular(s: d[0]).frame(width: 72, height: 72)
                 TrainingRectangular(s: d[0]).frame(width: 160, height: 72)
+                Text(store).font(.caption)
             }.foregroundStyle(.white)
         }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(red: 0.14, green: 0.25, blue: 0.35)).ignoresSafeArea()
     }

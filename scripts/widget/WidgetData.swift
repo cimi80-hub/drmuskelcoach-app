@@ -18,9 +18,8 @@ struct WidgetData: Decodable {
     var training: Training?
     var quick: [Quick]?
 
-    static let group = "group.com.drmuskelcoach.app"
     static func load() -> WidgetData? {
-        guard let s = UserDefaults(suiteName: group)?.string(forKey: "widget"), let d = s.data(using: .utf8) else { return nil }
+        guard let s = SharedStore.get("widget"), let d = s.data(using: .utf8) else { return nil }
         return try? JSONDecoder().decode(WidgetData.self, from: d)
     }
     func text(_ k: String) -> String { t[k] ?? "" }
@@ -88,13 +87,10 @@ struct QuickEntry: Codable {
         return h < 10.5 ? "fruehstueck" : h < 15 ? "mittag" : h < 17.5 ? "snack" : "abend"
     }
 
-    static func all(_ d: UserDefaults? = UserDefaults(suiteName: WidgetData.group)) -> [QuickEntry] {
-        (d?.dictionaryRepresentation() ?? [:]).filter { $0.key.hasPrefix(prefix) }
-            .compactMap { ($0.value as? String)?.data(using: .utf8) }.compactMap { try? JSONDecoder().decode(QuickEntry.self, from: $0) }.sorted { $0.ts < $1.ts }
+    static func all(_ stored: [String: String] = SharedStore.all(prefix: prefix)) -> [QuickEntry] {
+        stored.values.compactMap { try? JSONDecoder().decode(QuickEntry.self, from: Data($0.utf8)) }.sorted { $0.ts < $1.ts }
     }
-    func save(_ d: UserDefaults? = UserDefaults(suiteName: WidgetData.group)) {
-        guard let raw = try? JSONEncoder().encode(self), let s = String(data: raw, encoding: .utf8) else { return }
-        d?.set(s, forKey: Self.prefix + id)
-    }
-    func remove(_ d: UserDefaults? = UserDefaults(suiteName: WidgetData.group)) { d?.removeObject(forKey: Self.prefix + id) }
+    var json: String { (try? JSONEncoder().encode(self)).flatMap { String(data: $0, encoding: .utf8) } ?? "" }
+    func save() { SharedStore.set(Self.prefix + id, json) }
+    func remove() { SharedStore.remove(Self.prefix + id) }
 }
