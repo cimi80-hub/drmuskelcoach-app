@@ -4,6 +4,7 @@ import WidgetKit
 enum Look {
     static let green = Color(red: 0.776, green: 1, blue: 0.239), orange = Color(red: 1, green: 0.478, blue: 0.271)
     static let muted = Color(red: 0.604, green: 0.639, blue: 0.659), track = Color(red: 0.169, green: 0.188, blue: 0.204)
+    static let dark = Color(red: 0.063, green: 0.078, blue: 0.039)
     static let background = LinearGradient(colors: [Color(red: 0.106, green: 0.133, blue: 0.071), Color(red: 0.067, green: 0.078, blue: 0.086)],
                                            startPoint: .topLeading, endPoint: .center)
     static func title(_ size: CGFloat) -> Font { .system(size: size, weight: .bold).width(.condensed) }
@@ -43,6 +44,7 @@ struct Ring: View {
 
 struct FoodSmall: View {
     var s: DayState
+    var showProtein = true
     var body: some View {
         if let f = s.data.food {
             let left = f.goalKcal - s.kcal
@@ -54,9 +56,9 @@ struct FoodSmall: View {
                         Text(s.data.text(left < 0 ? "over" : "left")).font(.system(size: 10.5)).foregroundStyle(Look.muted)
                     }.lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 15)
                 }.aspectRatio(1, contentMode: .fit)
-                (Text(s.number(s.protein)).bold().foregroundColor(.white)
+                if showProtein { (Text(s.number(s.protein)).bold().foregroundColor(.white)
                     + Text(" / \(s.number(f.goalP)) \(s.data.text("protein"))").foregroundColor(Look.muted))
-                    .font(.system(size: 12)).lineLimit(1).minimumScaleFactor(0.7)
+                    .font(.system(size: 12)).lineLimit(1).minimumScaleFactor(0.7) }
             }.frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityElement(children: .combine)
         } else { FoodOff(s: s) }
     }
@@ -144,18 +146,73 @@ struct DayMedium: View {
                 }
             }
             Spacer(minLength: 4)
-            HStack(spacing: 8) { button("training", main: true); button("food"); button("coach") }
+            HStack(spacing: 6) {
+                LinkButton(s: s, target: "training"); LinkButton(s: s, target: "food"); LinkButton(s: s, target: "coach")
+                LinkButton(s: s, target: "voice", icon: "mic.fill", filled: fullColor)
+            }
         }
     }
-    /// Eingefärbter Homescreen (iOS 18): gefüllte Flächen werden einfarbig, deshalb dort nur leicht hinterlegt
-    private func button(_ target: String, main: Bool = false) -> some View {
-        let filled = main && fullColor
-        return Link(destination: Look.url(target)) {
-            Text(s.data.text("go_" + target)).font(.system(size: 12.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                .foregroundStyle(filled ? Color(red: 0.063, green: 0.078, blue: 0.039) : .white)
-                .padding(.horizontal, 4).frame(maxWidth: .infinity).frame(height: 32)
-                .background(RoundedRectangle(cornerRadius: 11).fill(filled ? AnyShapeStyle(Look.green) : AnyShapeStyle(.white.opacity(0.12))))
+}
+
+/// Knopf, der die App an der richtigen Stelle öffnet
+struct LinkButton: View {
+    var s: DayState, target: String, icon: String?, filled = false
+    var body: some View {
+        Link(destination: Look.url(target)) {
+            HStack(spacing: 3) {
+                if let icon { Image(systemName: icon).font(.system(size: 12)) }
+                Text(s.data.text("go_" + target)).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.65)
+            }
+            .foregroundStyle(filled ? Look.dark : .white).padding(.horizontal, 5).frame(maxWidth: .infinity).frame(height: 32)
+            .background(RoundedRectangle(cornerRadius: 11).fill(filled ? AnyShapeStyle(Look.green) : AnyShapeStyle(.white.opacity(0.12))))
         }
+    }
+}
+
+/// Foodtracker: oft Gegessenes mit einem Tipp eintragen (ohne App), sprechen oder suchen (öffnet die App dort)
+struct FoodMedium: View {
+    var s: DayState
+    var fullColor = true
+    var body: some View {
+        if s.data.food == nil { FoodOff(s: s) } else {
+            let quick = Array((s.data.quick ?? []).prefix(4))
+            HStack(spacing: 12) {
+                VStack(spacing: 6) {
+                    FoodSmall(s: s, showProtein: s.pending.isEmpty)
+                    if !s.pending.isEmpty {
+                        Button(intent: UndoIntent()) {
+                            Label(s.data.text("undo"), systemImage: "arrow.uturn.backward").font(.system(size: 11, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
+                                .foregroundStyle(.white).padding(.horizontal, 6).frame(maxWidth: .infinity).frame(height: 26).background(Capsule().fill(.white.opacity(0.12)))
+                        }.buttonStyle(.plain)
+                    }
+                }.frame(width: 96)
+                VStack(spacing: 6) {
+                    HStack(spacing: 6) {
+                        LinkButton(s: s, target: "voice", icon: "mic.fill", filled: fullColor)
+                        LinkButton(s: s, target: "search", icon: "magnifyingglass")
+                    }
+                    if quick.isEmpty {
+                        Text(s.data.text("quickHint")).font(.system(size: 12)).foregroundStyle(Look.muted).minimumScaleFactor(0.7).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        ForEach(0..<2, id: \.self) { row in
+                            HStack(spacing: 6) { ForEach(quick.dropFirst(row * 2).prefix(2), id: \.self) { chip($0) } }
+                        }
+                        if quick.count < 3 { Spacer(minLength: 0) }
+                    }
+                }
+            }
+        }
+    }
+    private func chip(_ q: WidgetData.Quick) -> some View {
+        let n = s.pending.filter { $0.fid == q.fid }.count
+        return Button(intent: QuickAddIntent(q)) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(q.name).font(.system(size: 11.5, weight: .bold)).foregroundStyle(.white)
+                Text(n > 0 ? "✓ \(n)×  \(q.amount)" : "+ \(q.amount) · \(s.number(q.kcal100 * q.grams / 100)) kcal")
+                    .font(.system(size: 10)).foregroundStyle(n > 0 ? Look.green : Look.muted).minimumScaleFactor(0.7)
+            }.lineLimit(1).padding(.horizontal, 8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 11).fill(.white.opacity(0.08)))
+        }.buttonStyle(.plain)
     }
 }
 

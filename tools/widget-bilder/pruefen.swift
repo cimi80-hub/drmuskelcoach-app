@@ -20,6 +20,17 @@ struct Pruefen {
         guard case .rest(nil) = late.training else { fatalError("später") }
         let leer = try! JSONDecoder().decode(WidgetData.self, from: Data(#"{"loc":"en","t":{},"food":null,"training":null}"#.utf8))
         guard case .none = DayState(leer, on: Date()).training else { fatalError("leer") }
+        // Eintrag aus dem Widget: zählt sofort mit, aber nur an seinem Tag, und lässt sich zurücknehmen
+        let store = UserDefaults(suiteName: "widget-pruefung")!; store.removePersistentDomain(forName: "widget-pruefung")
+        let skyr = WidgetData.Quick(fid: "x", name: "Skyr", amount: "250 g", grams: 250, unit: "g", kcal100: 60, p100: 10), noon = DayState.parse("2026-12-27")!.addingTimeInterval(12 * 3600)
+        QuickEntry(skyr, at: noon).save(store); QuickEntry(skyr, at: noon.addingTimeInterval(1)).save(store)
+        var all = QuickEntry.all(store); precondition(all.count == 2 && all[0].meal == "mittag" && all[0].date == "2026-12-27")
+        let plus = DayState(d, on: noon, pending: all); precondition(plus.kcal == 1540.4 && plus.protein == 146 && plus.pending.count == 2)
+        precondition(DayState(d, on: noon.addingTimeInterval(86400), pending: all).kcal == 0)
+        all.last!.remove(store); precondition(QuickEntry.all(store).count == 1)
+        for (h, m) in [(10.4, "fruehstueck"), (10.5, "mittag"), (15, "snack"), (17.5, "abend"), (0, "fruehstueck")] {
+            precondition(QuickEntry.meal(DayState.parse("2026-12-27")!.addingTimeInterval(h * 3600)) == m)
+        }
         print("Widget: Tageswechsel in Ordnung")
     }
 }

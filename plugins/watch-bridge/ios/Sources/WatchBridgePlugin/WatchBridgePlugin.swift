@@ -113,11 +113,12 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     }
 
     // MARK: Widget auf dem Homescreen (scripts/widget)
+    private static let shared = UserDefaults(suiteName: "group.com.drmuskelcoach.app"), widgetInbox = "inbox."
     private var link: (target: String, at: Date)?
 
     /// Stand für das Widget ablegen und es neu zeichnen lassen, wenn sich etwas geändert hat
     @objc func widget(_ call: CAPPluginCall) {
-        guard let json = call.getString("json"), let d = UserDefaults(suiteName: "group.com.drmuskelcoach.app") else { call.reject("widget"); return }
+        guard let json = call.getString("json"), let d = Self.shared else { call.reject("widget"); return }
         if d.string(forKey: "widget") != json {
             d.set(json, forKey: "widget")
             WidgetCenter.shared.reloadAllTimelines()
@@ -152,8 +153,22 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
               WCSession.default.isWatchAppInstalled else { return }
         try? WCSession.default.updateApplicationContext(c)
     }
-    @objc func foodInbox(_ call: CAPPluginCall) { inbox(call, Self.foodKey) }
-    @objc func foodAck(_ call: CAPPluginCall) { ack(call, Self.foodKey) }
+    /// Uhr, Siri und Widget. Das Widget legt jeden Eintrag unter einem eigenen Schlüssel ab (QuickEntry in scripts/widget).
+    private func widgetEntries() -> [String: String] {
+        (Self.shared?.dictionaryRepresentation() ?? [:]).filter { $0.key.hasPrefix(Self.widgetInbox) }.compactMapValues { $0 as? String }
+    }
+    @objc func foodInbox(_ call: CAPPluginCall) {
+        inboxQueue.async { call.resolve(["entries": (UserDefaults.standard.stringArray(forKey: Self.foodKey) ?? []) + self.widgetEntries().values]) }
+    }
+    @objc func foodAck(_ call: CAPPluginCall) {
+        let done = Set((call.getArray("entries") ?? []).compactMap { $0 as? String })
+        inboxQueue.async {
+            let mine = self.widgetEntries().filter { done.contains($0.value) }
+            for k in mine.keys { Self.shared?.removeObject(forKey: k) }
+            if !mine.isEmpty { WidgetCenter.shared.reloadAllTimelines() }
+        }
+        ack(call, Self.foodKey)
+    }
     @objc func workoutInbox(_ call: CAPPluginCall) { inbox(call, Self.workoutKey) }
     @objc func workoutAck(_ call: CAPPluginCall) { ack(call, Self.workoutKey) }
     private func inbox(_ call: CAPPluginCall, _ key: String) {

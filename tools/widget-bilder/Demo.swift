@@ -9,14 +9,16 @@ func demo() -> [DayState] {
     let week = key(DayState.monday(now))
     let de = ["day": "Dein Tag", "due": "Heute dran", "today": "Heute", "rest": "Ruhetag", "done": "Erledigt", "left": "kcal übrig", "over": "kcal drüber",
               "protein": "g Eiweiß", "noPlan": "Noch kein Plan", "foodOff": "Ernährung gehört zur Vollversion.",
-              "go_training": "Training", "go_food": "Essen", "go_coach": "Coach"]
+              "go_training": "Training", "go_food": "Essen", "go_coach": "Coach", "go_voice": "Sprache", "go_search": "Suchen", "undo": "Rückgängig", "quickHint": "Was du oft isst, erscheint hier."]
     let ru = ["day": "Твой день", "due": "Сегодня по плану", "today": "Сегодня", "rest": "День отдыха", "done": "Готово", "left": "ккал осталось", "over": "ккал сверх",
-              "protein": "г белка", "go_training": "Тренировка", "go_food": "Питание", "go_coach": "Тренер"]
+              "protein": "г белка", "go_training": "Тренировка", "go_food": "Питание", "go_coach": "Тренер", "go_voice": "Голос", "go_search": "Поиск", "undo": "Отменить"]
     func food(_ k: Double, _ p: Double) -> WidgetData.Food { .init(day: day(0), kcal: k, p: p, goalKcal: 2150, goalP: 156) }
     func plan(_ name: String, _ info: String, _ dates: [String], done: String? = nil, _ text: String = "2 von 3 Trainings") -> WidgetData.Training {
         .init(name: name, info: info, dates: dates, doneDay: done == nil ? nil : day(0), doneName: done, week: week, weekText: text, weekEmpty: "0 von 3 Trainings")
     }
-    let list: [WidgetData]
+    let quick: [WidgetData.Quick] = [("Skyr", 250, 63, 11), ("Banane", 120, 93, 1), ("Haferflocken", 60, 370, 13), ("Hähnchendöner mit Knoblauchsoße", 380, 195, 12)]
+        .map { .init(fid: $0.0, name: $0.0, amount: "\(Int($0.1)) g", grams: $0.1, unit: "g", kcal100: $0.2, p100: $0.3) }
+    var list: [WidgetData]
     switch scene {
     case "heute": list = [WidgetData(loc: "de", t: de, food: food(1240, 96), training: plan("Brust & Trizeps", "6 Übungen", [day(0), day(2)])),
                           WidgetData(loc: "de", t: de, food: food(0, 0), training: plan("Beine & Po", "7 Übungen", [day(2)])),
@@ -25,7 +27,8 @@ func demo() -> [DayState] {
                      WidgetData(loc: "de", t: de, food: food(1240, 96), training: plan("Ganzkörper – Schwerpunkt Schultern und Rücken", "8 Übungen", [day(0)])),
                      WidgetData(loc: "de", t: de, food: nil, training: nil)]
     }
-    return list.map { DayState($0, on: now) }
+    if scene == "heute" { list[0].quick = quick; list[1].quick = quick; list[2].quick = [] } else { list[0].quick = Array(quick.prefix(1)) }
+    return list.enumerated().map { DayState($1, on: now, pending: scene == "heute" && $0 == 1 ? [QuickEntry(quick[0]), QuickEntry(quick[0])] : []) }
 }
 
 @main
@@ -33,15 +36,14 @@ struct DemoApp: App { var body: some Scene { WindowGroup { DemoView().environmen
 
 struct DemoView: View {
     var body: some View {
-        VStack(spacing: 10) {
-            ForEach(Array(demo().enumerated()), id: \.offset) { i, s in
-                tile(DayMedium(s: s, fullColor: i != 1 || scene == "heute"), 338)
-                if i < 2 { HStack(spacing: 22) { tile(FoodSmall(s: s), 158); tile(TrainingSmall(s: s), 158) } }
-            }
+        let d = demo()
+        VStack(spacing: 8) {
+            tile(DayMedium(s: d[0]), 338)
+            ForEach(0..<3, id: \.self) { i in tile(FoodMedium(s: d[i], fullColor: i != 2), 338) }
+            HStack(spacing: 22) { tile(FoodSmall(s: d[1]), 158); tile(TrainingSmall(s: d[1]), 158) }
             HStack(spacing: 20) {
-                FoodCircular(s: demo()[0]).frame(width: 72, height: 72)
-                TrainingRectangular(s: demo()[0]).frame(width: 160, height: 72)
-                if scene != "heute" { tile(OpenAppView(), 130) }
+                FoodCircular(s: d[0]).frame(width: 72, height: 72)
+                TrainingRectangular(s: d[0]).frame(width: 160, height: 72)
             }.foregroundStyle(.white)
         }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(red: 0.14, green: 0.25, blue: 0.35)).ignoresSafeArea()
     }
