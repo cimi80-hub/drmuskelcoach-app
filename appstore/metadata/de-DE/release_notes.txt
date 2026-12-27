@@ -1,5 +1,4 @@
-Version 1.5.2 – Sprache und Uhr verbessert
-• Spracheingabe am iPhone verbessert
-• Der Coach sagt jetzt das Ende jeder Satzpause an
-• Apple Watch: Gewicht in größeren Schritten einstellen und zur vorherigen Übung zurück
-• Apple Watch: mehr Lebensmittel zur Auswahl, darunter neue Produkte von McDonald’s
+Version 1.5.3 – Mehr Sprachen, einfacheres Tagebuch
+• Neue Sprachen: Spanisch, Türkisch, Französisch, Italienisch, Polnisch und Russisch in den Einstellungen wählbar
+• Einträge löschen: im Ernährungstagebuch einfach nach links wischen
+• Doppelte Produkte: Steht ein Lebensmittel an dem Tag schon im Tagebuch, fragt die App nach
