@@ -1,0 +1,11 @@
+"day.name" = "Dein Tag";
+"day.info" = "Heutiges Training, Kalorien und Eiweiß auf einen Blick.";
+"training.name" = "Training";
+"training.info" = "Was heute auf deinem Plan steht.";
+"open" = "Öffne die App einmal, dann erscheint hier dein Tag.";
+"food.name" = "Foodtracker";
+"food.info" = "Oft Gegessenes mit einem Tipp eintragen, sprechen oder suchen.";
+"voice.name" = "Foodtracker Sprache";
+"voice.info" = "Öffnet das Mikrofon, du sagst nur noch, was du gegessen hast.";
+"food.add" = "Essen eintragen";
+"food.undo" = "Letzten Eintrag zurücknehmen";

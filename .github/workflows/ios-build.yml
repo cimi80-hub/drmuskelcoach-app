@@ -6,6 +6,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Mac bei GitHub. Ist macos-latest ausgebucht, macos-26-intel nehmen (gleiches Xcode)'
+        type: choice
+        options: [macos-latest, macos-26-intel]
+        default: macos-latest
 
 concurrency:
   group: ios-build-${{ github.ref }}   # je Branch, damit sich Builds verschiedener Branches nicht abbrechen
@@ -13,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ${{ github.event.inputs.runner || 'macos-latest' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +55,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" 2>&1 && ok=1 || ok=0
           tail -40 "$RUNNER_TEMP/build.log"
           echo "== Fehler und Warnungen aus eigenem Code"
-          grep -E "error:|(DrMuskelWatch|WatchBridge|SiriFood)[^ ]*:.*warning:|AppShortcut|Metadata extraction skipped" "$RUNNER_TEMP/build.log" | sort -u | head -60 || true
+          grep -E "error:|(DrMuskelWatch|DrMuskelWidget|WatchBridge|SiriFood)[^ ]*:.*warning:|AppShortcut|Metadata extraction skipped" "$RUNNER_TEMP/build.log" | sort -u | head -60 || true
           test "$ok" = 1
 
       - name: Inhalt der Uhr-App prüfen
@@ -71,6 +77,12 @@ jobs:
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=json.dumps(d.get("autoShortcuts"), ensure_ascii=False); print("Siri-Sätze iPhone:", s[:300]); assert "LogFoodIntent" in s' "$APP/Metadata.appintents/extract.actionsdata"
           plutil -extract INAlternativeAppNames json -o - "$APP/Info.plist"; echo
           plutil -extract MCReleaseNotesDE raw "$APP/Info.plist" | head -2
+
+      - name: Widget prüfen
+        run: |
+          W="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app/PlugIns/DrMuskelWidget.appex"
+          test -s "$W/Assets.car" && test -s "$W/PrivacyInfo.xcprivacy" && test -s "$W/de.lproj/Localizable.strings" && test -s "$W/en.lproj/Localizable.strings"
+          test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$W/Info.plist")" = com.apple.widgetkit-extension
 
       - name: Zusammenfassung
         if: always()

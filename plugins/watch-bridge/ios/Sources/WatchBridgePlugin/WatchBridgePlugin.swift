@@ -2,6 +2,7 @@ import Foundation
 import Capacitor
 import HealthKit
 import WatchConnectivity
+import WidgetKit
 
 /// Startet das Training auf der Apple Watch (eigene Watch-App) und leitet die
 /// live gespiegelten Pulswerte an die Web-App weiter.
@@ -20,7 +21,9 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "foodInbox", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "foodAck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "workoutInbox", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "workoutAck", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "workoutAck", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widgetLink", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var mirror: AnyObject?      // MirrorHandler (iOS 17+)
@@ -31,6 +34,12 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         // Siri hat auf dem iPhone Essen eingetragen
         NotificationCenter.default.addObserver(forName: Notification.Name("SiriFoodAdded"), object: nil, queue: .main) { [weak self] _ in
             self?.notifyListeners("watchFood", data: [:])
+        }
+        // Auf das Widget getippt (drmuskelcoach://widget/<Ziel>)
+        NotificationCenter.default.addObserver(forName: .capacitorOpenURL, object: nil, queue: .main) { [weak self] n in
+            guard let self, let u = (n.object as? [String: Any])?["url"] as? URL, u.scheme == "drmuskelcoach", u.host == "widget" else { return }
+            self.link = (u.lastPathComponent, Date())
+            self.notifyListeners("widgetLink", data: [:])
         }
         if WCSession.isSupported() {
             WCSession.default.delegate = self
@@ -103,6 +112,28 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
                       "notesDe": i["MCReleaseNotesDE"] as? String ?? "", "notesEn": i["MCReleaseNotesEN"] as? String ?? ""])
     }
 
+    // MARK: Widget auf dem Homescreen (scripts/widget)
+    private var link: (target: String, at: Date)?
+
+    /// Stand für das Widget ablegen und es neu zeichnen lassen, wenn sich etwas geändert hat
+    @objc func widget(_ call: CAPPluginCall) {
+        guard let json = call.getString("json") else { call.reject("widget"); return }
+        inboxQueue.async {
+            if SharedStore.get("widget") != json {
+                guard SharedStore.set("widget", json) else { call.reject("store"); return }
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+            call.resolve()
+        }
+    }
+    /// Wohin das Widget führen soll. Gilt einmal und nur kurz, damit die App nicht viel später noch springt.
+    @objc func widgetLink(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let l = self.link; self.link = nil
+            if let l, Date().timeIntervalSince(l.at) < 60 { call.resolve(["target": l.target]) } else { call.resolve() }
+        }
+    }
+
     // MARK: Einträge von der Uhr (Ernährung und Trainings ohne iPhone)
     // Einträge bleiben im Posteingang, bis die Web-App sie gespeichert und bestätigt hat.
     private static let foodKey = "watchFoodInbox", workoutKey = "watchWorkoutInbox"
@@ -123,8 +154,20 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
               WCSession.default.isWatchAppInstalled else { return }
         try? WCSession.default.updateApplicationContext(c)
     }
-    @objc func foodInbox(_ call: CAPPluginCall) { inbox(call, Self.foodKey) }
-    @objc func foodAck(_ call: CAPPluginCall) { ack(call, Self.foodKey) }
+    /// Uhr, Siri und Widget. Das Widget legt jeden Eintrag unter einem eigenen Schlüssel ab (QuickEntry in scripts/widget).
+    private func widgetEntries() -> [String: String] { SharedStore.all(prefix: "inbox.") }
+    @objc func foodInbox(_ call: CAPPluginCall) {
+        inboxQueue.async { call.resolve(["entries": (UserDefaults.standard.stringArray(forKey: Self.foodKey) ?? []) + self.widgetEntries().values]) }
+    }
+    @objc func foodAck(_ call: CAPPluginCall) {
+        let done = Set((call.getArray("entries") ?? []).compactMap { $0 as? String })
+        inboxQueue.async {
+            let mine = self.widgetEntries().filter { done.contains($0.value) }
+            for k in mine.keys { SharedStore.remove(k) }
+            if !mine.isEmpty { WidgetCenter.shared.reloadAllTimelines() }
+        }
+        ack(call, Self.foodKey)
+    }
     @objc func workoutInbox(_ call: CAPPluginCall) { inbox(call, Self.workoutKey) }
     @objc func workoutAck(_ call: CAPPluginCall) { ack(call, Self.workoutKey) }
     private func inbox(_ call: CAPPluginCall, _ key: String) {

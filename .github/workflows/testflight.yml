@@ -19,6 +19,10 @@ on:
         type: choice
         options: [macos-latest, macos-26-intel]
         default: macos-latest
+      nur_pruefen:
+        description: 'Nur signiert bauen und nichts zu Apple hochladen'
+        type: boolean
+        default: false
 
 concurrency:
   group: testflight
@@ -33,6 +37,7 @@ jobs:
       KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ISSUER: ${{ secrets.ASC_ISSUER_ID }}
       KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ZIEL: ${{ github.event.inputs.nur_pruefen == 'true' && 'export' || 'upload' }}
       VERSION: ${{ github.event.inputs.version || '1.0.0' }}
     steps:
       - name: Secrets prüfen
@@ -96,7 +101,7 @@ jobs:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>$ZIEL</string>
             <key>teamID</key><string>$TEAM</string>
             <key>signingStyle</key><string>automatic</string>
             <key>uploadSymbols</key><true/>
@@ -114,6 +119,7 @@ jobs:
           {
             echo "### Dr. Muskel Coach – TestFlight"
             echo "- Version: $VERSION (Build ${{ github.run_number }})"
-            echo "- Nach ca. 10–30 Minuten erscheint der Build in App Store Connect › TestFlight."
+            if [ "$ZIEL" = export ]; then echo "- Nur geprüft, nichts hochgeladen."
+            else echo "- Nach ca. 10–30 Minuten erscheint der Build in App Store Connect › TestFlight."; fi
           } >> "$GITHUB_STEP_SUMMARY"
           rm -rf "$RUNNER_TEMP/keys"

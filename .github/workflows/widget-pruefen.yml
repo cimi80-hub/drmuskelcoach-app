@@ -1,0 +1,35 @@
+name: Widget prüfen
+
+# Prüft den Tageswechsel im Widget und nimmt die Ansichten im Simulator auf (Ergebnis im selben Branch unter tools/widget-bilder/bilder). Lädt nichts bei Apple hoch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'scripts/widget/**'
+      - 'plugins/watch-bridge/ios/Sources/WatchBridgePlugin/SharedStore.swift'
+      - 'tools/widget-bilder/**'
+      - '!tools/widget-bilder/bilder/**'
+      - '.github/workflows/widget-pruefen.yml'
+permissions:
+  contents: write
+concurrency:
+  group: widget-pruefen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruefen:
+    runs-on: macos-26-intel   # macos-latest ist oft ausgebucht
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tageswechsel
+        run: |
+          swiftc -parse-as-library plugins/watch-bridge/ios/Sources/WatchBridgePlugin/SharedStore.swift scripts/widget/WidgetData.swift tools/widget-bilder/pruefen.swift -o "$RUNNER_TEMP/pruefen"
+          TZ=Europe/Berlin "$RUNNER_TEMP/pruefen"
+      - name: Ansichten aufnehmen
+        run: tools/widget-bilder/aufnehmen.sh "$PWD/tools/widget-bilder/bilder"
+      - name: Im Branch ablegen
+        run: |
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/widget-bilder/bilder
+          git diff --cached --quiet || { git commit -m 'Widget-Ansichten aus dem Simulator'; git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; }

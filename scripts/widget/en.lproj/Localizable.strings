@@ -1,0 +1,11 @@
+"day.name" = "Your day";
+"day.info" = "Today's workout, calories and protein at a glance.";
+"training.name" = "Workout";
+"training.info" = "What's on your plan today.";
+"open" = "Open the app once and your day will show up here.";
+"food.name" = "Food tracker";
+"food.info" = "Log your usual foods with one tap, by voice or by search.";
+"voice.name" = "Food tracker voice";
+"voice.info" = "Opens the microphone so you can just say what you ate.";
+"food.add" = "Log food";
+"food.undo" = "Undo last entry";
