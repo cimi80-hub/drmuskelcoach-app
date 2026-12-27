@@ -10,6 +10,14 @@ on:
         description: 'App-Version (wird angelegt, falls noch nicht vorhanden), z. B. 1.3.0 – leer = aktuelle Bearbeitungsversion'
         required: false
         default: ''
+      nur_pruefen:
+        description: 'Nichts hochladen, nur nachlesen, was bei Apple steht (braucht die Version)'
+        type: boolean
+        default: false
+      nur_fehlende_bilder:
+        description: 'Vorhandene Bilder behalten, nur fehlende ergänzen und sortieren (nach einem Abbruch)'
+        type: boolean
+        default: false
 
 jobs:
   deliver:
@@ -22,18 +30,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: API-Schlüssel vorbereiten
+        if: ${{ !inputs.nur_pruefen }}
         run: |
           [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY_P8" ] || { echo "::error::Secrets fehlen – siehe APPSTORE-ANLEITUNG.md"; exit 1; }
           if printf '%s' "$KEY_P8" | grep -q 'BEGIN PRIVATE KEY'; then KEY="$KEY_P8"; else KEY=$(printf '%s' "$KEY_P8" | base64 --decode); fi
           python3 -c 'import json,os,sys; json.dump({"key_id":os.environ["KEY_ID"],"issuer_id":os.environ["ISSUER"],"key":sys.stdin.read(),"in_house":False},open(os.environ["RUNNER_TEMP"]+"/asc.json","w"))' <<< "$KEY"
       - name: fastlane installieren
+        if: ${{ !inputs.nur_pruefen }}
         run: sudo gem install fastlane --no-document >/dev/null
       - name: Einträge hochladen
+        if: ${{ !inputs.nur_pruefen }}
         run: |
           fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" \
             --app_identifier com.drmuskelcoach.app --platform ios \
             --metadata_path appstore/metadata --screenshots_path appstore/screenshots \
-            --skip_binary_upload true --overwrite_screenshots true \
+            --skip_binary_upload true --overwrite_screenshots ${{ !inputs.nur_fehlende_bilder }} \
             --submit_for_review false --automatic_release false \
             --run_precheck_before_submit false --force true ${{ inputs.version && format('--app_version {0}', inputs.version) || '' }}
       - name: Bei Apple nachlesen, was angekommen ist (ändert nichts)
@@ -41,8 +52,11 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography requests
           "$RUNNER_TEMP/venv/bin/python" scripts/store_pruefen.py "${{ inputs.version }}"
+      - name: Käufe und Abos nachlesen (ändert nichts)
+        if: ${{ !cancelled() && inputs.nur_pruefen }}
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/kaeufe_pruefen.py'
       - name: App-Vorschau-Videos hochladen (falls im Branch vorhanden)
-        if: inputs.version != '' && hashFiles('appstore/previews/*.mp4') != ''
+        if: ${{ !inputs.nur_pruefen && inputs.version != '' && hashFiles('appstore/previews/*.mp4') != '' }}
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/store_video.py "${{ inputs.version }}"'
       - name: Aufräumen
         if: always()
