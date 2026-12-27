@@ -156,7 +156,7 @@ struct DayMedium: View {
 
 /// Knopf, der die App an der richtigen Stelle öffnet
 struct LinkButton: View {
-    var s: DayState, target: String, icon: String?, filled = false
+    var s: DayState, target: String, icon: String? = nil, filled = false
     var body: some View {
         Link(destination: Look.url(target)) {
             HStack(spacing: 3) {
