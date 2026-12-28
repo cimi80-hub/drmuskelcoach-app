@@ -1,5 +1,9 @@
-Version 1.5.4 – Widgets für dein iPhone
+Version 1.5.4 – Widgets, mehr Sprachen, einfacheres Tagebuch
 • Foodtracker auf dem Homescreen: Tippe auf „Sprache“ und sag einfach, was du gegessen hast
 • Schnell eintragen: Lebensmittel, die du oft isst, direkt im Widget antippen, ohne die App zu öffnen
 • Dein Tag im Blick: Kalorien, Eiweiß und Training als Widget, auch für den Sperrbildschirm
+• Fotos zu vielen Gerichten, wenn du dein Essen per Sprache oder Text eingibst
+• Neue Sprachen: Spanisch, Türkisch, Französisch, Italienisch, Polnisch und Russisch
+• Einträge löschen: im Ernährungstagebuch einfach nach links wischen
+• Doppelte Produkte: Steht ein Lebensmittel an dem Tag schon im Tagebuch, fragt die App nach
 Widgets brauchen iOS 17 oder neuer.
