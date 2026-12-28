@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import HealthKit
+import StoreKit
 import WatchConnectivity
 import WidgetKit
 
@@ -23,7 +24,8 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "workoutInbox", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "workoutAck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "widgetLink", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "widgetLink", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var mirror: AnyObject?      // MirrorHandler (iOS 17+)
@@ -110,6 +112,15 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         let i = Bundle.main.infoDictionary ?? [:]
         call.resolve(["version": i["CFBundleShortVersionString"] as? String ?? "", "build": i["CFBundleVersion"] as? String ?? "",
                       "notesDe": i["MCReleaseNotesDE"] as? String ?? "", "notesEn": i["MCReleaseNotesEN"] as? String ?? ""])
+    }
+
+    /// Bittet iOS um Apples Bewertungsfenster. Ob es erscheint, entscheidet iOS und sagt es der App nicht.
+    @objc func requestReview(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let scene = self.bridge?.viewController?.view.window?.windowScene else { call.reject("scene"); return }
+            if #available(iOS 16.0, *) { AppStore.requestReview(in: scene) } else { SKStoreReviewController.requestReview(in: scene) }
+            call.resolve()
+        }
     }
 
     // MARK: Widget auf dem Homescreen (scripts/widget)
