@@ -1,0 +1,13 @@
+"CFBundleDisplayName" = "Dr. Muskel Coach";
+"NSHealthShareUsageDescription" = "Dr. Muskel Coach, adımlarını günlük ilerlemende göstermek için Apple Sağlık’tan okur.";
+"NSHealthUpdateUsageDescription" = "Dr. Muskel Coach tamamladığın antrenmanları, koşuları ve bisiklet turlarını Apple Sağlık’a kaydeder; böylece Apple Watch aktivite halkalarına da sayılır.";
+"NSCameraUsageDescription" = "Kamera, yemek taraması ve ilerleme fotoğrafları için kullanılır.";
+"NSPhotoLibraryUsageDescription" = "İlerleme fotoğrafları ve profil resmin için arşivinden resim seçebilirsin.";
+"NSMicrophoneUsageDescription" = "Mikrofon yalnızca koçla sesli konuşmak için kullanılır.";
+"NSLocationWhenInUseUsageDescription" = "Koşarken, yürürken veya bisiklete binerken Dr. Muskel Coach rotanı GPS ile kaydeder. Rota iPhone’unda kalır.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Bir kayıt başlattıysan rotan ekran kilitliyken de kaydedilmeye devam eder. Rota iPhone’unda kalır.";
+"NSSpeechRecognitionUsageDescription" = "Koça sorduğun soru ve Apple Watch’tan söylediğin öğünler konuşma tanıma ile metne çevrilir.";
+/* Zweitnamen für Siri: Schlüssel ist der Eintrag aus INAlternativeAppNames in der Info.plist */
+"Muskel Coach" = "Muskel Coach";
+"Muskelcoach" = "Muskelcoach";
+"Dr. Muskelcoach" = "Dr. Muskelcoach";

@@ -28,6 +28,9 @@ pb "Delete :ITSAppUsesNonExemptEncryption"
 plutil -replace MCReleaseNotesDE -string "$(cat appstore/metadata/de-DE/release_notes.txt)" "$PL"
 plutil -replace MCReleaseNotesEN -string "$(cat appstore/metadata/en-US/release_notes.txt)" "$PL"
 
+# Eigene Links (drmuskelcoach://widget/<Ziel>): vom Widget geht es auch ohne, für Safari und App-Store-Aktionen muss iOS sie kennen
+plutil -replace CFBundleURLTypes -json '[{"CFBundleURLName":"com.drmuskelcoach.app","CFBundleURLSchemes":["drmuskelcoach"]}]' "$PL"
+
 # Gemeinsamer Speicher mit dem Widget (SharedStore.swift); die Team-Kennung setzt Xcode beim Bauen ein
 set_str MCSharedGroup '$(AppIdentifierPrefix)com.drmuskelcoach.app.shared'
 
@@ -56,7 +59,8 @@ pb "Delete :UISupportedInterfaceOrientations~ipad"
 
 # Sprachen der App (für App-Store-Anzeige)
 pb "Delete :CFBundleLocalizations"
-/usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" -c "Add :CFBundleLocalizations:0 string de" -c "Add :CFBundleLocalizations:1 string en" "$PL"
+/usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" "$PL"
+for d in scripts/lproj/*.lproj; do /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations: string $(basename "$d" .lproj)" "$PL"; done
 
 # Datenschutz-Manifest (Apple-Pflicht seit 2024)
 cp scripts/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"

@@ -1,7 +1,7 @@
 name: App-Store-Einträge hochladen
 
 # Lädt Beschreibung, Untertitel, Stichwörter, Links, Prüfhinweis und Screenshots
-# aus dem Ordner appstore/ zu App Store Connect hoch (DE + EN). Reicht NICHT zur Prüfung ein.
+# aus dem Ordner appstore/ zu App Store Connect hoch (alle Sprachen in appstore/metadata). Reicht NICHT zur Prüfung ein.
 # Voraussetzung: App in App Store Connect angelegt + Secrets wie bei „TestFlight hochladen“.
 on:
   workflow_dispatch:
@@ -15,9 +15,17 @@ on:
         type: boolean
         default: false
       nur_fehlende_bilder:
-        description: 'Vorhandene Bilder behalten, nur fehlende ergänzen und sortieren (nach einem Abbruch)'
+        description: 'Vorhandene Bilder behalten, nur fehlende und geänderte hochladen und sortieren'
         type: boolean
         default: false
+      pruefhinweise:
+        description: 'Anmerkungen für Apples Prüfer aus appstore/review übernehmen (ersetzt den Text bei Apple)'
+        type: boolean
+        default: false
+      englisches_video:
+        description: 'Sprachen, die das englische Vorschau-Video (Branch clips-1.5.1) bekommen, z. B. en-GB'
+        required: false
+        default: ''
 
 jobs:
   deliver:
@@ -38,6 +46,11 @@ jobs:
       - name: fastlane installieren
         if: ${{ !inputs.nur_pruefen }}
         run: sudo gem install fastlane --no-document >/dev/null
+      - name: Geänderte Bilder bei Apple entfernen, damit nur sie neu hochgeladen werden
+        if: ${{ !inputs.nur_pruefen && inputs.nur_fehlende_bilder && inputs.version != '' }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography requests
+          "$RUNNER_TEMP/venv/bin/python" scripts/store_bilder_alt.py "${{ inputs.version }}"
       - name: Einträge hochladen
         if: ${{ !inputs.nur_pruefen }}
         run: |
@@ -55,6 +68,16 @@ jobs:
       - name: Käufe und Abos nachlesen (ändert nichts)
         if: ${{ !cancelled() && inputs.nur_pruefen }}
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/kaeufe_pruefen.py'
+      - name: Prüfhinweise eintragen
+        if: ${{ !cancelled() && !inputs.nur_pruefen && inputs.pruefhinweise && inputs.version != '' }}
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/store_hinweise.py "${{ inputs.version }}"'
+      - name: Englisches Vorschau-Video für weitere Sprachen holen
+        if: ${{ !inputs.nur_pruefen && inputs.englisches_video != '' }}
+        env:
+          SPRACHEN: ${{ inputs.englisches_video }}
+        run: |
+          git fetch -q --depth 1 origin clips-1.5.1 && mkdir -p appstore/previews
+          for l in $SPRACHEN; do git show FETCH_HEAD:appstore/previews/en-US.mp4 > "appstore/previews/$l.mp4"; done
       - name: App-Vorschau-Videos hochladen (falls im Branch vorhanden)
         if: ${{ !inputs.nur_pruefen && inputs.version != '' && hashFiles('appstore/previews/*.mp4') != '' }}
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/store_video.py "${{ inputs.version }}"'

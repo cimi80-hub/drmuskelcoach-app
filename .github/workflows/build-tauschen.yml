@@ -1,6 +1,6 @@
 name: Build im App Store tauschen
 
-# Hängt einen Build an eine Version und trägt die Neuigkeiten (DE + EN) ein. Reicht NICHT zur Prüfung ein.
+# Hängt einen Build an eine Version und trägt die Neuigkeiten (alle Sprachen in appstore/metadata) ein. Reicht NICHT zur Prüfung ein.
 # Bricht ab, solange die Version in Prüfung ist: vorher in App Store Connect zurückziehen.
 on:
   workflow_dispatch:

@@ -52,7 +52,7 @@ jobs:
       - name: Neuerungen passen zur Version?
         run: |
           V="${VERSION%.0}"
-          for l in de-DE en-US; do head -1 "appstore/metadata/$l/release_notes.txt" | grep -qF "Version $V" || echo "::warning::release_notes.txt ($l) beginnt nicht mit „Version $V“ – das Neuigkeiten-Fenster zeigt sie dann nicht"; done
+          for l in $(ls -d appstore/metadata/*/ | xargs -n1 basename); do head -1 "appstore/metadata/$l/release_notes.txt" | grep -qF " $V " || echo "::warning::release_notes.txt ($l) nennt in der ersten Zeile nicht $V – das Neuigkeiten-Fenster zeigt sie dann nicht"; done
 
       - uses: actions/setup-node@v4
         with:
