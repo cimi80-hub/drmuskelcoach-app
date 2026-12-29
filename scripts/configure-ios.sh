@@ -56,7 +56,8 @@ pb "Delete :UISupportedInterfaceOrientations~ipad"
 
 # Sprachen der App (für App-Store-Anzeige)
 pb "Delete :CFBundleLocalizations"
-/usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" -c "Add :CFBundleLocalizations:0 string de" -c "Add :CFBundleLocalizations:1 string en" "$PL"
+/usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" "$PL"
+for d in scripts/lproj/*.lproj; do /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations: string $(basename "$d" .lproj)" "$PL"; done
 
 # Datenschutz-Manifest (Apple-Pflicht seit 2024)
 cp scripts/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"

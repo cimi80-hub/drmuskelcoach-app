@@ -1,0 +1,5 @@
+Version 1.5.5 – Quantités plus simples, plus de langues
+• À l’unité : note par exemple 2 œufs au lieu de grammes
+• Photo de l’assiette : corrige ensuite les grammes de chaque aliment
+• Autorisations de l’iPhone, par exemple appareil photo et micro, désormais aussi en espagnol, turc, français, italien, polonais et russe
+• Page App Store en huit langues

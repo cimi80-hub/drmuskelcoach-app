@@ -1,0 +1,13 @@
+"CFBundleDisplayName" = "Dr. Muskel Coach";
+"NSHealthShareUsageDescription" = "Dr. Muskel Coach lit tes pas dans Apple Santé pour les afficher dans ta progression du jour.";
+"NSHealthUpdateUsageDescription" = "Dr. Muskel Coach enregistre tes séances, courses et sorties à vélo dans Apple Santé ; elles comptent ainsi aussi pour les anneaux Activité de ton Apple Watch.";
+"NSCameraUsageDescription" = "L’appareil photo sert au scan des repas et aux photos de progression.";
+"NSPhotoLibraryUsageDescription" = "Tu peux choisir des images de ta photothèque pour tes photos de progression et ta photo de profil.";
+"NSMicrophoneUsageDescription" = "Le micro sert uniquement à parler au coach.";
+"NSLocationWhenInUseUsageDescription" = "Quand tu cours, marches ou fais du vélo, Dr. Muskel Coach enregistre ton parcours par GPS. Le parcours reste sur ton iPhone.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Ton parcours continue ainsi d’être enregistré écran verrouillé, tant que tu as lancé un enregistrement. Le parcours reste sur ton iPhone.";
+"NSSpeechRecognitionUsageDescription" = "Ta question au coach et tes repas dictés à l’Apple Watch sont convertis en texte par reconnaissance vocale.";
+/* Zweitnamen für Siri: Schlüssel ist der Eintrag aus INAlternativeAppNames in der Info.plist */
+"Muskel Coach" = "Muskel Coach";
+"Muskelcoach" = "Muskelcoach";
+"Dr. Muskelcoach" = "Dr. Muskelcoach";

@@ -1,7 +1,7 @@
 name: App-Store-Einträge hochladen
 
 # Lädt Beschreibung, Untertitel, Stichwörter, Links, Prüfhinweis und Screenshots
-# aus dem Ordner appstore/ zu App Store Connect hoch (DE + EN). Reicht NICHT zur Prüfung ein.
+# aus dem Ordner appstore/ zu App Store Connect hoch (alle Sprachen in appstore/metadata). Reicht NICHT zur Prüfung ein.
 # Voraussetzung: App in App Store Connect angelegt + Secrets wie bei „TestFlight hochladen“.
 on:
   workflow_dispatch:

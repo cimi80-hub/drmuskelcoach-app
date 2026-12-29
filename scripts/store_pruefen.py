@@ -62,7 +62,7 @@ for v in get(f'apps/{APP}/appStoreVersions', limit=5):
                       f"md5 {p.get('sourceFileChecksum')}, {zustand.get('state')}, Standbild {bild.get('width')}x{bild.get('height')}, "
                       f"abspielbar: {bool(p.get('videoUrl'))}, Fehler: {zustand.get('errors')}")
                 fehler += zustand.get('state') != 'COMPLETE'
-        soll = sorted(p.name for p in (pathlib.Path('appstore/screenshots') / sprache).glob('*.png'))
+        soll = sorted(p.name for p in (pathlib.Path('appstore/screenshots') / sprache).glob('*.[pj][np]g'))
         if sorted(da) != soll:
             fehler += 1
             print(f'  {sprache}: Bilder weichen vom Repo ab')
