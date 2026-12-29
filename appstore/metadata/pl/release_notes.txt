@@ -1,4 +1,5 @@
 Wersja 1.5.5 – Łatwiejsze wpisywanie ilości, więcej języków
+• Lutowe wyzwanie: 12 treningów w 4 tygodnie, od 1 do 28 lutego, także w wersji Lite
 • Na sztuki: wpisz na przykład 2 jajka zamiast gramów
 • Zdjęcie talerza: popraw potem gramy każdego produktu
 • Zgody iPhone’a, na przykład na aparat i mikrofon, teraz także po hiszpańsku, turecku, francusku, włosku, polsku i rosyjsku

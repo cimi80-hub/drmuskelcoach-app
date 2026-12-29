@@ -1,4 +1,5 @@
 Versión 1.5.5 – Cantidades más fáciles y más idiomas
+• Reto de febrero: 12 entrenamientos en 4 semanas, del 1 al 28 de febrero, también en la versión Lite
 • Por unidades: anota por ejemplo 2 huevos en vez de gramos
 • Foto del plato: corrige después los gramos de cada alimento
 • Permisos del iPhone, por ejemplo cámara y micrófono, ahora también en español, turco, francés, italiano, polaco y ruso

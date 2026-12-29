@@ -1,4 +1,5 @@
 Sürüm 1.5.5 – Daha kolay miktar girişi, daha fazla dil
+• Şubat meydan okuması: 4 haftada 12 antrenman, 1-28 Şubat, Lite sürümde de
 • Adetle ekle: örneğin gram yerine 2 yumurta yaz
 • Tabak fotoğrafı: her yiyeceğin gramını sonradan düzelt
 • Kamera ve mikrofon gibi iPhone izinleri artık İspanyolca, Türkçe, Fransızca, İtalyanca, Lehçe ve Rusça da gösteriliyor
