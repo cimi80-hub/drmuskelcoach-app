@@ -91,7 +91,7 @@ const UE = {
     'Смотри, как ты', 'становишься сильнее', 'Рекорды, объём, календарь<br>и серия недель на одном экране', '🏆 Новый рекорд', 'Приседания', '90 кг × 8'],
 };
 // Flaggenbild: Überschrift (2 Zeilen), Text, „Neu“
-const FLAGGEN = [['🇩🇪', 'Deutsch'], ['🇬🇧', 'English'], ['🇪🇸', 'Español'], ['🇹🇷', 'Türkçe'], ['🇫🇷', 'Français'], ['🇮🇹', 'Italiano'], ['🇵🇱', 'Polski'], ['🇷🇺', 'Русский']];
+const FLAGGEN = [['🇩🇪🇦🇹', 'Deutsch'], ['🇬🇧', 'English'], ['🇪🇸', 'Español'], ['🇹🇷', 'Türkçe'], ['🇫🇷', 'Français'], ['🇮🇹', 'Italiano'], ['🇵🇱', 'Polski'], ['🇷🇺', 'Русский']];
 const SPR = {
   de: ['Jetzt in', '8 Sprachen', 'Auch dein KI-Coach antwortet<br>in deiner Sprache', 'Neu'],
   en: ['Now in', '8 languages', 'Your AI coach answers<br>in your language too', 'New'],
@@ -141,7 +141,7 @@ const flaggenSeite = (lg, [links, mitte, rechts]) => {
   const handy = (bild, l, o, d) => seite(c, 0, bild, x => x, lg).match(/<div class=handy>[\s\S]*$/)[0].replace('class=handy', `class="handy${d ? ' s' : ''}" style="left:${l}px;top:${o}px;transform:rotate(${d}deg)"`);
   return seite(c, 0, '', x => x, lg).replace(/<div class=handy>[\s\S]*$/, '') + `<style>
 #fl{position:absolute;left:75px;top:800px;width:1140px;display:grid;grid-template-columns:1fr 1fr;gap:26px 28px}
-#fl div{display:flex;align-items:center;gap:32px;height:134px;padding:0 38px;border:3px solid #6d8423;border-radius:40px;background:#11160ff2;font:600 56px Inter}#fl div.ich{background:#c8f535;color:#0b0f14;border-color:#c8f535;box-shadow:0 0 60px #c8f53555}#fl i{font:normal 84px/1 'Noto Color Emoji'}
+#fl div{display:flex;align-items:center;gap:26px;height:134px;padding:0 34px;border:3px solid #6d8423;border-radius:40px;background:#11160ff2;font:600 56px Inter}#fl div.ich{background:#c8f535;color:#0b0f14;border-color:#c8f535;box-shadow:0 0 60px #c8f53555}#fl i{white-space:nowrap;letter-spacing:6px;font:normal 84px/1 'Noto Color Emoji'}
 .handy.s{opacity:.8}</style>` + handy(links, -120, 1640, -7) + handy(rechts, 750, 1640, 7) + handy(mitte, 315, 1500, 0)
     + `<div id=fl>${FLAGGEN.map(([f, n]) => `<div${n === FLAGGEN[Object.keys(ORDNER).indexOf(lg)][1] ? ' class=ich' : ''}><i>${f}</i>${n}</div>`).join('')}</div>`;
 };
