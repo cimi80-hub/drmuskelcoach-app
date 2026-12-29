@@ -1,6 +1,7 @@
 // App-Store-Bilder mit iPhone-Ansichten (1290 × 2796): 01 Start, 08 Calisthenics, 09 Zu Hause, 10 Fortschritt.
 // Die Ansichten kommen frisch aus der Web-App (Ordner in WEB, sonst /home/user/drmuskelcoach) mit Beispieldaten, das Logo also auch.
-// Aufruf: node iphone-bilder.js <Zielordner> [de,en,es,tr,fr,it,pl,ru] [01,08,09,10]   → <Ziel>/de-DE/iphone69_01.png …
+// Aufruf: node iphone-bilder.js <Zielordner> [de,en,es,tr,fr,it,pl,ru] [01,08,09,10,sprachen]   → <Ziel>/de-DE/iphone69_01.png …
+// „sprachen“ = Bild mit den Flaggen aller Sprachen: Nummer 04 bei Deutsch und Englisch, sonst 02
 // Deutsch und Englisch als PNG, die übrigen Sprachen als JPG (spart Platz im Repository)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const WEB = process.env.WEB || '/home/user/drmuskelcoach', ZIEL = process.argv[2];
@@ -89,6 +90,18 @@ const UE = {
     'Тренировки дома', 'без инвентаря', '27 упражнений на видео и готовый план:<br>нужны только коврик и стул', 'Выпады', 'Только коврик и стул',
     'Смотри, как ты', 'становишься сильнее', 'Рекорды, объём, календарь<br>и серия недель на одном экране', '🏆 Новый рекорд', 'Приседания', '90 кг × 8'],
 };
+// Flaggenbild: Überschrift (2 Zeilen), Text, „Neu“
+const FLAGGEN = [['🇩🇪', 'Deutsch'], ['🇬🇧', 'English'], ['🇪🇸', 'Español'], ['🇹🇷', 'Türkçe'], ['🇫🇷', 'Français'], ['🇮🇹', 'Italiano'], ['🇵🇱', 'Polski'], ['🇷🇺', 'Русский']];
+const SPR = {
+  de: ['Jetzt in', '8 Sprachen', 'Auch dein KI-Coach antwortet<br>in deiner Sprache', 'Neu'],
+  en: ['Now in', '8 languages', 'Your AI coach answers<br>in your language too', 'New'],
+  es: ['Ahora en', '8 idiomas', 'Tu coach con IA también<br>responde en tu idioma', 'Nuevo'],
+  tr: ['Şimdi', '8 dilde', 'Yapay zekâ koçun da<br>senin dilinde yanıt verir', 'Yeni'],
+  fr: ['Désormais en', '8 langues', 'Ton coach IA te répond<br>aussi dans ta langue', 'Nouveau'],
+  it: ['Ora in', '8 lingue', 'Anche il coach IA risponde<br>nella tua lingua', 'Novità'],
+  pl: ['Teraz w', '8 językach', 'Trener AI też odpowiada<br>w Twoim języku', 'Nowość'],
+  ru: ['Теперь на', '8 языках', 'ИИ-тренер тоже отвечает<br>на твоём языке', 'Новинка'],
+};
 for (const l in UE) if (UE[l].length !== EN.length) throw Error(`${l}: ${UE[l].length} statt ${EN.length} Texte`);
 
 const ansicht = async (b, lg, oeffnen) => {
@@ -122,15 +135,28 @@ ${c.fotos.map(([v, n, l, o, w, d, t, f]) => `<div class=foto style="left:${l}px;
 <div class=handy><div><div class=leiste><span>9:41</span><i></i><svg width=70 height=16 viewBox="0 0 70 16" fill=#fff><rect x=0 y=10 width=3.4 height=5 rx=1 /><rect x=5 y=7 width=3.4 height=8 rx=1 /><rect x=10 y=4 width=3.4 height=11 rx=1 /><rect x=15 y=1 width=3.4 height=14 rx=1 /><path d="M31 2.6c3 0 5.800 1.200 7.900 3.200l-1.700 1.800A9 9 0 0 0 31 5.100a9 9 0 0 0-6.200 2.500l-1.700-1.800A11.400 11.400 0 0 1 31 2.600zm0 4.500c1.800 0 3.500.700 4.700 1.900L34 10.800a4.300 4.300 0 0 0-6 0L26.300 9A6.800 6.800 0 0 1 31 7.100zm0 4.400c.7 0 1.300.300 1.800.700L31 14.100l-1.800-1.900c.5-.4 1.100-.7 1.800-.7z"/><rect x=44 y=2 width=21 height=12 rx=3.5 fill=none stroke=#fff stroke-opacity=.5 /><rect x=46 y=4 width=17 height=8 rx=2 /><rect x=66.500 y=6 width=1.800 height=4 rx=.9 opacity=.6 /></svg></div><img src="${bild}"></div></div>
 ${c.knoepfe.map(([l, o, s, e, t]) => `<div class="k ${['', 'a', 'g'][s]}" style="left:${l}px;top:${o}px">${e} ${u(t[i])}</div>`).join('')}
 ${c.rekord ? `<div id=rekord><small>${u(c.rekord[i])}</small><b>${u(c.rekord[2 + i])}</b><b>${u(c.rekord[4])}</b></div>` : ''}`;
+// Grundgerüst von seite() ohne Handy, dazu Flaggen und drei Handys in verschiedenen Sprachen (Mitte = eigene)
+const flaggenSeite = (lg, [links, mitte, rechts]) => {
+  const [t1, t2, text, neu] = SPR[lg], c = { marke: [neu], titel: [[t1, t2]], text: [text], fotos: [], knoepfe: [], breite: 660, links: 315, oben: 1500, dreh: 0 };
+  const handy = (bild, l, o, d) => seite(c, 0, bild, x => x, lg).match(/<div class=handy>[\s\S]*$/)[0].replace('class=handy', `class="handy${d ? ' s' : ''}" style="left:${l}px;top:${o}px;transform:rotate(${d}deg)"`);
+  return seite(c, 0, '', x => x, lg).replace(/<div class=handy>[\s\S]*$/, '') + `<style>
+#fl{position:absolute;left:75px;top:800px;width:1140px;display:grid;grid-template-columns:1fr 1fr;gap:26px 28px}
+#fl div{display:flex;align-items:center;gap:32px;height:134px;padding:0 38px;border:3px solid #6d8423;border-radius:40px;background:#11160ff2;font:600 56px Inter}#fl div.ich{background:#c8f535;color:#0b0f14;border-color:#c8f535;box-shadow:0 0 60px #c8f53555}#fl i{font:normal 84px/1 'Noto Color Emoji'}
+.handy.s{opacity:.8}</style>` + handy(links, -120, 1640, -7) + handy(rechts, 750, 1640, 7) + handy(mitte, 315, 1500, 0)
+    + `<div id=fl>${FLAGGEN.map(([f, n]) => `<div${n === FLAGGEN[Object.keys(ORDNER).indexOf(lg)][1] ? ' class=ich' : ''}><i>${f}</i>${n}</div>`).join('')}</div>`;
+};
 // Standbild aus dem Übungsvideo bei Sekunde t; ordner 'w/' = Athletin
 const foto = (v, t, ordner = '') => 'data:image/jpeg;base64,' + execFileSync('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', `${WEB}/videos/${ordner}${v}.mp4`, '-frames:v', '1', '-q:v', '2', '-f', 'mjpeg', '-'], { maxBuffer: 2e7 }).toString('base64');
 
 (async () => {
   const b = await chromium.launch();
   await Promise.all(SPRACHEN.flatMap(lg => NUR.map(async n => {
-    const c = BILDER[n], i = lg === 'de' ? 0 : 1, u = s => UE[lg]?.[EN.indexOf(s)] || s, ordner = path.join(ZIEL, ORDNER[lg]); fs.mkdirSync(ordner, { recursive: true });
+    const c = BILDER[n], i = lg === 'de' ? 0 : 1, u = s => UE[lg]?.[EN.indexOf(s)] || s, ordner = path.join(ZIEL, ORDNER[lg]), nr = n !== 'sprachen' ? n : UE[lg] ? '02' : '04'; fs.mkdirSync(ordner, { recursive: true });
     const p = await b.newPage({ viewport: { width: 1290, height: 2796 } });
-    await p.setContent(seite(c, i, await ansicht(b, lg, c.oeffnen), u, lg)); await p.evaluate(() => document.fonts.ready);
+    if (n === 'sprachen') {
+      const [l, r] = ['es', 'tr', 'fr'].filter(x => x !== lg);
+      await p.setContent(flaggenSeite(lg, await Promise.all([l, lg, r].map(x => ansicht(b, x, BILDER['01'].oeffnen)))));
+    } else await p.setContent(seite(c, i, await ansicht(b, lg, c.oeffnen), u, lg)); await p.evaluate(() => document.fonts.ready);
     // Überschrift auf die Bildbreite begrenzen
     await p.evaluate(() => { for (const h of document.querySelectorAll('h1,h2')) { h.style.display = 'inline-block'; const w = h.offsetWidth; h.style.display = ''; if (w > 1150) h.style.fontSize = 168 * 1150 / w + 'px'; } });
     // Übersetzte Knöpfe sind verschieden lang: Reihen neu zentrieren, bei Bedarf verkleinern (08 bleibt linksbündig)
@@ -143,7 +169,7 @@ const foto = (v, t, ordner = '') => 'data:image/jpeg;base64,' + execFileSync('ff
       }
       const t = document.querySelector('#kopf p'); t.style.display = 'inline-block'; const w = t.offsetWidth; t.style.display = ''; if (w > 1190) t.style.fontSize = 47 * 1190 / w + 'px';
     }, n !== '08');
-    await p.screenshot(UE[lg] ? { path: path.join(ordner, `iphone69_${n}.jpg`), type: 'jpeg', quality: 90 } : { path: path.join(ordner, `iphone69_${n}.png`) }); await p.close(); console.log(lg, n);
+    await p.screenshot(UE[lg] ? { path: path.join(ordner, `iphone69_${nr}.jpg`), type: 'jpeg', quality: 90 } : { path: path.join(ordner, `iphone69_${nr}.png`) }); await p.close(); console.log(lg, n);
   })));
   await b.close(); srv.close();
 })();
