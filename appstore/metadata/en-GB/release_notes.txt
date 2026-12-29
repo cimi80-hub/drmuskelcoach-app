@@ -1,0 +1,5 @@
+Version 1.5.5 – Easier amounts, more languages
+• Log by count: for example 2 eggs instead of grams
+• Plate photo: correct the grams of each dish afterwards
+• iPhone permission prompts, such as camera and microphone, now also in Spanish, Turkish, French, Italian, Polish and Russian
+• App Store page in eight languages
