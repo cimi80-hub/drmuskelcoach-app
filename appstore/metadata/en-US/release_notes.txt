@@ -1,5 +1,9 @@
-Version 1.5.4 – Widgets for your iPhone
+Version 1.5.4 – Widgets, more languages, easier diary
 • Food tracker on your Home Screen: tap “Voice” and just say what you ate
 • Quick add: tap foods you eat often right in the widget, without opening the app
 • Your day at a glance: calories, protein and training as a widget, also for the Lock Screen
+• Photos for many dishes when you log a meal by voice or text
+• New languages: Spanish, Turkish, French, Italian, Polish and Russian
+• Delete entries: just swipe left in your food diary
+• Duplicate foods: if a food is already in your diary that day, the app asks first
 Widgets require iOS 17 or later.
