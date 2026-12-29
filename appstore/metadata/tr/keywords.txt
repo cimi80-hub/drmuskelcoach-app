@@ -1,1 +1,1 @@
-fitness,gym,antrenman,salon,vücut geliştirme,kas,kilo verme,diyet,beslenme,egzersiz,kalistenik
+fitness,gym,antrenman,salon,vücut geliştirme,kas,kilo verme,diyet,beslenme,kalistenik,takviye

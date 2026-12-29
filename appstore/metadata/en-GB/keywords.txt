@@ -1,1 +1,1 @@
-fitness,training,exercise,home,protein,macros,muscle,strength,log,running,food diary,weightlifting
+fitness,training,exercise,home,protein,macros,muscle,strength,ai,supplements,bodybuilding,barcode

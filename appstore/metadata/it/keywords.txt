@@ -1,1 +1,1 @@
-fitness,gym,allenamento,massa,muscolare,forza,dimagrire,nutrizione,calisthenics,dieta,esercizi,pesi
+fitness,gym,allenamento,massa,muscolare,forza,dimagrire,nutrizione,calisthenics,integratori,ia

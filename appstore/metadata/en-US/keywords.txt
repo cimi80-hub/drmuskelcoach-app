@@ -1,1 +1,1 @@
-fitness,strength,muscle,weightlifting,bodybuilding,calisthenics,nutrition,weight loss,tracker,log
+fitness,strength,muscle,weightlifting,calisthenics,nutrition,weight loss,tracker,ai,supplements,log

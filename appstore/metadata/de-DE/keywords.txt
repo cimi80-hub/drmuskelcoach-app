@@ -1,1 +1,1 @@
-fitness,kraftsport,krafttraining,muskelaufbau,workout,abnehmen,ernährung,calisthenics,bodybuilding
+fitness,kraftsport,krafttraining,muskelaufbau,workout,abnehmen,ernährung,calisthenics,supplements,ki
