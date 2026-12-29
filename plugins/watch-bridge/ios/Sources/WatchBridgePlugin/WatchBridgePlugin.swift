@@ -89,8 +89,9 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         }
     }
 
+    /// discard: true = Training verworfen, die Uhr speichert es nicht in Health
     @objc func stop(_ call: CAPPluginCall) {
-        if #available(iOS 17.0, *), let h = mirror as? MirrorHandler { h.sendEnd() }
+        if #available(iOS 17.0, *), let h = mirror as? MirrorHandler { h.sendEnd(discard: call.getBool("discard") ?? false) }
         running = false
         call.resolve()
     }
@@ -230,9 +231,11 @@ final class MirrorHandler: NSObject, HKWorkoutSessionDelegate {
         plugin?.emit(["state": "running"])
     }
     func send(_ d: Data) { session?.sendToRemoteWorkoutSession(data: d) { _, _ in } }
-    func sendEnd() {
-        guard let s = session, let d = "end".data(using: .utf8) else { return }
-        s.sendToRemoteWorkoutSession(data: d) { _, _ in }
+    /// „end“ kommt immer hinterher: Eine ältere Uhr-App kennt „discard“ nicht und liefe sonst weiter
+    func sendEnd(discard: Bool) {
+        guard let s = session else { return }
+        let end = { s.sendToRemoteWorkoutSession(data: Data("end".utf8)) { _, _ in } }
+        if discard { s.sendToRemoteWorkoutSession(data: Data("discard".utf8)) { _, _ in end() } } else { end() }
     }
     func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState, from fromState: HKWorkoutSessionState, date: Date) {
         if toState == .ended || toState == .stopped {

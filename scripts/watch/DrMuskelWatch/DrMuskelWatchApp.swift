@@ -305,6 +305,9 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
     }
 
     func finish() { session?.end() }
+    /// Am iPhone verworfen: beenden, ohne etwas zu speichern oder ans iPhone zu schicken
+    private var discarding = false
+    private func discard() { guard session != nil else { return }; discarding = true; finish() }
     /// An der Uhr beendet: Die Uhr speichert, auch wenn das Training am iPhone gestartet wurde
     func finishHere() { takeOver(); finish() }
 
@@ -361,6 +364,11 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
         guard toState == .ended else { return }
         let b = builder
         b?.endCollection(withEnd: date) { _, _ in
+            if self.discarding {
+                b?.discardWorkout()
+                DispatchQueue.main.async { self.reset() }
+                return
+            }
             b?.finishWorkout { workout, _ in
                 let bpm = HKUnit.count().unitDivided(by: .minute())
                 let hrStats = b?.statistics(for: HKQuantityType(.heartRate))
@@ -369,27 +377,33 @@ final class WorkoutManager: NSObject, ObservableObject, HKWorkoutSessionDelegate
                 DispatchQueue.main.async {
                     let w = self.local, total = seconds + (w?.active ?? 0)
                     if let w { self.deliver(w, seconds: total, end: date) }
-                    self.local = nil
-                    self.storeLocal()
                     self.summary = WorkoutSummary(
                         title: self.title, seconds: total, kcal: kcalSum ?? self.kcal,
                         avgHr: hrStats?.averageQuantity()?.doubleValue(for: bpm) ?? 0,
                         maxHr: hrStats?.maximumQuantity()?.doubleValue(for: bpm) ?? 0,
                         saved: workout != nil, sets: w?.doneSets)
-                    self.running = false
-                    self.paused = false
-                    self.session = nil
-                    self.builder = nil
-                    self.tick?.invalidate()
-                    self.clearSet()
+                    self.reset()
                 }
             }
         }
     }
+    private func reset() {
+        local = nil
+        storeLocal()
+        discarding = false
+        running = false
+        paused = false
+        session = nil
+        builder = nil
+        tick?.invalidate()
+        clearSet()
+    }
     func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {}
     func workoutSession(_ workoutSession: HKWorkoutSession, didReceiveDataFromRemoteWorkoutSession data: [Data]) {
         for d in data {
-            if String(data: d, encoding: .utf8) == "end" { DispatchQueue.main.async { self.finish() }; continue }
+            let word = String(data: d, encoding: .utf8)
+            if word == "end" { DispatchQueue.main.async { self.finish() }; continue }
+            if word == "discard" { DispatchQueue.main.async { self.discard() }; continue }
             guard let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { continue }
             DispatchQueue.main.async { self.receive(o) }
         }
