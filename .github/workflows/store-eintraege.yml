@@ -69,7 +69,7 @@ jobs:
         if: ${{ !cancelled() && inputs.nur_pruefen }}
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/kaeufe_pruefen.py'
       - name: Prüfhinweise eintragen
-        if: ${{ !inputs.nur_pruefen && inputs.pruefhinweise && inputs.version != '' }}
+        if: ${{ !cancelled() && !inputs.nur_pruefen && inputs.pruefhinweise && inputs.version != '' }}
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/store_hinweise.py "${{ inputs.version }}"'
       - name: Englisches Vorschau-Video für weitere Sprachen holen
         if: ${{ !inputs.nur_pruefen && inputs.englisches_video != '' }}
