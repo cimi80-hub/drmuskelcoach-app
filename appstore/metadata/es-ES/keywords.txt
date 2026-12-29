@@ -1,1 +1,1 @@
-fitness,gimnasio,rutina,masa muscular,fuerza,adelgazar,contador de calorías,calistenia,nutrición
+fitness,gimnasio,fuerza,musculación,entrenamiento,adelgazar,calistenia,nutrición,dieta,culturismo

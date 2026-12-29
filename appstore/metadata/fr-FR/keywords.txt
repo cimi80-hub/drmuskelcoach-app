@@ -1,1 +1,1 @@
-fitness,musculation,programme,salle de sport,perte de poids,calories,nutrition,callisthénie,force
+fitness,musculation,salle,sport,gym,entraînement,force,nutrition,maigrir,callisthénie,régime

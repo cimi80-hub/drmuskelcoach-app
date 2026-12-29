@@ -1,1 +1,1 @@
-fitness,siłownia,plan treningowy,masa mięśniowa,odchudzanie,licznik kalorii,dieta,ćwiczenia,siła
+fitness,siłownia,gym,trening,masa,mięśnie,siła,odchudzanie,dieta,kalistenika,ćwiczenia,kulturystyka

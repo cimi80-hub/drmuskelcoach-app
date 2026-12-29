@@ -1,1 +1,1 @@
-fitness,workout plan,muscle building,strength training,weight loss,gym,calorie tracker,nutrition
+fitness,strength,muscle,weightlifting,bodybuilding,calisthenics,nutrition,weight loss,tracker,log

@@ -1,1 +1,1 @@
-fitness,scheda,allenamento,massa muscolare,forza,dimagrire,contacalorie,nutrizione,calisthenics
+fitness,gym,allenamento,massa,muscolare,forza,dimagrire,nutrizione,calisthenics,dieta,esercizi,pesi
