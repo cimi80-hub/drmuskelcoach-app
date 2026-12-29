@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
       nur_fehlende_bilder:
-        description: 'Vorhandene Bilder behalten, nur fehlende ergänzen und sortieren (nach einem Abbruch)'
+        description: 'Vorhandene Bilder behalten, nur fehlende und geänderte hochladen und sortieren'
         type: boolean
         default: false
 
@@ -38,6 +38,11 @@ jobs:
       - name: fastlane installieren
         if: ${{ !inputs.nur_pruefen }}
         run: sudo gem install fastlane --no-document >/dev/null
+      - name: Geänderte Bilder bei Apple entfernen, damit nur sie neu hochgeladen werden
+        if: ${{ !inputs.nur_pruefen && inputs.nur_fehlende_bilder && inputs.version != '' }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography requests
+          "$RUNNER_TEMP/venv/bin/python" scripts/store_bilder_alt.py "${{ inputs.version }}"
       - name: Einträge hochladen
         if: ${{ !inputs.nur_pruefen }}
         run: |
