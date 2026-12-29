@@ -1,5 +1,5 @@
 Version 1.5.5 – Easier amounts, more languages
-• February challenge: 12 workouts in 4 weeks, February 1 to 28, in the Lite version too
+• February challenge: 12 workouts in 4 weeks, February 1 to 28, join from January 18, Lite included
 • Log by count: for example 2 eggs instead of grams
 • Plate photo: correct the grams of each dish afterwards
 • iPhone permission prompts, such as camera and microphone, now also in Spanish, Turkish, French, Italian, Polish and Russian

@@ -18,6 +18,10 @@ on:
         description: 'Vorhandene Bilder behalten, nur fehlende und geänderte hochladen und sortieren'
         type: boolean
         default: false
+      pruefhinweise:
+        description: 'Anmerkungen für Apples Prüfer aus appstore/review übernehmen (ersetzt den Text bei Apple)'
+        type: boolean
+        default: false
       englisches_video:
         description: 'Sprachen, die das englische Vorschau-Video (Branch clips-1.5.1) bekommen, z. B. en-GB'
         required: false
@@ -64,6 +68,9 @@ jobs:
       - name: Käufe und Abos nachlesen (ändert nichts)
         if: ${{ !cancelled() && inputs.nur_pruefen }}
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/kaeufe_pruefen.py'
+      - name: Prüfhinweise eintragen
+        if: ${{ !inputs.nur_pruefen && inputs.pruefhinweise && inputs.version != '' }}
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/store_hinweise.py "${{ inputs.version }}"'
       - name: Englisches Vorschau-Video für weitere Sprachen holen
         if: ${{ !inputs.nur_pruefen && inputs.englisches_video != '' }}
         env:

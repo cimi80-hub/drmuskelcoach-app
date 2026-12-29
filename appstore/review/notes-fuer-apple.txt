@@ -1,4 +1,4 @@
-Dr. Muskel Coach is a fitness app (workout plans, 160+ exercise videos, nutrition tracker, AI coach) with an Apple Watch app. Most content is served from our website drmuskelcoach.com inside the app. Native features: widgets, Apple Watch app, Apple Health, Siri, background route recording, local notifications.
+Dr. Muskel Coach is a fitness app (workout plans, 160+ exercise videos, nutrition tracker, AI coach) with an Apple Watch app. Most content is served from our website drmuskelcoach.com inside the app.
 
 NO SIGN-IN REQUIRED
 Please test without an account. After a short profile setup the app opens in the free Lite version. New accounts cannot be created; the sign-in under Profile > Account is only for existing accounts.
@@ -7,10 +7,13 @@ IN-APP PURCHASES (StoreKit 2, no external payment links)
 • com.drmuskelcoach.app.sub.month – "Full Version Monthly", auto-renewable, €12.99/month, 7-day free trial
 • com.drmuskelcoach.app.sub.year – "Full Version Yearly", auto-renewable, €29.99/year, 7-day free trial
 One subscription group. Older products (trial7, full12) are only restored for existing buyers.
-Where to find: the purchase screen opens once after the profile setup, when tapping a locked feature, or via Profile > Account. "Restore purchases" is there too, and "Manage subscription" when subscribed. Purchases belong to the Apple ID. "Redeem code" opens Apple's own sheet for App Store offer codes.
+Where to find: the purchase screen opens once after the profile setup, when tapping a locked feature, or via Profile > Account. "Restore purchases" is there too. Purchases belong to the Apple ID. "Redeem code" opens Apple's own sheet for App Store offer codes.
 Lite includes a plan with up to 2 days and 3 fixed exercises (bench press, dumbbell curls, squats). Nutrition, AI coach, running, supplements, calisthenics, home workouts and friends need the full version. Start the free trial in the sandbox to test them.
 
-NEW IN 1.5.4: WIDGETS
+NEW IN 1.5.5
+The February challenge card shows on Home from January 18; to see it earlier, open drmuskelcoach://widget/challenge in Safari.
+
+WIDGETS
 Home Screen and Lock Screen widgets show today's calories, protein and training. Tapping a food logs it to the diary on the device. The widget never records audio: "Voice" opens the app, which asks for microphone permission (first use) and listens there. Speech becomes a meal estimate only after the user agrees to the AI notice (18+).
 
 APPLE WATCH (watchOS 10 or later)
