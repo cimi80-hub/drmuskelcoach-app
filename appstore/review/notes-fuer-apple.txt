@@ -4,7 +4,7 @@ NO SIGN-IN REQUIRED
 Please test without an account. After a short profile setup the app opens in the free Lite version. New accounts cannot be created; the sign-in under Profile > Account is only for existing accounts.
 
 IN-APP PURCHASES (StoreKit 2, no external payment links)
-• com.drmuskelcoach.app.sub.month – "Full Version Monthly", auto-renewable, €12.99/month, 7-day free trial
+• com.drmuskelcoach.app.sub.month – "Full Version Monthly", auto-renewable, €6.99/month, 7-day free trial
 • com.drmuskelcoach.app.sub.year – "Full Version Yearly", auto-renewable, €29.99/year, 7-day free trial
 One subscription group. Older products (trial7, full12) are only restored for existing buyers.
 Where to find: the purchase screen opens once after the profile setup, when tapping a locked feature, or via Profile > Account. "Restore purchases" is there too. Purchases belong to the Apple ID. "Redeem code" opens Apple's own sheet for App Store offer codes.
