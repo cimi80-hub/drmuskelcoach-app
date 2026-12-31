@@ -1,5 +1,5 @@
 "CFBundleDisplayName" = "Dr. Muskel Coach";
-"NSHealthShareUsageDescription" = "Dr. Muskel Coach odczytuje Twoje kroki z Apple Zdrowie, aby pokazać je w dziennych postępach.";
+"NSHealthShareUsageDescription" = "Dr. Muskel Coach odczytuje kroki, aktywne kalorie, tętno i treningi do dziennych postępów oraz wagę, tkankę tłuszczową i beztłuszczową masę ciała z Twojej wagi do profilu i celu kalorii.";
 "NSHealthUpdateUsageDescription" = "Dr. Muskel Coach zapisuje ukończone treningi, biegi i przejazdy rowerem w Apple Zdrowie, dzięki czemu liczą się też do pierścieni aktywności na Apple Watch.";
 "NSCameraUsageDescription" = "Aparat służy do skanowania posiłków i robienia zdjęć postępów.";
 "NSPhotoLibraryUsageDescription" = "Możesz wybrać obrazy z biblioteki do zdjęć postępów i zdjęcia profilowego.";

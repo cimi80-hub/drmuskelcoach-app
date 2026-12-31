@@ -10,7 +10,7 @@ set_str() { pb "Delete :$1"; /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$PL
 set_str CFBundleDisplayName "Dr. Muskel Coach"
 # Weitere Namen, unter denen Siri die App versteht (höchstens drei) – Gesprochenes schreibt Siri oft zusammen
 plutil -replace INAlternativeAppNames -json '[{"INAlternativeAppName":"Muskel Coach"},{"INAlternativeAppName":"Muskelcoach"},{"INAlternativeAppName":"Dr. Muskelcoach"}]' "$PL"
-set_str NSHealthShareUsageDescription "Dr. Muskel Coach liest deine Schritte aus Apple Health, um sie in deinem Tagesfortschritt anzuzeigen."
+set_str NSHealthShareUsageDescription "Dr. Muskel Coach liest Schritte, aktive Kalorien, Puls und Trainings für deinen Tagesfortschritt sowie Gewicht, Körperfett und Magermasse deiner Waage für dein Profil und dein Kalorienziel."
 set_str NSHealthUpdateUsageDescription "Dr. Muskel Coach speichert deine abgeschlossenen Trainings, Läufe und Radtouren in Apple Health – so zählen sie auch für deine Aktivitätsringe auf der Apple Watch."
 set_str NSCameraUsageDescription "Die Kamera wird für den Essens-Scan und Fortschrittsfotos genutzt."
 set_str NSPhotoLibraryUsageDescription "Für Fortschrittsfotos und dein Profilbild kannst du Bilder aus deiner Mediathek wählen."
