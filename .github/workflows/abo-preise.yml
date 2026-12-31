@@ -1,5 +1,5 @@
 name: Abo-Preise anzeigen
-# Ohne Eingaben nur lesen. Mit monatspreis: Vergleich, was sich in allen Ländern ändern würde; erst mit anwenden=true wird gesenkt (sofort gültig).
+# Ohne Eingaben nur lesen. Mit monatspreis: Vergleich, was sich in allen Ländern ändern würde; erst mit anwenden=true wird gesenkt, zum frühesten Tag, den Apple erlaubt.
 on:
   workflow_dispatch:
     inputs:

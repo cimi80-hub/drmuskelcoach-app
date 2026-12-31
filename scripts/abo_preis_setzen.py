@@ -54,15 +54,27 @@ print('SENKEN:', len(aend), '· bleibt:', {t: p for t, (p, _) in jetzt.items() i
 print('BEISPIELE', {t: (jetzt[t][0], ziel[t]['attributes']['customerPrice']) for t in ('DEU', 'AUT', 'CHE', 'USA', 'GBR', 'TUR', 'POL', 'FRA') if t in jetzt and t in ziel})
 if not ANWENDEN: sys.exit(0)
 if plan: sys.exit('Es ist schon eine Preisänderung geplant – bitte erst ansehen.')
-fehl = 0
-for t in sorted(aend, key=lambda t: t != 'DEU'):  # Deutschland zuerst: klappt es dort nicht, wird nirgends etwas geändert
-    r = S.post(B + '/v1/subscriptionPrices', timeout=30, json={'data': {'type': 'subscriptionPrices', 'attributes': {'startDate': None}, 'relationships': {
+def setze(t, ab):
+    return S.post(B + '/v1/subscriptionPrices', timeout=30, json={'data': {'type': 'subscriptionPrices', 'attributes': {'startDate': ab}, 'relationships': {
         'subscription': {'data': {'type': 'subscriptions', 'id': sid}}, 'territory': {'data': {'type': 'territories', 'id': t}},
         'subscriptionPricePoint': {'data': {'type': 'subscriptionPricePoints', 'id': aend[t]['id']}}}}})
+
+
+# Deutschland zuerst, so früh wie Apple es erlaubt: klappt es dort nicht, wird nirgends etwas geändert
+heute = datetime.date.today()
+for ab in [(heute + datetime.timedelta(days=n)).isoformat() for n in (0, 1, 2)]:
+    r = setze('DEU', ab); print('DEU ab', ab, r.status_code, '' if r.ok else r.text[:400])
+    if r.ok: break
+else: sys.exit('Abgebrochen, nichts geändert')
+fehl = 0
+for t in sorted(set(aend) - {'DEU'}):
+    r = setze(t, ab)
     if not r.ok:
         fehl += 1; print('FEHLER', t, r.status_code, r.text[:400])
-        if t == 'DEU' or fehl > 3: sys.exit('Abgebrochen')
+        if fehl > 3: sys.exit('Abgebrochen')
 jetzt, plan = preise(sid)
-offen = {t: jetzt[t][0] for t in aend if jetzt[t][0] != float(aend[t]['attributes']['customerPrice'])}
-print('NACHGELESEN: neu gültig', len(aend) - len(offen), '· noch alt:', offen, '· geplant:', plan[:5], len(plan), '· DE:', jetzt['DEU'][0])
-sys.exit(1 if fehl else 0)
+soll = {t: float(x['attributes']['customerPrice']) for t, x in aend.items()}
+gilt = [t for t in soll if jetzt[t][0] == soll[t]]; geplant = [t for t, d, p in plan if t in soll and d == ab and float(p) == soll[t]]
+fehlt = sorted(set(soll) - set(gilt) - set(geplant))
+print('NACHGELESEN: gilt schon', len(gilt), '· geplant ab', ab, len(geplant), '· fehlt:', fehlt)
+sys.exit(1 if fehl or fehlt else 0)
