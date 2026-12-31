@@ -1,6 +1,6 @@
 name: Build im App Store tauschen
 
-# Hängt einen Build an eine Version und trägt die Neuigkeiten (alle Sprachen in appstore/metadata) ein. Reicht NICHT zur Prüfung ein.
+# Hängt einen Build an eine Version und trägt die Neuigkeiten (alle Sprachen in appstore/metadata) ein. Reicht nur mit einreichen=true zur Prüfung ein.
 # Bricht ab, solange die Version in Prüfung ist: vorher in App Store Connect zurückziehen.
 on:
   workflow_dispatch:
@@ -17,6 +17,10 @@ on:
         description: 'Bisherige Nummer, falls die Version umbenannt werden soll (z. B. 1.5.1), sonst leer'
         required: false
         default: ''
+      einreichen:
+        description: 'NUR mit Cems Ja: statt zu tauschen die Version mit diesem Build zur Prüfung einreichen'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,4 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install --quiet pyjwt cryptography
       - run: python3 scripts/test_build_tauschen.py
-      - run: python3 scripts/build_tauschen.py "$VERSION" "$BUILD" "$VON"
+      - if: ${{ !inputs.einreichen }}
+        run: python3 scripts/build_tauschen.py "$VERSION" "$BUILD" "$VON"
+      - if: ${{ inputs.einreichen }}
+        run: python3 scripts/einreichen.py "$VERSION" "$BUILD"

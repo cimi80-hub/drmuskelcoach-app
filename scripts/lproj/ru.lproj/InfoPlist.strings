@@ -1,5 +1,5 @@
 "CFBundleDisplayName" = "Dr. Muskel Coach";
-"NSHealthShareUsageDescription" = "Dr. Muskel Coach считывает твои шаги из Apple Здоровье, чтобы показать их в прогрессе за день.";
+"NSHealthShareUsageDescription" = "Dr. Muskel Coach считывает шаги, активные калории, пульс и тренировки для прогресса за день, а также вес, процент жира и безжировую массу с твоих весов для профиля и цели по калориям.";
 "NSHealthUpdateUsageDescription" = "Dr. Muskel Coach сохраняет завершённые тренировки, пробежки и велопоездки в Apple Здоровье, поэтому они учитываются и в кольцах активности на Apple Watch.";
 "NSCameraUsageDescription" = "Камера используется для сканирования еды и фото прогресса.";
 "NSPhotoLibraryUsageDescription" = "Ты можешь выбрать изображения из медиатеки для фото прогресса и фото профиля.";

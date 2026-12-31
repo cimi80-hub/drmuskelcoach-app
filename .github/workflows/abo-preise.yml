@@ -1,11 +1,22 @@
 name: Abo-Preise anzeigen
-on: workflow_dispatch
+# Ohne Eingaben nur lesen. Mit monatspreis: Vergleich, was sich in allen Ländern ändern würde; erst mit anwenden=true wird gesenkt, zum frühesten Tag, den Apple erlaubt.
+on:
+  workflow_dispatch:
+    inputs:
+      monatspreis:
+        description: 'Neuer Monatspreis in Euro, z. B. 6.99 (leer = nur anzeigen)'
+        required: false
+        default: ''
+      anwenden:
+        description: 'Preis bei Apple wirklich ändern (lässt sich nicht zurücknehmen)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   show:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
       KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ISSUER: ${{ secrets.ASC_ISSUER_ID }}
@@ -14,3 +25,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q pyjwt cryptography requests
       - run: python3 scripts/abo_preise.py
+      - if: ${{ inputs.monatspreis != '' }}
+        env:
+          PREIS: ${{ inputs.monatspreis }}
+          ANWENDEN: ${{ inputs.anwenden }}
+        run: python3 scripts/abo_preis_setzen.py
+      - if: ${{ inputs.monatspreis != '' }}
+        run: python3 scripts/abo_preise.py

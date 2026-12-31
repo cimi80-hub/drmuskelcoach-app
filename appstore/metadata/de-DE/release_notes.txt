@@ -1,6 +1,5 @@
-Version 1.5.5 – Mengen einfacher eintragen, mehr Sprachen
+Version 1.5.6 – Vollversion im Monat jetzt günstiger
+• Monats-Abo: Der Preis ist deutlich gesenkt, die ersten 7 Tage bleiben gratis
+• Waage verbinden: Gewicht und Körperfett kommen über Apple Health automatisch in dein Profil, dein Kalorienziel rechnet sich neu
 • Februar-Challenge: 12 Trainings in 4 Wochen, vom 1. bis 28. Februar, mitmachen ab 18. Januar, auch mit Lite
-• Nach Anzahl eintragen: zum Beispiel 2 Eier statt Gramm
-• Teller-Foto: Gramm je Gericht nachträglich korrigieren
-• Abfragen des iPhones, etwa für Kamera und Mikrofon, jetzt auch auf Spanisch, Türkisch, Französisch, Italienisch, Polnisch und Russisch
-• App-Store-Seite in acht Sprachen
+• Apple Watch: Verwirfst du ein Training am iPhone, speichert auch die Uhr es nicht mehr in Apple Health

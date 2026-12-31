@@ -1,6 +1,5 @@
-Versione 1.5.5 – Quantità più semplici, più lingue
+Versione 1.5.6 – Versione completa più economica al mese
+• Abbonamento mensile: il prezzo è molto più basso, i primi 7 giorni restano gratis
+• Collega la bilancia: peso e grasso corporeo arrivano da soli nel profilo tramite Apple Salute e l’obiettivo calorico si aggiorna
 • Sfida di febbraio: 12 allenamenti in 4 settimane, dal 1 al 28 febbraio, partecipa dal 18 gennaio, anche con Lite
-• A pezzi: scrivi per esempio 2 uova invece dei grammi
-• Foto del piatto: correggi dopo i grammi di ogni alimento
-• Permessi dell’iPhone, per esempio fotocamera e microfono, ora anche in spagnolo, turco, francese, italiano, polacco e russo
-• Pagina App Store in otto lingue
+• Apple Watch: se scarti un allenamento su iPhone, l’orologio non lo salva più in Apple Salute

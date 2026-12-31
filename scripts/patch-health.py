@@ -1,5 +1,5 @@
-"""Health-Plugin: Methode saveWorkout ergänzen – speichert abgeschlossene Trainings
-(Kraft, Calisthenics, Laufen, Gehen, Radfahren) als Workout in Apple Health."""
+"""Health-Plugin ergänzen: saveWorkout speichert abgeschlossene Trainings (Kraft, Calisthenics,
+Laufen, Gehen, Radfahren) in Apple Health, bodySamples liest die Werte einer Körperwaage."""
 import glob, sys
 fs=glob.glob('node_modules/@capgo/capacitor-health/ios/Sources/*/HealthPlugin.swift')
 if not fs: print('Health-Plugin nicht gefunden'); sys.exit(1)
@@ -8,7 +8,7 @@ if 'mcSaveWorkout' in s: print('schon gepatcht'); sys.exit(0)
 if 'import HealthKit' not in s: s=s.replace('import Capacitor','import Capacitor\nimport HealthKit',1)
 a='CAPPluginMethod(name: "isAvailable", returnType: CAPPluginReturnPromise),'
 assert a in s
-s=s.replace(a,a+'\n        CAPPluginMethod(name: "saveWorkout", returnType: CAPPluginReturnPromise),',1)
+s=s.replace(a,a+'\n        CAPPluginMethod(name: "saveWorkout", returnType: CAPPluginReturnPromise),\n        CAPPluginMethod(name: "bodySamples", returnType: CAPPluginReturnPromise),',1)
 method='''
     // mcSaveWorkout
     private let mcStore = HKHealthStore()
@@ -59,6 +59,38 @@ method='''
                 }
                 if samples.isEmpty { finish() } else { b.add(samples) { _, _ in finish() } }
             }
+        }
+    }
+
+    /// Gewicht (kg), Körperfett (Anteil 0–1) und Magermasse (kg) seit „start“. „ask“ fragt vorher nach der Erlaubnis.
+    @objc func bodySamples(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable() else { call.reject("unavailable"); return }
+        let start = Date(timeIntervalSince1970: (call.getDouble("start") ?? 0) / 1000)
+        let wanted: [(String, HKQuantityTypeIdentifier, HKUnit)] = [
+            ("weight", .bodyMass, .gramUnit(with: .kilo)),
+            ("fat", .bodyFatPercentage, .percent()),
+            ("lean", .leanBodyMass, .gramUnit(with: .kilo))
+        ]
+        let types = wanted.compactMap { w in HKQuantityType.quantityType(forIdentifier: w.1).map { (w.0, $0, w.2) } }
+        let read: () -> Void = {
+            let queue = DispatchQueue(label: "mc.bodySamples"), group = DispatchGroup()
+            var out: [String: Any] = [:]
+            for (key, type, unit) in types {
+                group.enter()
+                let q = HKSampleQuery(sampleType: type, predicate: HKQuery.predicateForSamples(withStart: start, end: nil, options: []), limit: 1000,
+                                      sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)]) { _, samples, _ in
+                    let rows: [[String: Any]]? = (samples as? [HKQuantitySample])?.map {
+                        ["t": $0.startDate.timeIntervalSince1970 * 1000, "v": $0.quantity.doubleValue(for: unit), "src": $0.sourceRevision.source.name]
+                    }
+                    queue.async { if let r = rows { out[key] = r }; group.leave() }
+                }
+                self.mcStore.execute(q)
+            }
+            group.notify(queue: queue) { if out.isEmpty { call.reject("denied") } else { call.resolve(out) } }
+        }
+        guard call.getBool("ask") ?? false else { read(); return }
+        mcStore.requestAuthorization(toShare: [], read: Set(types.map { $0.1 as HKObjectType })) { ok, err in
+            if ok { read() } else { call.reject(err?.localizedDescription ?? "auth") }
         }
     }
 '''
