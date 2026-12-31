@@ -10,8 +10,8 @@ One subscription group. Older products (trial7, full12) are only restored for ex
 Where to find: the purchase screen opens once after the profile setup, when tapping a locked feature, or via Profile > Account. "Restore purchases" is there too. Purchases belong to the Apple ID. "Redeem code" opens Apple's own sheet for App Store offer codes.
 Lite includes a plan with up to 2 days and 3 fixed exercises (bench press, dumbbell curls, squats). Nutrition, AI coach, running, supplements, calisthenics, home workouts and friends need the full version. Start the free trial in the sandbox to test them.
 
-NEW IN 1.5.5
-The February challenge card shows on Home from January 18; to see it earlier, open drmuskelcoach://widget/challenge in Safari.
+NEW IN 1.5.6
+Monthly price lowered from €12.99 to €6.99 (from January 1, 2027). The February challenge card shows on Home from January 18; to see it earlier, open drmuskelcoach://widget/challenge in Safari.
 
 WIDGETS
 Home Screen and Lock Screen widgets show today's calories, protein and training. Tapping a food logs it to the diary on the device. The widget never records audio: "Voice" opens the app, which asks for microphone permission (first use) and listens there. Speech becomes a meal estimate only after the user agrees to the AI notice (18+).

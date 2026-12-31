@@ -1,6 +1,4 @@
-Versión 1.5.5 – Cantidades más fáciles y más idiomas
+Versión 1.5.6 – La versión completa cuesta menos al mes
+• Suscripción mensual: el precio baja mucho y los primeros 7 días siguen siendo gratis
 • Reto de febrero: 12 entrenamientos en 4 semanas, del 1 al 28 de febrero, apúntate desde el 18 de enero, también con Lite
-• Por unidades: anota por ejemplo 2 huevos en vez de gramos
-• Foto del plato: corrige después los gramos de cada alimento
-• Permisos del iPhone, por ejemplo cámara y micrófono, ahora también en español, turco, francés, italiano, polaco y ruso
-• Página del App Store en ocho idiomas
+• Apple Watch: si descartas un entrenamiento en el iPhone, el reloj ya no lo guarda en Apple Salud

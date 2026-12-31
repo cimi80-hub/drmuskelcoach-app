@@ -1,6 +1,4 @@
-Version 1.5.5 – Quantités plus simples, plus de langues
+Version 1.5.6 – Version complète moins chère au mois
+• Abonnement mensuel : le prix baisse nettement, les 7 premiers jours restent gratuits
 • Défi de février : 12 séances en 4 semaines, du 1er au 28 février, inscription dès le 18 janvier, aussi avec Lite
-• À l’unité : note par exemple 2 œufs au lieu de grammes
-• Photo de l’assiette : corrige ensuite les grammes de chaque aliment
-• Autorisations de l’iPhone, par exemple appareil photo et micro, désormais aussi en espagnol, turc, français, italien, polonais et russe
-• Page App Store en huit langues
+• Apple Watch : si tu supprimes une séance sur l’iPhone, la montre ne l’enregistre plus dans Apple Santé
