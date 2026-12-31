@@ -38,4 +38,4 @@ The app asks for permission before the first AI request; withdraw it in Profile 
 Coach questions (with basic profile values such as sex, age, height, weight and goal, or today's nutrition totals) and photos taken for the AI meal scan are sent via our server to Google Gemini. Answers are marked as AI; no medication dosing advice.
 
 OTHER
-Existing accounts: Profile > Account > "Delete account" (password required, deletes server data immediately). Reviews in the app are moderated. Friends shows data only to connected people and can be paused or deleted. No ads, no tracking.
+Existing accounts: Profile > Account > "Delete account" (password required, deletes server data immediately). Reviews in the app are moderated. Friends shows data only to connected people. No ads, no tracking.
