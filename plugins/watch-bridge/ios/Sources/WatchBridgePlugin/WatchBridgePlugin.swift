@@ -27,6 +27,8 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "widgetLink", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scaleStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scaleConnect", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scaleWrite", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scaleStop", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
@@ -68,13 +70,18 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     }()
 
     @objc func scaleStart(_ call: CAPPluginCall) {
-        let models = call.getArray("models", Int.self) ?? []
-        let hex = call.getString("init") ?? ""
-        let bytes = stride(from: 0, to: hex.count - 1, by: 2).compactMap { UInt8(hex.dropFirst($0).prefix(2), radix: 16) }
-        DispatchQueue.main.async {
-            self.scale.start(models: models, initFrame: bytes.isEmpty ? nil : Data(bytes))
-            call.resolve()
-        }
+        DispatchQueue.main.async { self.scale.start(); call.resolve() }
+    }
+
+    @objc func scaleConnect(_ call: CAPPluginCall) {
+        let id = call.getString("id") ?? "", notify = call.getArray("notify", String.self) ?? []
+        DispatchQueue.main.async { call.resolve(["ok": self.scale.connect(id: id, notify: notify)]) }
+    }
+
+    @objc func scaleWrite(_ call: CAPPluginCall) {
+        let hex = Array(call.getString("hex") ?? ""), to = call.getString("to") ?? ""
+        let bytes = stride(from: 0, to: hex.count - 1, by: 2).compactMap { UInt8(String(hex[$0...($0 + 1)]), radix: 16) }
+        DispatchQueue.main.async { call.resolve(["ok": !bytes.isEmpty && self.scale.write(Data(bytes), to: to)]) }
     }
 
     @objc func scaleStop(_ call: CAPPluginCall) {
