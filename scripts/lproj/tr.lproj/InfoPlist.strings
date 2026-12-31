@@ -1,6 +1,7 @@
 "CFBundleDisplayName" = "Dr. Muskel Coach";
 "NSHealthShareUsageDescription" = "Dr. Muskel Coach günlük ilerlemen için adım, aktif kalori, nabız ve antrenmanları; profilin ve kalori hedefin için tartından kilo, vücut yağı ve yağsız kütleyi okur.";
 "NSHealthUpdateUsageDescription" = "Dr. Muskel Coach tamamladığın antrenmanları, koşuları ve bisiklet turlarını Apple Sağlık’a kaydeder; böylece Apple Watch aktivite halkalarına da sayılır.";
+"NSBluetoothAlwaysUsageDescription" = "Bluetooth yalnızca, açarsan kilonu doğrudan tartından okumak için kullanılır.";
 "NSCameraUsageDescription" = "Kamera, yemek taraması ve ilerleme fotoğrafları için kullanılır.";
 "NSPhotoLibraryUsageDescription" = "İlerleme fotoğrafları ve profil resmin için arşivinden resim seçebilirsin.";
 "NSMicrophoneUsageDescription" = "Mikrofon yalnızca koçla sesli konuşmak için kullanılır.";

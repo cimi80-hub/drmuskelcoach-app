@@ -25,7 +25,9 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "workoutAck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widgetLink", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scaleStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scaleStop", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var mirror: AnyObject?      // MirrorHandler (iOS 17+)
@@ -56,6 +58,27 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
 
     fileprivate func emit(_ data: [String: Any]) {
         DispatchQueue.main.async { self.notifyListeners("watch", data: data) }
+    }
+
+    /// Körperwaage direkt per Bluetooth: Zustand und Rohdaten kommen als Ereignis „scale“
+    private lazy var scale: ScaleReader = {
+        let r = ScaleReader()
+        r.emit = { [weak self] d in self?.notifyListeners("scale", data: d) }
+        return r
+    }()
+
+    @objc func scaleStart(_ call: CAPPluginCall) {
+        let models = call.getArray("models", Int.self) ?? []
+        let hex = call.getString("init") ?? ""
+        let bytes = stride(from: 0, to: hex.count - 1, by: 2).compactMap { UInt8(hex.dropFirst($0).prefix(2), radix: 16) }
+        DispatchQueue.main.async {
+            self.scale.start(models: models, initFrame: bytes.isEmpty ? nil : Data(bytes))
+            call.resolve()
+        }
+    }
+
+    @objc func scaleStop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.scale.stop(); call.resolve() }
     }
 
     @objc func isAvailable(_ call: CAPPluginCall) {

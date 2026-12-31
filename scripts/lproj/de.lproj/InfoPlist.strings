@@ -1,6 +1,7 @@
 "CFBundleDisplayName" = "Dr. Muskel Coach";
 "NSHealthShareUsageDescription" = "Dr. Muskel Coach liest Schritte, aktive Kalorien, Puls und Trainings für deinen Tagesfortschritt sowie Gewicht, Körperfett und Magermasse deiner Waage für dein Profil und dein Kalorienziel.";
 "NSHealthUpdateUsageDescription" = "Dr. Muskel Coach speichert deine abgeschlossenen Trainings, Läufe und Radtouren in Apple Health – so zählen sie auch für deine Aktivitätsringe auf der Apple Watch.";
+"NSBluetoothAlwaysUsageDescription" = "Bluetooth wird nur genutzt, um das Gewicht direkt von deiner Körperwaage zu lesen, wenn du das einschaltest.";
 "NSCameraUsageDescription" = "Die Kamera wird für den Essens-Scan und Fortschrittsfotos genutzt.";
 "NSPhotoLibraryUsageDescription" = "Für Fortschrittsfotos und dein Profilbild kannst du Bilder aus deiner Mediathek wählen.";
 "NSMicrophoneUsageDescription" = "Das Mikrofon wird nur für die Spracheingabe beim Coach genutzt.";

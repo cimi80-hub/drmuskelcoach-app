@@ -1,6 +1,7 @@
 "CFBundleDisplayName" = "Dr. Muskel Coach";
 "NSHealthShareUsageDescription" = "Dr. Muskel Coach reads steps, active calories, heart rate and workouts for your daily progress, plus weight, body fat and lean mass from your scale for your profile and calorie goal.";
 "NSHealthUpdateUsageDescription" = "Dr. Muskel Coach saves your completed workouts, runs and rides to Apple Health so they also count toward your Apple Watch Activity rings.";
+"NSBluetoothAlwaysUsageDescription" = "Bluetooth is used only to read your weight directly from your body scale when you turn this on.";
 "NSCameraUsageDescription" = "The camera is used for the food scan and progress photos.";
 "NSPhotoLibraryUsageDescription" = "You can choose pictures from your library for progress photos and your profile picture.";
 "NSMicrophoneUsageDescription" = "The microphone is only used for voice input with the coach.";
