@@ -1,4 +1,5 @@
 Version 1.5.6 – Full version now cheaper per month
 • Monthly subscription: the price is much lower, the first 7 days stay free
+• Connect your scale: weight and body fat reach your profile automatically via Apple Health, and your calorie goal updates itself
 • February challenge: 12 workouts in 4 weeks, February 1 to 28, join from January 18, Lite included
 • Apple Watch: if you discard a workout on iPhone, the watch no longer saves it to Apple Health

@@ -1,4 +1,4 @@
-Dr. Muskel Coach is a fitness app (workout plans, 160+ exercise videos, nutrition tracker, AI coach) with an Apple Watch app. Most content is served from our website drmuskelcoach.com inside the app.
+Dr. Muskel Coach is a fitness app (workout plans, 160+ exercise videos, nutrition tracker, AI coach) with an Apple Watch app. Most content is served from drmuskelcoach.com inside the app.
 
 NO SIGN-IN REQUIRED
 Please test without an account. After a short profile setup the app opens in the free Lite version. New accounts cannot be created; the sign-in under Profile > Account is only for existing accounts.
@@ -11,7 +11,7 @@ Where to find: the purchase screen opens once after the profile setup, when tapp
 Lite includes a plan with up to 2 days and 3 fixed exercises (bench press, dumbbell curls, squats). Nutrition, AI coach, running, supplements, calisthenics, home workouts and friends need the full version. Start the free trial in the sandbox to test them.
 
 NEW IN 1.5.6
-Monthly price is now €6.99 (from January 1, 2027). The February challenge card shows on Home from January 18; to see it earlier, open drmuskelcoach://widget/challenge in Safari.
+The February challenge card shows on Home from January 18; earlier: open drmuskelcoach://widget/challenge in Safari.
 
 WIDGETS
 Home Screen and Lock Screen widgets show today's calories, protein and training. Tapping a food logs it to the diary on the device. The widget never records audio: "Voice" opens the app, which asks for microphone permission (first use) and listens there. Speech becomes a meal estimate only after the user agrees to the AI notice (18+).
@@ -24,13 +24,13 @@ Open the iPhone app once first to sync plan, language and full-version status.
 4. Siri on watch and iPhone (iOS 17 or later, full version): "Nutrition in Muskel Coach".
 
 APPLE HEALTH
-Read: steps (Profile > Profile > "Import from Apple Health") and, after turning on the live card on Home, also active energy, heart rate, distance, exercise time and flights climbed. The watch measures heart rate and energy during a workout. Written: completed workouts, runs and rides.
+Read: steps (Profile > Profile > "Import from Apple Health") and, after turning on the live card on Home, also active energy, heart rate, distance, exercise time and flights climbed. After Progress > Body > "Connect your scale": weight, body fat, lean mass (profile, calorie goal). The watch measures heart rate and energy during a workout. Written: completed workouts, runs and rides.
 
 LOCATION
 Used only in Home > "Running & route" (full version) after tapping Start. Background location runs only during a recording and stops with Finish. Routes stay on the device.
 
 REMINDERS
-Local notifications only: Profile > Settings > Workout reminder, and Home > Supplements (full version). Users enter their own amounts; the app gives no dosing advice.
+Local notifications only: Profile > Settings > Workout reminder, and Home > Supplements (full version). No dosing advice.
 
 AI (ages 18 and over)
 The app asks for permission before the first AI request; withdraw it in Profile > Settings > AI features. Under 18, AI features are off, so please enter an age of 18+ in the profile setup.

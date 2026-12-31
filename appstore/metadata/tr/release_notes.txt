@@ -1,4 +1,5 @@
 Sürüm 1.5.6 – Aylık tam sürüm artık daha uygun
 • Aylık abonelik: fiyat çok daha düşük, ilk 7 gün yine ücretsiz
+• Tartını bağla: kilo ve vücut yağı Apple Sağlık üzerinden profiline kendiliğinden gelir, kalori hedefin yeniden hesaplanır
 • Şubat mücadelesi: 4 haftada 12 antrenman, 1-28 Şubat, katılım 18 Ocak’tan itibaren, Lite ile de
 • Apple Watch: iPhone’da sildiğin antrenmanı saat artık Apple Sağlık’a kaydetmez
