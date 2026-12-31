@@ -24,7 +24,7 @@ Open the iPhone app once first to sync plan, language and full-version status.
 4. Siri on watch and iPhone (iOS 17 or later, full version): "Nutrition in Muskel Coach".
 
 APPLE HEALTH
-Read: steps (Profile > Profile > "Import from Apple Health") and, after turning on the live card on Home, also active energy, heart rate, distance, exercise time and flights climbed. After Progress > Body > "Connect your scale": weight, body fat, lean mass (profile, calorie goal). The watch measures heart rate and energy during a workout. Written: completed workouts, runs and rides.
+Read: steps (Profile > Profile > "Import from Apple Health") and, after turning on the live card on Home, also active energy, heart rate, distance, exercise time and flights climbed. After Progress > "Connect your scale": weight, body fat, lean mass (profile, calorie goal). The watch measures heart rate and energy during a workout. Written: completed workouts, runs and rides.
 
 LOCATION
 Used only in Home > "Running & route" (full version) after tapping Start. Background location runs only during a recording and stops with Finish. Routes stay on the device.
