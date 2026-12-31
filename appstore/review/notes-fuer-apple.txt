@@ -1,40 +1,41 @@
-Dr. Muskel Coach is a fitness app (workout plans, 160+ exercise videos, nutrition tracker, AI coach) with an Apple Watch app. Most content is served from drmuskelcoach.com inside the app.
+Dr. Muskel Coach is a fitness app (workout plans, 160+ exercise videos, nutrition tracker, AI coach) with an Apple Watch app. Most content comes from drmuskelcoach.com.
 
 NO SIGN-IN REQUIRED
-Please test without an account. After a short profile setup the app opens in the free Lite version. New accounts cannot be created; the sign-in under Profile > Account is only for existing accounts.
+Please test without an account. After a short profile setup the app opens in the free Lite version. Sign-in under Profile > Account is only for existing accounts.
 
 IN-APP PURCHASES (StoreKit 2, no external payment links)
 • com.drmuskelcoach.app.sub.month – "Full Version Monthly", auto-renewable, €6.99/month, 7-day free trial
 • com.drmuskelcoach.app.sub.year – "Full Version Yearly", auto-renewable, €29.99/year, 7-day free trial
-One subscription group. Older products (trial7, full12) are only restored for existing buyers.
-Where to find: the purchase screen opens once after the profile setup, when tapping a locked feature, or via Profile > Account. "Restore purchases" is there too. Purchases belong to the Apple ID. "Redeem code" opens Apple's own sheet for App Store offer codes.
+One subscription group. trial7 and full12 are only restored for existing buyers.
+Where to find: the purchase screen opens once after the profile setup, when tapping a locked feature, or via Profile > Account. "Restore purchases" is there too. "Redeem code" opens Apple's own sheet for App Store offer codes.
 Lite includes a plan with up to 2 days and 3 fixed exercises (bench press, dumbbell curls, squats). Nutrition, AI coach, running, supplements, calisthenics, home workouts and friends need the full version. Start the free trial in the sandbox to test them.
 
-NEW IN 1.5.6
+NEW IN 1.5.7
+Bluetooth scales (full version): Home > "Connect your scale", choose a brand, tap "Connect directly via Bluetooth". The app asks for permission, looks for the scale only while open and reads only the weight. Without a scale, enter the weight by hand below.
 The February challenge card shows on Home from January 18; earlier: open drmuskelcoach://widget/challenge in Safari.
 
 WIDGETS
-Home Screen and Lock Screen widgets show today's calories, protein and training. Tapping a food logs it to the diary on the device. The widget never records audio: "Voice" opens the app, which asks for microphone permission (first use) and listens there. Speech becomes a meal estimate only after the user agrees to the AI notice (18+).
+Home Screen and Lock Screen widgets show today's calories, protein and training. Tapping a food logs it to the diary on the device. The widget never records audio: "Voice" opens the app, which asks for microphone permission (first use) and listens there. Speech goes to the AI only after the user agrees (18+).
 
 APPLE WATCH (watchOS 10 or later)
 Open the iPhone app once first to sync plan, language and full-version status.
-1. Workout without iPhone (also in Lite): Watch app > "Start workout". Change weight and reps with the Digital Crown, tap "Set done", extend or skip rest, pause, end. The workout is added to the iPhone history when the iPhone app is next opened.
+1. Workout without iPhone (also in Lite): Watch app > "Start workout". Set weight and reps with the Digital Crown, tap "Set done". It joins the iPhone history when the iPhone app is next opened.
 2. Workout started on the iPhone: the watch app starts automatically and shows exercise, set and heart rate.
 3. Food (full version): Watch app > "Nutrition", tap a food and set the amount with the Digital Crown, or answer by voice. The recording is transcribed on the paired iPhone (on-device only), then deleted.
 4. Siri on watch and iPhone (iOS 17 or later, full version): "Nutrition in Muskel Coach".
 
 APPLE HEALTH
-Read: steps (Profile > Profile > "Import from Apple Health") and, after turning on the live card on Home, also active energy, heart rate, distance, exercise time and flights climbed. After Progress > "Connect your scale": weight, body fat, lean mass (profile, calorie goal). The watch measures heart rate and energy during a workout. Written: completed workouts, runs and rides.
+Read: steps (Profile > Profile > "Import from Apple Health") and, after turning on the live card on Home, also active energy, heart rate, distance, exercise time and flights climbed. After Home > "Connect your scale" (Apple Health): weight, body fat, lean mass (profile, calorie goal). The watch measures heart rate and energy during a workout. Written: completed workouts, runs and rides.
 
 LOCATION
-Used only in Home > "Running & route" (full version) after tapping Start. Background location runs only during a recording and stops with Finish. Routes stay on the device.
+Used only in Home > "Running & route" (full version) after tapping Start. Background location runs only during a recording. Routes stay on the device.
 
 REMINDERS
 Local notifications only: Profile > Settings > Workout reminder, and Home > Supplements (full version). No dosing advice.
 
 AI (ages 18 and over)
 The app asks for permission before the first AI request; withdraw it in Profile > Settings > AI features. Under 18, AI features are off, so please enter an age of 18+ in the profile setup.
-Coach questions (with basic profile values such as sex, age, height, weight and goal, or today's nutrition totals) and photos taken for the AI meal scan are sent via our server to Google Gemini. Answers are marked as AI; the coach does not give medication dosing.
+Coach questions (with basic profile values such as sex, age, height, weight and goal, or today's nutrition totals) and photos taken for the AI meal scan are sent via our server to Google Gemini. Answers are marked as AI; no medication dosing advice.
 
 OTHER
 Existing accounts: Profile > Account > "Delete account" (password required, deletes server data immediately). Reviews in the app are moderated. Friends shows data only to connected people and can be paused or deleted. No ads, no tracking.

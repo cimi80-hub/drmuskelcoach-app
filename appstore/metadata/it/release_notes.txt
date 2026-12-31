@@ -1,5 +1,6 @@
-Versione 1.5.6 – Versione completa più economica al mese
+Versione 1.5.7 – Collega la bilancia direttamente, versione completa più economica
+• Bilancia direttamente via Bluetooth: molte marche inviano il peso al profilo senza l’app del produttore e l’obiettivo calorico si aggiorna. Il grasso corporeo arriva tramite Apple Salute
+• Nuovo riquadro per la bilancia: vedi esattamente quanto hai preso o perso
 • Abbonamento mensile: il prezzo è molto più basso, i primi 7 giorni restano gratis
-• Collega la bilancia: peso e grasso corporeo arrivano da soli nel profilo tramite Apple Salute e l’obiettivo calorico si aggiorna
 • Sfida di febbraio: 12 allenamenti in 4 settimane, dal 1 al 28 febbraio, partecipa dal 18 gennaio, anche con Lite
 • Apple Watch: se scarti un allenamento su iPhone, l’orologio non lo salva più in Apple Salute

@@ -1,5 +1,6 @@
-Version 1.5.6 – Version complète moins chère au mois
+Version 1.5.7 – Connecte ta balance directement, version complète moins chère
+• Balance directement en Bluetooth : de nombreuses marques envoient ton poids dans ton profil sans l’app du fabricant, et ton objectif calorique se recalcule. La masse grasse arrive via Apple Santé
+• Nouvelle tuile pour ta balance : vois précisément combien tu as pris ou perdu
 • Abonnement mensuel : le prix baisse nettement, les 7 premiers jours restent gratuits
-• Connecter ta balance : poids et masse grasse arrivent tout seuls dans ton profil via Apple Santé, et ton objectif calorique se recalcule
 • Défi de février : 12 séances en 4 semaines, du 1er au 28 février, inscription dès le 18 janvier, aussi avec Lite
 • Apple Watch : si tu supprimes une séance sur l’iPhone, la montre ne l’enregistre plus dans Apple Santé
