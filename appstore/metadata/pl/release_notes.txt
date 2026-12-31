@@ -1,5 +1,6 @@
-Wersja 1.5.6 – Pełna wersja taniej na miesiąc
+Wersja 1.5.7 – Połącz wagę bezpośrednio, pełna wersja taniej
+• Waga bezpośrednio przez Bluetooth: wiele marek przesyła masę ciała do profilu bez aplikacji producenta, a cel kalorii przelicza się na nowo. Tkanka tłuszczowa trafia przez Apple Zdrowie
+• Nowy kafelek dla wagi: zobacz dokładnie, ile przybyło lub ubyło
 • Abonament miesięczny: cena jest dużo niższa, pierwsze 7 dni nadal za darmo
-• Połącz wagę: masa ciała i tkanka tłuszczowa trafiają same do profilu przez Apple Zdrowie, a cel kalorii przelicza się na nowo
 • Wyzwanie lutego: 12 treningów w 4 tygodnie, od 1 do 28 lutego, dołącz od 18 stycznia, także z Lite
 • Apple Watch: gdy odrzucisz trening na iPhonie, zegarek nie zapisze go już w Apple Zdrowie

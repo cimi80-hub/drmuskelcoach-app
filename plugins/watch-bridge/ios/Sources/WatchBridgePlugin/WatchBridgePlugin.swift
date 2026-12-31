@@ -25,7 +25,11 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "workoutAck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widgetLink", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scaleStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scaleConnect", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scaleWrite", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scaleStop", returnType: CAPPluginReturnPromise)
     ]
     private let store = HKHealthStore()
     private var mirror: AnyObject?      // MirrorHandler (iOS 17+)
@@ -56,6 +60,32 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
 
     fileprivate func emit(_ data: [String: Any]) {
         DispatchQueue.main.async { self.notifyListeners("watch", data: data) }
+    }
+
+    /// Körperwaage direkt per Bluetooth: Zustand und Rohdaten kommen als Ereignis „scale“
+    private lazy var scale: ScaleReader = {
+        let r = ScaleReader()
+        r.emit = { [weak self] d in self?.notifyListeners("scale", data: d) }
+        return r
+    }()
+
+    @objc func scaleStart(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.scale.start(); call.resolve() }
+    }
+
+    @objc func scaleConnect(_ call: CAPPluginCall) {
+        let id = call.getString("id") ?? "", notify = call.getArray("notify", String.self) ?? []
+        DispatchQueue.main.async { call.resolve(["ok": self.scale.connect(id: id, notify: notify)]) }
+    }
+
+    @objc func scaleWrite(_ call: CAPPluginCall) {
+        let hex = Array(call.getString("hex") ?? ""), to = call.getString("to") ?? ""
+        let bytes = stride(from: 0, to: hex.count - 1, by: 2).compactMap { UInt8(String(hex[$0...($0 + 1)]), radix: 16) }
+        DispatchQueue.main.async { call.resolve(["ok": !bytes.isEmpty && self.scale.write(Data(bytes), to: to)]) }
+    }
+
+    @objc func scaleStop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.scale.stop(); call.resolve() }
     }
 
     @objc func isAvailable(_ call: CAPPluginCall) {
